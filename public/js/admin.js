@@ -7,8 +7,18 @@ const denied=document.querySelector("#adminDenied");
 const headerActions=document.querySelector(".header-actions");
 const navigation=document.querySelector("#siteNav");
 const hamburger=document.querySelector("#hamb");
+const hamburgerUse=hamburger?.querySelector("use");
 let editingSlug="";
 const blockList=document.querySelector("#pageBlocks");
+
+const iconNames={"/":"home","/admin.html":"settings"};
+navigation?.querySelectorAll("a").forEach(link=>{
+  const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.classList.add("nav-icon");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");
+  const use=document.createElementNS("http://www.w3.org/2000/svg","use");use.setAttribute("href",`/assets/icons.svg#${iconNames[new URL(link.href,location.href).pathname]||"book-open"}`);icon.appendChild(use);
+  const label=link.textContent.trim();link.replaceChildren(icon,document.createTextNode(label));
+});
+
+function setNavigationOpen(open){navigation?.classList.toggle("open",open);hamburger?.setAttribute("aria-expanded",String(open));hamburgerUse?.setAttribute("href",`/assets/icons.svg#${open?"close":"menu"}`)}
 
 function showAuthError(error){
   let message=navigation.querySelector("[data-auth-error]");
@@ -17,10 +27,10 @@ function showAuthError(error){
 }
 redirectResult.catch(showAuthError);
 
-if(hamburger&&navigation)hamburger.addEventListener("click",()=>{const open=navigation.classList.toggle("open");hamburger.setAttribute("aria-expanded",String(open))});
+if(hamburger&&navigation)hamburger.addEventListener("click",()=>setNavigationOpen(!navigation.classList.contains("open")));
 document.addEventListener("click",event=>{
   if(!navigation?.classList.contains("open")||navigation.contains(event.target)||hamburger?.contains(event.target))return;
-  navigation.classList.remove("open");hamburger?.setAttribute("aria-expanded","false");
+  setNavigationOpen(false);
 });
 
 function renderAuth(user){
@@ -28,11 +38,16 @@ function renderAuth(user){
   navigation.querySelectorAll(".nav-auth,.auth-error-menu").forEach(element=>element.remove());
   const account=document.createElement("div");account.className="nav-auth";
   if(user){
-    const logout=document.createElement("button");logout.type="button";logout.className="nav-login";logout.textContent="Cerrar sesión";logout.addEventListener("click",()=>signOut(auth));account.appendChild(logout);
+    const logout=document.createElement("button");logout.type="button";logout.className="nav-login";logout.append(makeIcon("logout"),document.createTextNode("Cerrar sesión"));logout.addEventListener("click",()=>signOut(auth));account.appendChild(logout);
   }else{
-    const login=document.createElement("button");login.type="button";login.className="nav-login";login.textContent="Iniciar sesión";login.addEventListener("click",()=>signInWithGoogle().catch(showAuthError));account.appendChild(login);
+    const login=document.createElement("button");login.type="button";login.className="nav-login";login.append(makeIcon("login"),document.createTextNode("Iniciar sesión"));login.addEventListener("click",()=>signInWithGoogle().catch(showAuthError));account.appendChild(login);
   }
   navigation.appendChild(account);
+}
+
+function makeIcon(name){
+  const icon=document.createElementNS("http://www.w3.org/2000/svg","svg");icon.classList.add("nav-icon");icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");
+  const use=document.createElementNS("http://www.w3.org/2000/svg","use");use.setAttribute("href",`/assets/icons.svg#${name}`);icon.appendChild(use);return icon;
 }
 
 onAuthStateChanged(auth,async user=>{
