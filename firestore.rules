@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true
+        && get(/databases/$(database)/documents/adminConfig/admins).data.emails is list
+        && get(/databases/$(database)/documents/adminConfig/admins).data.emails.size() == 2
+        && get(/databases/$(database)/documents/adminConfig/admins).data.emails[0] != get(/databases/$(database)/documents/adminConfig/admins).data.emails[1]
+        && request.auth.token.email in get(/databases/$(database)/documents/adminConfig/admins).data.emails;
+    }
+
+    match /adminConfig/{configId} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+
+    match /contenido/{id} {
+      allow read: if resource.data.publicado == true || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+    match /usuarios/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['nombre','compromiso','actualizadoEn'])
+        && request.resource.data.nombre is string
+        && request.resource.data.nombre.size() <= 80
+        && request.resource.data.compromiso is string
+        && request.resource.data.compromiso.size() <= 500;
+      allow delete: if isAdmin();
+    }
+    match /visitas/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow create: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['primeraVisitaEn','ultimaVisitaEn'])
+        && request.resource.data.primeraVisitaEn is timestamp
+        && request.resource.data.ultimaVisitaEn is timestamp;
+      allow update: if isOwner(uid)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['ultimaVisitaEn'])
+        && request.resource.data.ultimaVisitaEn is timestamp;
+      allow delete: if isAdmin();
+    }
+    match /paginas/{slug} {
+      allow read: if resource.data.publicada == true || isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['slug','titulo','descripcion','imagenUrl','bloques','publicada','actualizadoEn'])
+        && request.resource.data.slug is string
+        && request.resource.data.slug.matches('^[a-z0-9-]{1,60}$')
+        && request.resource.data.titulo is string
+        && request.resource.data.titulo.size() <= 120
+        && request.resource.data.descripcion is string
+        && request.resource.data.descripcion.size() <= 3000
+        && request.resource.data.imagenUrl is string
+        && request.resource.data.imagenUrl.size() <= 2000
+        && request.resource.data.bloques is list
+        && request.resource.data.bloques.size() <= 30
+        && request.resource.data.publicada is bool;
+      allow delete: if isAdmin();
+    }
+    match /ediciones/{pageId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['textos','imagenes','estilos','bloques','actualizadoEn']);
+      allow delete: if isAdmin();
+    }
+    match /siteConfig/{configId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasOnly(['textos','imagenes','estilos','actualizadoEn']);
+      allow delete: if isAdmin();
+    }
+    match /estadisticas/{id} {
+      allow read: if isAdmin();
+      allow create, update, delete: if false;
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

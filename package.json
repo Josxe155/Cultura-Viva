@@ -1,0 +1,12 @@
+{
+  "name": "cultura-viva-web",
+  "private": true,
+  "scripts": {
+    "deploy": "firebase deploy --only hosting,firestore:rules,database",
+    "deploy:hosting": "firebase deploy --only hosting",
+    "deploy:rules": "firebase deploy --only firestore:rules,database"
+  },
+  "devDependencies": {
+    "firebase-tools": "^14.0.0"
+  }
+}
