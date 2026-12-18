@@ -63,14 +63,18 @@ service cloud.firestore {
     match /ediciones/{pageId} {
       allow read: if true;
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['textos','imagenes','estilos','bloques','ocultos','actualizadoEn'])
+        && request.resource.data.keys().hasOnly(['textos','imagenes','estilos','bloques','ocultos','gjsHtml','gjsCss','actualizadoEn'])
+        && (!('gjsHtml' in request.resource.data) || (request.resource.data.gjsHtml is string && request.resource.data.gjsHtml.size() <= 50000))
+        && (!('gjsCss' in request.resource.data) || (request.resource.data.gjsCss is string && request.resource.data.gjsCss.size() <= 30000))
         && (!('ocultos' in request.resource.data) || (request.resource.data.ocultos is list && request.resource.data.ocultos.size() <= 100));
       allow delete: if isAdmin();
     }
     match /siteConfig/{configId} {
       allow read: if true;
       allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['textos','imagenes','estilos','actualizadoEn']);
+        && request.resource.data.keys().hasOnly(['textos','imagenes','estilos','logoUrl','faviconUrl','actualizadoEn'])
+        && (!('logoUrl' in request.resource.data) || (request.resource.data.logoUrl is string && request.resource.data.logoUrl.size() <= 2000))
+        && (!('faviconUrl' in request.resource.data) || (request.resource.data.faviconUrl is string && request.resource.data.faviconUrl.size() <= 2000));
       allow delete: if isAdmin();
     }
     match /estadisticas/{id} {

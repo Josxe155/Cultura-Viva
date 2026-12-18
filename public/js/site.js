@@ -160,7 +160,16 @@ async function loadOverrides(){
   ]);
   if(globalSnapshot.exists())globalOverrides={...globalOverrides,...globalSnapshot.data()};
   if(pageSnapshot.exists())pageOverrides={...pageOverrides,...pageSnapshot.data()};
-  if(pageSnapshot.exists()&&Array.isArray(pageSnapshot.data().bloques)){
+  if(globalSnapshot.exists()){
+    const config=globalSnapshot.data();
+    if(safeImageUrl(config.logoUrl))document.querySelectorAll(".brand img").forEach(image=>image.src=config.logoUrl);
+    if(safeImageUrl(config.faviconUrl)){let favicon=document.querySelector("link[rel='icon']");if(favicon)favicon.href=config.faviconUrl}
+  }
+  if(pageSnapshot.exists()&&typeof pageSnapshot.data().gjsHtml==="string"){
+    const main=document.querySelector("main");if(main)main.innerHTML=pageSnapshot.data().gjsHtml;
+    applyGrapesCss(pageId,pageSnapshot.data().gjsCss||"");
+  }
+  if(pageSnapshot.exists()&&!pageSnapshot.data().gjsHtml&&Array.isArray(pageSnapshot.data().bloques)){
     const destination=document.querySelector("main .section.wrap")||document.querySelector("main");
     pageSnapshot.data().bloques.forEach((block,index)=>{
       if(destination.querySelector(`[data-editor-block-index="${index}"]`))return;
@@ -339,7 +348,85 @@ function buildEditorCompact(){
   });
 }
 
-function buildEditor(){ buildEditorCompact(); }
+let grapesLoadPromise;
+function loadGrapesJS(){
+  if(window.grapesjs)return Promise.resolve(window.grapesjs);
+  if(grapesLoadPromise)return grapesLoadPromise;
+  const version="0.22.13";
+  grapesLoadPromise=new Promise((resolve,reject)=>{
+    const stylesheet=document.createElement("link");stylesheet.rel="stylesheet";stylesheet.href=`https://cdn.jsdelivr.net/npm/grapesjs@${version}/dist/css/grapes.min.css`;document.head.appendChild(stylesheet);
+    const script=document.createElement("script");script.src=`https://cdn.jsdelivr.net/npm/grapesjs@${version}/dist/grapes.min.js`;script.onload=()=>resolve(window.grapesjs);script.onerror=()=>reject(new Error("No se pudo cargar GrapesJS"));document.head.appendChild(script);
+  });
+  return grapesLoadPromise;
+}
+
+function buildEditor(){
+  const main=document.querySelector("main");
+  if(!main||main.querySelector("form"))return;
+  const launcher=document.createElement("button");launcher.type="button";launcher.className="visual-edit-toggle";launcher.appendChild(makeIcon("pencil","editor-fab-icon"));launcher.title="Abrir editor visual";launcher.setAttribute("aria-label","Abrir editor visual");document.body.appendChild(launcher);
+  const shell=document.createElement("section");shell.className="gjs-shell";shell.hidden=true;shell.setAttribute("aria-label","Editor visual GrapesJS");
+  shell.innerHTML=`<header class="gjs-toolbar"><button type="button" class="gjs-close" aria-label="Cerrar editor"><svg><use href="/assets/icons.svg#close"></use></svg></button><strong>Editor visual</strong><div class="gjs-devices"><button type="button" data-device="Desktop">Escritorio</button><button type="button" data-device="Tablet">Tablet</button><button type="button" data-device="Mobile portrait">Móvil</button></div><button type="button" class="btn" data-gjs-save>Guardar</button></header><div class="gjs-workspace"><aside class="gjs-sidebar"><div class="editor-tabs"><button type="button" class="active" data-side-tab="blocks">Insertar</button><button type="button" data-side-tab="styles">Estilo</button><button type="button" data-side-tab="brand">Marca</button></div><div class="gjs-sidebar-section" data-side-panel="blocks"><div id="gjs-blocks"></div></div><div class="gjs-sidebar-section" data-side-panel="styles" hidden><div id="gjs-styles"></div></div><div class="gjs-sidebar-section" data-side-panel="brand" hidden><label>URL HTTPS del logo<input type="url" data-brand-logo placeholder="https://..." inputmode="url"></label><label>URL HTTPS del favicon<input type="url" data-brand-favicon placeholder="https://..." inputmode="url"></label><p class="gjs-hint">Spark no incluye almacenamiento de archivos; usa imágenes alojadas con una URL HTTPS.</p></div><p class="gjs-hint">Arrastra bloques al lienzo. Inserta imágenes pegando URL HTTPS; la carga de archivos está desactivada.</p></aside><div id="gjs-canvas"></div></div><p class="gjs-status" data-gjs-status role="status"></p>`;
+  document.body.appendChild(shell);
+  let editor=null;
+  const status=shell.querySelector("[data-gjs-status]");
+  let drag=null;
+  try{const saved=JSON.parse(localStorage.getItem("cultura-viva-editor-position")||"null");if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y)){launcher.style.left=`${saved.x}px`;launcher.style.top=`${saved.y}px`;launcher.style.right="auto";launcher.style.bottom="auto"}}catch{}
+  launcher.addEventListener("pointerdown",event=>{drag={x:event.clientX,y:event.clientY,left:launcher.getBoundingClientRect().left,top:launcher.getBoundingClientRect().top,moved:false};launcher.setPointerCapture(event.pointerId)});
+  launcher.addEventListener("pointermove",event=>{
+    if(!drag)return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if(!drag.moved&&Math.hypot(dx,dy)<7)return;
+    drag.moved=true;const x=Math.max(0,Math.min(innerWidth-launcher.offsetWidth,drag.left+dx)),y=Math.max(0,Math.min(innerHeight-launcher.offsetHeight,drag.top+dy));
+    launcher.style.left=`${x}px`;launcher.style.top=`${y}px`;launcher.style.right="auto";launcher.style.bottom="auto";
+  });
+  launcher.addEventListener("pointerup",()=>{if(!drag)return;if(drag.moved){try{localStorage.setItem("cultura-viva-editor-position",JSON.stringify({x:parseFloat(launcher.style.left),y:parseFloat(launcher.style.top)}))}catch{} }else openEditor();drag=null});
+  launcher.addEventListener("pointercancel",()=>{drag=null});
+  launcher.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openEditor()}});
+
+  async function openEditor(){
+    shell.hidden=false;document.body.classList.add("gjs-open");
+    try{
+      const grapes=await loadGrapesJS();
+      if(!editor){
+        const [snapshot,brandSnapshot]=await Promise.all([getDoc(doc(db,"ediciones",pageId)),getDoc(doc(db,"siteConfig","global"))]);const saved=snapshot.exists()?snapshot.data():{};const brand=brandSnapshot.exists()?brandSnapshot.data():{};
+        shell.querySelector("[data-brand-logo]").value=brand.logoUrl||document.querySelector(".brand img")?.src||"";
+        shell.querySelector("[data-brand-favicon]").value=brand.faviconUrl||document.querySelector("link[rel='icon']")?.href||"";
+        editor=grapes.init({container:"#gjs-canvas",height:"100%",width:"auto",fromElement:false,storageManager:false,allowScripts:false,assetManager:{upload:false},components:saved.gjsHtml||main.innerHTML,style:saved.gjsCss||"",canvas:{styles:["/css/styles.css"]},blockManager:{appendTo:"#gjs-blocks"},styleManager:{appendTo:"#gjs-styles"},deviceManager:{devices:[{name:"Desktop",width:""},{name:"Tablet",width:"768px",widthMedia:"992px"},{name:"Mobile portrait",width:"375px",widthMedia:"575px"}]}});
+        editor.BlockManager.add("cv-title",{label:"Título",category:"Contenido",content:"<h2>Nuevo título</h2>"});
+        editor.BlockManager.add("cv-text",{label:"Texto",category:"Contenido",content:"<p>Escribe aquí tu texto.</p>"});
+        editor.BlockManager.add("cv-image",{label:"Imagen",category:"Contenido",content:{type:"image"}});
+        editor.BlockManager.add("cv-card",{label:"Tarjeta",category:"Diseño",content:"<article class=\"card\"><h3>Título de tarjeta</h3><p>Texto de la tarjeta.</p></article>"});
+        editor.BlockManager.add("cv-columns",{label:"Dos columnas",category:"Diseño",content:"<section class=\"split\"><div><h2>Columna uno</h2><p>Contenido</p></div><div><h2>Columna dos</h2><p>Contenido</p></div></section>"});
+      }
+      requestAnimationFrame(()=>editor.refresh());
+    }catch(error){console.error(error);status.textContent="No se pudo cargar el editor. Revisa la conexión e inténtalo otra vez."}
+  }
+
+  shell.querySelector(".gjs-close").addEventListener("click",()=>{shell.hidden=true;document.body.classList.remove("gjs-open")});
+  shell.querySelectorAll("[data-device]").forEach(button=>button.addEventListener("click",()=>{editor?.setDevice(button.dataset.device);shell.querySelectorAll("[data-device]").forEach(item=>item.classList.toggle("active",item===button))}));
+  shell.querySelectorAll("[data-side-tab]").forEach(button=>button.addEventListener("click",()=>{shell.querySelectorAll("[data-side-tab]").forEach(item=>item.classList.toggle("active",item===button));shell.querySelectorAll("[data-side-panel]").forEach(panel=>panel.hidden=panel.dataset.sidePanel!==button.dataset.sideTab)}));
+  shell.querySelector("[data-gjs-save]").addEventListener("click",async()=>{
+    if(!editor)return;
+    const html=editor.getHtml(),css=editor.getCss();
+    if(html.length>50000||css.length>30000){status.textContent="El diseño es demasiado grande; simplifícalo antes de guardar.";return}
+    if(/<script\b|\son[a-z]+\s*=|src\s*=\s*["']data:/i.test(html)){status.textContent="El contenido incluye código o imágenes incrustadas. Usa bloques y URLs HTTPS.";return}
+    const logoUrl=shell.querySelector("[data-brand-logo]").value.trim(),faviconUrl=shell.querySelector("[data-brand-favicon]").value.trim();
+    if((logoUrl&&!safeImageUrl(logoUrl))||(faviconUrl&&!safeImageUrl(faviconUrl))){status.textContent="Logo y favicon deben usar URL HTTPS válida.";return}
+    try{
+      await Promise.all([
+        setDoc(doc(db,"ediciones",pageId),{gjsHtml:html,gjsCss:css,actualizadoEn:serverTimestamp()},{merge:true}),
+        setDoc(doc(db,"siteConfig","global"),{logoUrl,faviconUrl,actualizadoEn:serverTimestamp()},{merge:true})
+      ]);
+      main.innerHTML=html;applyGrapesCss(pageId,css);document.querySelectorAll(".brand img").forEach(image=>image.src=logoUrl);const favicon=document.querySelector("link[rel='icon']");if(favicon)favicon.href=faviconUrl;status.textContent="Diseño guardado.";
+    }catch(error){console.error(error);status.textContent="No se pudo guardar en Firestore. Verifica las reglas."}
+  });
+}
+
+function applyGrapesCss(id,css){
+  const styleId=`gjs-style-${id}`;let style=document.getElementById(styleId);
+  if(!style){style=document.createElement("style");style.id=styleId;document.head.appendChild(style)}
+  style.textContent=css||"";
+}
 
 function colorAsHex(value,fallback){
   const match=value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);if(!match)return /^#[0-9a-f]{6}$/i.test(value)?value:fallback;
@@ -354,10 +441,10 @@ onAuthStateChanged(auth,async user=>{
   let admin=false;
   try{admin=await isAdmin(user)}catch(error){console.warn("No se pudo validar la lista privada de administradores:",error)}
   if(admin){
-    await renderDynamicPage();await addManagedPages();collectEditableElements();
+    await renderDynamicPage();await loadOverrides();await addManagedPages();collectEditableElements();
     if(!editorInitialized){buildEditor();editorInitialized=true}
   }else{
-    await renderDynamicPage();await addManagedPages();collectEditableElements();
+    await renderDynamicPage();await loadOverrides();await addManagedPages();collectEditableElements();
   }
 });
 
@@ -378,15 +465,51 @@ if(pledgeForm){
 
 const chatPanel=document.querySelector("#chatPanel"),chatLauncher=document.querySelector("#chatLaunch");
 if(chatPanel&&chatLauncher){
-  chatLauncher.replaceChildren(makeIcon("sparkles","chat-launch-icon"),document.createTextNode("Pregunta a Cultura IA"));
-  const chatTitle=chatPanel.querySelector(".chat-head strong");if(chatTitle)chatTitle.replaceChildren(makeIcon("sparkles","nav-icon"),document.createTextNode("Cultura IA"));
+  chatPanel.setAttribute("role","dialog");chatPanel.setAttribute("aria-modal","false");
+  chatLauncher.replaceChildren(makeIcon("sparkles","chat-launch-icon"),Object.assign(document.createElement("span"),{className:"chat-launch-text",textContent:"Pregunta a Cultura Viva"}));
+  const chatTitle=chatPanel.querySelector(".chat-head strong");if(chatTitle)chatTitle.replaceChildren(makeIcon("sparkles","nav-icon"),document.createTextNode("Asistente de Cultura Viva"));
   const chatClose=document.querySelector("#chatClose");if(chatClose)chatClose.replaceChildren(makeIcon("close","nav-icon"));
-  chatLauncher.addEventListener("click",()=>chatPanel.classList.toggle("open"));
-  document.querySelector("#chatClose")?.addEventListener("click",()=>chatPanel.classList.remove("open"));
-  document.addEventListener("click",event=>{
-    if(!chatPanel.classList.contains("open")||chatPanel.contains(event.target)||chatLauncher.contains(event.target))return;
-    chatPanel.classList.remove("open");
-  });
+  const welcome=chatPanel.querySelector(".bubble.bot");if(welcome)welcome.textContent="Hola, soy el asistente de la página. Puedo orientarte sobre los temas educativos publicados en Cultura Viva.";
+  document.querySelectorAll(".chat-note").forEach(note=>note.remove());
+  const minimizeTimer=setTimeout(()=>chatLauncher.classList.add("minimized"),5000);
+  const setChatOpen=open=>{chatPanel.classList.toggle("open",open);if(open){clearTimeout(minimizeTimer);chatLauncher.classList.add("minimized");document.querySelector("#chatInput")?.focus()}};
+  chatLauncher.addEventListener("click",()=>setChatOpen(!chatPanel.classList.contains("open")));
+  chatClose?.addEventListener("click",()=>setChatOpen(false));
+  document.addEventListener("click",event=>{if(chatPanel.classList.contains("open")&&!chatPanel.contains(event.target)&&!chatLauncher.contains(event.target))setChatOpen(false)});
   const form=document.querySelector("#chatForm"),input=document.querySelector("#chatInput"),messages=document.querySelector("#chatMessages");
-  form?.addEventListener("submit",event=>{event.preventDefault();const bubble=document.createElement("div");bubble.className="bubble bot";bubble.textContent="El asistente automático no está disponible en el plan gratuito actual. Consulta las secciones educativas del sitio.";messages.appendChild(bubble);input.value=""});
+  const knowledgePaths=["/","/valores.html","/uniforme.html","/festividades.html","/reciclaje.html","/convivencia.html","/recursos.html","/invierno.html","/embarazo.html","/navidad.html","/pirotecnia.html","/areas.html","/compromiso.html","/contacto.html"];
+  let knowledgeCache;
+  async function getPublicKnowledge(){
+    if(knowledgeCache)return knowledgeCache;
+    knowledgeCache=Promise.all(knowledgePaths.map(async path=>{
+      try{const response=await fetch(path,{credentials:"same-origin"});if(!response.ok)return null;const parsed=new DOMParser().parseFromString(await response.text(),"text/html");const main=parsed.querySelector("main");return main?{title:parsed.title||path,path,text:main.innerText||main.textContent||""}:null}catch{return null}
+    })).then(pages=>{
+      const current=document.querySelector("main");if(current)pages.unshift({title:document.title,path:location.pathname,text:current.innerText||current.textContent||""});
+      const seen=new Set();return pages.filter(page=>page&&!seen.has(page.path)&&(seen.add(page.path),true));
+    });
+    return knowledgeCache;
+  }
+  function answerFromPages(question,pages){
+    const normalize=value=>value.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const excluded=new Set(["para","como","donde","cuando","sobre","esta","este","quiero","puedes","pagina","cultura","viva"]);
+    const words=[...new Set(normalize(question).match(/[a-z0-9]{4,}/g)||[])].filter(word=>!excluded.has(word));
+    const results=[];
+    pages.forEach(page=>{
+      const sentences=page.text.split(/(?<=[.!?])\s+|\n+/).map(text=>text.trim()).filter(text=>text.length>35);
+      const ranked=sentences.map(text=>({text,score:words.reduce((score,word)=>score+(normalize(text).includes(word)?1:0),0)})).filter(item=>item.score>0).sort((a,b)=>b.score-a.score).slice(0,2);
+      if(ranked.length)results.push({title:page.title,sentences:ranked});
+    });
+    results.sort((a,b)=>b.sentences[0].score-a.sentences[0].score);
+    if(!results.length)return "No encuentro una respuesta en el contenido público del sitio. Prueba con otros términos o revisa los apartados del menú.";
+    return results.slice(0,2).map(result=>`${result.title}: ${result.sentences.map(item=>item.text).join(" ")}`).join("\n\n");
+  }
+  form?.addEventListener("submit",async event=>{
+    event.preventDefault();const question=input.value.trim();if(!question)return;
+    const userBubble=document.createElement("div");userBubble.className="bubble user";userBubble.textContent=question;messages.appendChild(userBubble);
+    const answerBubble=document.createElement("div");answerBubble.className="bubble bot";answerBubble.textContent="Buscando en las páginas públicas…";messages.appendChild(answerBubble);
+    input.value="";form.querySelector("button[type='submit']").disabled=true;
+    try{answerBubble.textContent=answerFromPages(question,await getPublicKnowledge())}
+    catch(error){console.error(error);answerBubble.textContent="No pude consultar las páginas. Inténtalo otra vez."}
+    finally{form.querySelector("button[type='submit']").disabled=false;input.focus();messages.scrollTop=messages.scrollHeight}
+  });
 }

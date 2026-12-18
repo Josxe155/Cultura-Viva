@@ -6,7 +6,9 @@ Sitio educativo conectado a Firebase Authentication (Google), Cloud Firestore, R
 
 ## Plan gratuito Spark
 
-El despliegue usa Hosting, Firestore y Realtime Database. No despliega Cloud Functions ni Firebase Storage. Las imágenes se referencian mediante URL HTTPS. El chat flotante queda como interfaz informativa porque su respuesta automática requería una Cloud Function.
+El despliegue usa Hosting, Firestore y Realtime Database. No despliega Cloud Functions ni Firebase Storage. El editor usa GrapesJS 0.22.13, software libre con licencia MIT, cargado desde jsDelivr. Las imágenes y la marca se referencian mediante URL HTTPS; Spark no sube archivos a Storage.
+
+El asistente flotante busca coincidencias en las páginas HTML públicas del sitio. No consulta Firestore ni servicios administrativos. No se debe poner una clave de OpenRouter en JavaScript público: su uso seguro requiere un proxy backend y no forma parte del plan Spark actual.
 
 ## Administradores
 
@@ -23,10 +25,10 @@ Crea ese documento desde Firebase Console con las dos cuentas autorizadas que pr
 1. Activa Google en Firebase Authentication y añade `cultura-viva-ec.web.app` como dominio autorizado.
 2. Crea `adminConfig/admins` antes de desplegar la nueva autenticación, con el campo `emails` como array de exactamente dos correos verificados.
 3. Inicia sesión con una de las dos cuentas administradoras.
-4. Usa el botón de lápiz para cambiar textos, colores, fondos, tamaños y URL HTTPS de imágenes en el contenido, header o footer.
+4. Arrastra el botón de lápiz a una posición cómoda y ábrelo para editar la página con bloques GrapesJS, controles de estilo y vista de escritorio/tablet/móvil. Guarda el diseño en Firestore.
 5. En “Páginas” crea vistas, añade bloques de texto e imagen, cambia el orden y publica u oculta cada vista.
 
-Las páginas se guardan en la colección `paginas` y usan la plantilla `public/pagina.html`. Los cambios visuales se guardan en `ediciones` y `siteConfig/global`. Las visitas cuentan cuentas que iniciaron sesión con Google, no visitantes anónimos ni cada recarga.
+Las páginas se guardan en la colección `paginas` y usan la plantilla `public/pagina.html`. Los proyectos GrapesJS se guardan en `ediciones`; las URLs globales de logo y favicon en `siteConfig/global`. Las visitas cuentan cuentas que iniciaron sesión con Google, no visitantes anónimos ni cada recarga.
 
 ## Despliegue
 
