@@ -465,6 +465,7 @@ if(pledgeForm){
 
 const chatPanel=document.querySelector("#chatPanel"),chatLauncher=document.querySelector("#chatLaunch");
 if(chatPanel&&chatLauncher){
+  const assistantEndpoint="https://cultura-viva-asistente.workers.dev";
   chatPanel.setAttribute("role","dialog");chatPanel.setAttribute("aria-modal","false");
   chatLauncher.replaceChildren(makeIcon("sparkles","chat-launch-icon"),Object.assign(document.createElement("span"),{className:"chat-launch-text",textContent:"Pregunta a Cultura Viva"}));
   const chatTitle=chatPanel.querySelector(".chat-head strong");if(chatTitle)chatTitle.replaceChildren(makeIcon("sparkles","nav-icon"),document.createTextNode("Asistente de Cultura Viva"));
@@ -489,27 +490,21 @@ if(chatPanel&&chatLauncher){
     });
     return knowledgeCache;
   }
-  function answerFromPages(question,pages){
-    const normalize=value=>value.toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-    const excluded=new Set(["para","como","donde","cuando","sobre","esta","este","quiero","puedes","pagina","cultura","viva"]);
-    const words=[...new Set(normalize(question).match(/[a-z0-9]{4,}/g)||[])].filter(word=>!excluded.has(word));
-    const results=[];
-    pages.forEach(page=>{
-      const sentences=page.text.split(/(?<=[.!?])\s+|\n+/).map(text=>text.trim()).filter(text=>text.length>35);
-      const ranked=sentences.map(text=>({text,score:words.reduce((score,word)=>score+(normalize(text).includes(word)?1:0),0)})).filter(item=>item.score>0).sort((a,b)=>b.score-a.score).slice(0,2);
-      if(ranked.length)results.push({title:page.title,sentences:ranked});
-    });
-    results.sort((a,b)=>b.sentences[0].score-a.sentences[0].score);
-    if(!results.length)return "No encuentro una respuesta en el contenido público del sitio. Prueba con otros términos o revisa los apartados del menú.";
-    return results.slice(0,2).map(result=>`${result.title}: ${result.sentences.map(item=>item.text).join(" ")}`).join("\n\n");
-  }
+  const conversation=[];
   form?.addEventListener("submit",async event=>{
     event.preventDefault();const question=input.value.trim();if(!question)return;
     const userBubble=document.createElement("div");userBubble.className="bubble user";userBubble.textContent=question;messages.appendChild(userBubble);
-    const answerBubble=document.createElement("div");answerBubble.className="bubble bot";answerBubble.textContent="Buscando en las páginas públicas…";messages.appendChild(answerBubble);
+    const answerBubble=document.createElement("div");answerBubble.className="bubble bot";answerBubble.textContent="Consultando…";messages.appendChild(answerBubble);
     input.value="";form.querySelector("button[type='submit']").disabled=true;
-    try{answerBubble.textContent=answerFromPages(question,await getPublicKnowledge())}
-    catch(error){console.error(error);answerBubble.textContent="No pude consultar las páginas. Inténtalo otra vez."}
+    try{
+      const pages=await getPublicKnowledge();
+      const context=pages.map(page=>`${page.title}\n${page.text}`).join("\n\n").slice(0,20000);
+      const messagesToSend=[...conversation,{role:"user",content:question}].slice(-12);
+      const response=await fetch(assistantEndpoint,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:messagesToSend,context})});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"El asistente no pudo responder.");
+      answerBubble.textContent=data.reply;conversation.push({role:"user",content:question},{role:"assistant",content:data.reply});
+    }
+    catch(error){console.error(error);answerBubble.textContent=error.message||"No pude consultar las páginas. Inténtalo otra vez."}
     finally{form.querySelector("button[type='submit']").disabled=false;input.focus();messages.scrollTop=messages.scrollHeight}
   });
 }
