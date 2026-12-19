@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#087a36">
   <title>Administración | Cultura Viva</title>
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
   <header>
-    <a class="brand" href="/"><img src="/assets/logo.svg" alt=""><span><strong>Cultura Viva</strong><small>Panel de administración</small></span></a>
+    <a class="brand" href="/"><img src="/assets/logo.svg?v=2" alt=""><span><strong>Cultura Viva</strong><small>Panel de administración</small></span></a>
     <button class="hamb" id="hamb" aria-label="Abrir menú" aria-expanded="false"><svg class="hamb-icon" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg></button>
     <nav id="siteNav" aria-label="Principal"><a href="/">Inicio</a><a href="/admin.html" aria-current="page">Páginas</a></nav>
   </header>
@@ -22,7 +22,7 @@
       <section class="admin-section admin-wide">
         <h2 id="formHeading">Crear página</h2>
         <form class="form" id="pageForm">
-          <label for="pageSlug">Dirección corta</label><input id="pageSlug" maxlength="60" pattern="[a-z0-9-]+" placeholder="mi-pagina" required>
+          <label for="pageSlug">Dirección corta</label><input id="pageSlug" maxlength="60" pattern="[a-z0-9\-]+" placeholder="mi-pagina" required>
           <label for="pageTitle">Título</label><input id="pageTitle" maxlength="120" required>
           <label for="pageDescription">Descripción</label><textarea id="pageDescription" rows="3" maxlength="3000"></textarea>
           <label for="pageImage">URL de imagen HTTPS (opcional)</label><input id="pageImage" type="url" placeholder="https://...">

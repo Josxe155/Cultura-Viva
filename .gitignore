@@ -3,3 +3,4 @@ node_modules/
 .firebaserc
 .env*
 .DS_Store
+firebase-debug*.log

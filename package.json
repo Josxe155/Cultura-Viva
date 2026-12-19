@@ -4,9 +4,11 @@
   "scripts": {
     "deploy": "firebase deploy --only hosting,firestore:rules,database",
     "deploy:hosting": "firebase deploy --only hosting",
-    "deploy:rules": "firebase deploy --only firestore:rules,database"
+    "deploy:rules": "firebase deploy --only firestore:rules,database",
+    "test": "node tests/site.cjs all"
   },
   "devDependencies": {
-    "firebase-tools": "^14.0.0"
+    "firebase-tools": "^14.0.0",
+    "playwright": "^1.62.1"
   }
 }

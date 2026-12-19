@@ -2,13 +2,21 @@
 
 Proyecto académico.
 
-Sitio educativo conectado a Firebase Authentication (Google), Cloud Firestore, Realtime Database y Firebase Hosting. La dirección principal de Hosting es https://cultura-viva-ec.web.app.
+Sitio educativo conectado a Firebase Authentication (Google), Cloud Firestore y Firebase Hosting. La dirección principal de Hosting es https://cultura-viva-ec.web.app.
 
 ## Plan gratuito Spark
 
-El despliegue usa Hosting, Firestore y Realtime Database. No despliega Cloud Functions ni Firebase Storage. El editor usa GrapesJS 0.22.13, software libre con licencia MIT, cargado desde jsDelivr. Las imágenes y la marca se referencian mediante URL HTTPS; Spark no sube archivos a Storage.
+El despliegue usa Hosting, Firestore y Realtime Database. No despliega Cloud Functions ni Firebase Storage. El editor usa GrapesJS 0.22.13, software libre con licencia MIT, servido desde public/vendor junto con su traducción y DOMPurify 3.5.1. Las imágenes y la marca se referencian mediante URL HTTPS; Spark no sube archivos a Storage.
 
-El asistente flotante busca coincidencias en las páginas HTML públicas del sitio. No consulta Firestore ni servicios administrativos. No se debe poner una clave de OpenRouter en JavaScript público: su uso seguro requiere un proxy backend y no forma parte del plan Spark actual.
+El asistente consulta un Cloudflare Worker externo (worker/index.js) que requiere OPENROUTER_API_KEY como secreto de Cloudflare. Si falla, busca coincidencias en las páginas públicas. El despliegue de Hosting no publica el Worker.
+
+## Arquitectura y pruebas
+
+- Hosting publica public/ con URL limpias. Las páginas comparten css/styles.css y js/site.js. El panel carga js/admin.js y ambos módulos usan js/firebase-client.js.
+- Las entradas de paginas se muestran mediante /pagina?slug=... . El HTML y CSS en ediciones tienen prioridad sobre los bloques originales. Una edición visual es una copia del contenido, por lo que un cambio posterior en los bloques puede quedar oculto.
+- Los documentos de ediciones son públicos según las reglas actuales. No introducir información privada en el editor visual, incluso en borradores. La lista de administradores es legible por usuarios autenticados.
+- Las reglas de Realtime Database y el código de functions/ están en el repositorio. El sitio actual no los invoca directamente.
+- Para probar, ejecuta npm ci, npx playwright install chromium y npm test. Las pruebas usan Chromium real y simulan Firebase sin escribir datos del proyecto.
 
 ## Administradores
 

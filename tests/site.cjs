@@ -1,0 +1,109 @@
+const { chromium } = require("playwright"),
+  fs = require("fs");
+(async () => {
+  const b = await chromium.launch({
+    executablePath:
+      process.env.CHROMIUM_PATH ||
+      (fs.existsSync("/usr/bin/chromium") ? "/usr/bin/chromium" : undefined),
+  });
+  try {
+    const p = await b.newPage();
+    p.setDefaultTimeout(3500);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    p.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text().slice(0, 150));
+    });
+    await p.route("**/*", (r) => {
+      let u = new URL(r.request().url()),
+        path = u.pathname;
+      if (path === "/js/firebase-client.js" || u.host === "www.gstatic.com")
+        return r.fulfill({
+          contentType: "application/javascript",
+          headers: { "Access-Control-Allow-Origin": "*" },
+          body: `
+export const auth={currentUser:{uid:"test"}},db={},isAdmin=async u=>!!u,redirectResult=Promise.resolve(),signInWithGoogle=()=>{},authErrorMessage=()=>{},onAuthStateChanged=(a,f)=>{window.logout=()=>f(null);f(auth.currentUser)},signOut=()=>{},doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>JSON.parse(localStorage[k])}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=(k,x)=>localStorage[k]=JSON.stringify(x),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
+        });
+      if (u.host !== "localhost")
+        return r.fulfill({ body: "", contentType: "text/css" });
+      if (path === "/") path = "/index.html";
+      if (!path.includes(".")) path += ".html";
+      return r.fulfill({ path: "public" + path });
+    });
+    if (process.argv[2])
+      for (let w of [360, 1280]) {
+        await p.setViewportSize({ width: w, height: 800 });
+        for (let f of fs
+          .readdirSync("public")
+          .filter((f) => f.endsWith("html"))) {
+          await p.goto(
+            "https://localhost/" +
+              f +
+              (f === "pagina.html" ? "?slug=test" : ""),
+          );
+          let issues = await p.evaluate(() =>
+            [
+              document.body.scrollWidth > innerWidth ? "overflow" : "",
+              ...Array.from(document.images)
+                .filter((i) => !i.naturalWidth)
+                .map((i) => i.src),
+              ...Array.from(document.querySelectorAll('a[href="#main"]'))
+                .filter((i) => !document.querySelector("#main"))
+                .map((i) => "main"),
+            ].filter(Boolean),
+          );
+          if (issues.length) errors.push([w, f, issues]);
+        }
+      }
+    const assert = require("node:assert/strict");
+    await p.goto("https://localhost/admin");
+    await p.locator("#pageTitle").pressSequentially("Mi página");
+    assert.equal(await p.inputValue("#pageSlug"), "mi-pagina");
+    await p.click("#savePage");
+    await p.waitForFunction(() => localStorage["paginas/mi-pagina"]);
+    await p.goto("https://localhost/pagina?slug=mi-pagina");
+    await p.waitForSelector(".visual-edit-toggle");
+    assert.equal(await p.textContent("main h1"), "Mi página");
+    await p.evaluate(
+      () =>
+        (localStorage["ediciones/estatica--"] = JSON.stringify({
+          gjsHtml:
+            '<body><section class="hero"><h1>Portada</h1></section></body>',
+        })),
+    );
+    for (const width of [1280, 360]) {
+      await p.setViewportSize({ width, height: 800 });
+      await p.goto("https://localhost/");
+      await p.waitForSelector(".visual-edit-toggle");
+      assert.ok((await p.locator("main section").count()) >= 3);
+      await p.click("#hamb");
+      await p.waitForSelector("#siteNav.open");
+      await p.click("#hamb");
+      await p.click(".visual-edit-toggle");
+      const frame = p.frameLocator(".gjs-frame");
+      await frame.locator("h1").first().waitFor();
+      await p.click('[data-device="Mobile portrait"]');
+      await p.locator(".gjs-block").first().click();
+      await frame
+        .getByText("Nuevo título")
+        .last()
+        .waitFor({ state: "attached" });
+      await p.click("[data-gjs-save]");
+      await p.getByText("Diseño guardado.").waitFor();
+      await p.click(".gjs-close");
+      await p.reload();
+      await p.waitForSelector(".visual-edit-toggle");
+      assert.equal(
+        await p.getByText("Nuevo título").count(),
+        width === 1280 ? 1 : 2,
+      );
+      await p.evaluate(() => window.logout());
+      assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
+      assert.ok((await p.locator("main .icon-card use").count()) > 0);
+      console.log(width, "OK");
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await b.close();
+  }
+})();
