@@ -6,17 +6,18 @@
   <meta name="theme-color" content="#087a36">
   <title>Administración | Cultura Viva</title>
   <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=0657029"><link rel="stylesheet" href="/css/theme.css?v=0657029">
+  <link rel="stylesheet" href="/css/styles.css?v=roles3"><link rel="stylesheet" href="/css/theme.css?v=roles3">
 </head>
 <body>
   <header>
     <a class="brand" href="/"><img src="/assets/logo.svg?v=2" alt=""><span><strong>Cultura Viva</strong><small>Panel de administración</small></span></a>
     <button class="hamb" id="hamb" aria-label="Abrir menú" aria-expanded="false"><svg class="hamb-icon" aria-hidden="true"><use href="/assets/icons.svg#menu"></use></svg></button>
-    <nav id="siteNav" aria-label="Principal"><a href="/">Inicio</a><a href="/admin.html" aria-current="page">Páginas</a></nav>
+    <nav id="siteNav" aria-label="Principal"><a href="/">Inicio</a><a href="/recursos">Recursos</a></nav>
   </header>
   <main id="main">
-    <section class="page-hero"><div class="wrap"><p class="eyebrow">PANEL DE ADMINISTRACIÓN</p><h1>Gestionar páginas</h1><p>Solo las dos cuentas autorizadas pueden crear, publicar o editar contenido.</p></div></section>
+    <section class="page-hero" id="adminHeading" hidden><div class="wrap"><p class="eyebrow">PANEL DE ADMINISTRACIÓN</p><h1>Gestionar páginas</h1><p>Solo las dos cuentas autorizadas pueden crear, publicar o editar contenido.</p></div></section>
     <section class="section wrap admin-grid" id="adminPanel" hidden>
+      <div class="admin-wide"><a class="btn" href="/?editar=1">Editar portada con GrapesJS</a></div>
       <article class="admin-stat"><span>Cuentas visitantes registradas</span><strong id="uniqueVisitors">0</strong><small>Personas que iniciaron sesión con Google.</small></article>
       <article class="admin-stat"><span>Compromisos guardados</span><strong id="pledgeCount">0</strong></article>
       <section class="admin-section admin-wide">
@@ -37,8 +38,8 @@
       <section class="admin-section admin-wide"><h2>Páginas existentes</h2><div id="pageList" class="admin-list"></div></section>
       <section class="admin-section admin-wide"><h2>Compromisos</h2><div id="pledgeList" class="admin-list"></div></section>
     </section>
-    <section class="section wrap" id="adminDenied" hidden><p class="callout">Acceso de edición denegado. Inicia sesión con uno de los dos correos administradores verificados.</p></section>
+    <section class="section wrap" id="adminDenied" hidden><p class="callout">Para abrir el panel, inicia sesión con una cuenta de Google autorizada.</p></section>
   </main>
-  <script type="module" src="/js/admin.js?v=0657029"></script>
+  <script type="module" src="/js/admin.js?v=roles3"></script>
 </body>
 </html>

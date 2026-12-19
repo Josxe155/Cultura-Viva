@@ -22,7 +22,7 @@ La guía local usa doce resúmenes generados con OpenRouter y busca coincidencia
 
 - Hosting publica public/ con URL limpias. Las páginas comparten css/styles.css y js/site.js. El panel carga js/admin.js y ambos módulos usan js/firebase-client.js.
 - Las entradas de paginas se muestran mediante /pagina?slug=... . El HTML y CSS en ediciones tienen prioridad sobre los bloques originales. Una edición visual es una copia del contenido, por lo que un cambio posterior en los bloques puede quedar oculto.
-- Los documentos de ediciones son públicos según las reglas actuales. No introducir información privada en el editor visual, incluso en borradores. La lista de administradores es legible por usuarios autenticados.
+- Los documentos de ediciones son públicos según las reglas actuales. No introducir información privada en el editor visual, incluso en borradores. Solo las dos cuentas de administración verificadas con Google pueden leer el documento de permisos.
 - Las reglas de Realtime Database y el código de functions/ están en el repositorio. El sitio actual no los invoca directamente.
 - Para probar, ejecuta npm ci, npx playwright install chromium y npm test. Las pruebas usan Chromium real y simulan Firebase sin escribir datos del proyecto.
 
@@ -42,14 +42,14 @@ La autorización usa un documento de Firestore para no incluir las cuentas perso
 - Documento: `admins`
 - Campo: `emails`, tipo array, exactamente dos correos Google verificados
 
-Crea ese documento desde Firebase Console con las dos cuentas autorizadas que proporcionó el owner. Los usuarios autenticados pueden leer la lista para validación; ningún cliente puede modificarla. Para cambiar cuentas en el futuro, actualiza el array desde Firebase Console; el cliente vuelve a leerlo al recargar.
+Crea ese documento desde Firebase Console con las dos cuentas autorizadas que proporcionó el owner. Firestore comprueba el proveedor de Google, el correo verificado y la pertenencia a la lista antes de permitir leer el documento. Ningún cliente puede modificarlo. Para cambiar cuentas en el futuro, actualiza el array desde Firebase Console; el cliente vuelve a leerlo al recargar.
 
 ## Edición
 
 1. Activa Google en Firebase Authentication y añade `cultura-viva-ec.web.app` como dominio autorizado.
 2. Crea `adminConfig/admins` antes de desplegar la nueva autenticación, con el campo `emails` como array de exactamente dos correos verificados.
 3. Inicia sesión con una de las dos cuentas administradoras.
-4. Arrastra el botón de lápiz a una posición cómoda y ábrelo para editar la página con bloques GrapesJS, controles de estilo y vista de escritorio/tablet/móvil. Guarda el diseño en Firestore.
+4. Usa «Temas → Editar esta página» o arrastra el botón de lápiz a una posición cómoda y ábrelo para editar la página con bloques GrapesJS, controles de estilo y vista de escritorio/tablet/móvil. Guarda el diseño en Firestore.
 5. En “Páginas” crea vistas, añade bloques de texto e imagen, cambia el orden y publica u oculta cada vista.
 
 Las páginas se guardan en la colección `paginas` y usan la plantilla `public/pagina.html`. Los proyectos GrapesJS se guardan en `ediciones`; las URLs globales de logo y favicon en `siteConfig/global`. Las visitas cuentan cuentas que iniciaron sesión con Google, no visitantes anónimos ni cada recarga.

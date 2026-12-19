@@ -10,7 +10,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   doc,
-  getDoc,
+  getDocFromServer,
   getFirestore,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
@@ -32,12 +32,7 @@ export const redirectResult = getRedirectResult(auth);
 
 export async function signInWithGoogle() {
   const provider = new GoogleAuthProvider();
-  const mobile =
-    /Android|iPhone|iPad|iPod|IEMobile|Windows Phone/i.test(
-      navigator.userAgent,
-    ) ||
-    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-  if (mobile) return signInWithRedirect(auth, provider);
+  provider.setCustomParameters({ prompt: "select_account" });
   try {
     return await signInWithPopup(auth, provider);
   } catch (error) {
@@ -69,13 +64,17 @@ export function authErrorMessage(error) {
 
 export async function isAdmin(user) {
   if (!user?.emailVerified || !user.email) return false;
-  const snapshot = await getDoc(doc(db, "adminConfig", "admins"));
-  const emails = snapshot.exists() ? snapshot.data().emails : null;
-  return (
-    Array.isArray(emails) &&
-    emails.length === 2 &&
-    new Set(emails).size === 2 &&
-    emails.every((email) => typeof email === "string") &&
-    emails.includes(user.email)
-  );
+  try {
+    const snapshot = await getDocFromServer(doc(db, "adminConfig", "admins"));
+    const emails = snapshot.data()?.emails;
+    return (
+      Array.isArray(emails) &&
+      emails.length === 2 &&
+      new Set(emails).size === 2 &&
+      emails.includes(user.email)
+    );
+  } catch (error) {
+    if (error.code === "permission-denied") return false;
+    throw error;
+  }
 }

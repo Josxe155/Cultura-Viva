@@ -174,3 +174,9 @@ body.gjs-open :is(.chat-launch,.visual-edit-toggle){visibility:hidden}
  .admin-section{padding:16px}
  .admin-row{flex-wrap:wrap}
 }
+
+#siteNav .edit-page{display:flex;align-items:center;gap:10px;border:none;border-radius:10px;padding:11px;background:var(--green);color:white;font:800 .94rem Nunito,sans-serif;cursor:pointer;text-align:left}
+#siteNav .edit-page .nav-icon{color:inherit}
+#siteNav .edit-page:hover{background:var(--deep)}
+body:has(.chat-panel.open) .visual-edit-toggle{visibility:visible;left:14px!important;right:auto!important;top:auto!important;bottom:14px!important}
+body.gjs-open:has(.chat-panel.open) .visual-edit-toggle{visibility:hidden}

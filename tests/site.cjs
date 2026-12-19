@@ -8,7 +8,7 @@ const { chromium } = require("playwright"),
   });
   try {
     const p = await b.newPage();
-    p.setDefaultTimeout(3500);
+    p.setDefaultTimeout(12000);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
     p.on("console", (m) => {
@@ -17,13 +17,22 @@ const { chromium } = require("playwright"),
     await p.route("**/*", (r) => {
       let u = new URL(r.request().url()),
         path = u.pathname;
-      if (path === "/js/firebase-client.js" || u.host === "www.gstatic.com")
+      if (u.host === "www.gstatic.com")
         return r.fulfill({
           contentType: "application/javascript",
           headers: { "Access-Control-Allow-Origin": "*" },
           body: `
-const testUser={uid:"test",email:"test@example.org",providerData:[{providerId:"google.com"}],getIdToken:async()=>true};
-export const auth={currentUser:location.search.includes("guest")?null:testUser},db={},isAdmin=async u=>!!u&&u.uid==="test",redirectResult=Promise.resolve(),signInWithGoogle=()=>{},authErrorMessage=()=>{},onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},signOut=()=>{},doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>JSON.parse(localStorage[k])}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=(k,x)=>localStorage[k]=JSON.stringify(x),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
+const admins=["first@example.org","second@example.org"];
+const testUser={uid:"test",email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true};
+export const initializeApp=()=>({}), initializeAuth=()=>({currentUser:location.search.includes("guest")?null:testUser}),
+browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
+GoogleAuthProvider=class {},signInWithPopup=()=>{},signInWithRedirect=()=>{},getFirestore=()=>({}),
+getDocFromServer=async path=>{
+ if(path!=="adminConfig/admins")throw Error(path);
+ return {data:()=>({emails:admins})};
+},
+onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
+signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>JSON.parse(localStorage[k])}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=(k,x)=>localStorage[k]=JSON.stringify(x),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
       if (u.host !== "localhost")
         return r.fulfill({ body: "", contentType: "text/css" });
@@ -68,13 +77,52 @@ export const auth={currentUser:location.search.includes("guest")?null:testUser},
       await p.evaluate(() =>
         window.changeUser({
           uid: "normal",
-          email: "test@example.org",
+          email: "visitor@example.org",
+          emailVerified: true,
           providerData: [{ providerId: "google.com" }],
           getIdToken: async () => true,
         }),
       );
       assert.equal(await p.innerText(".nav-login"), "Cerrar sesión");
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
+      assert.equal(
+        await p.locator(".edit-page,[data-admin-link],.gjs-shell").count(),
+        0,
+      );
+      if (path === "/admin")
+        assert.equal(await p.locator("#adminPanel").isVisible(), false);
+      for (const email of ["first@example.org", "second@example.org"]) {
+        await p.evaluate(
+          (email) =>
+            window.changeUser({
+              uid: email,
+              email,
+              emailVerified: true,
+              providerData: [{ providerId: "google.com" }],
+              getIdToken: async () => true,
+            }),
+          email,
+        );
+        if (path === "/admin") {
+          await p.waitForSelector("#adminPanel");
+        } else {
+          await p.waitForSelector(".visual-edit-toggle");
+          await p.click("#hamb");
+          await p.click(".edit-page");
+          await p.frameLocator(".gjs-frame").locator("h1").waitFor();
+        }
+        await p.evaluate(() => window.logout());
+        assert.equal(
+          await p
+            .locator(
+              ".edit-page,[data-admin-link],.gjs-shell,.visual-edit-toggle",
+            )
+            .count(),
+          0,
+        );
+        if (path === "/admin")
+          assert.equal(await p.locator("#adminPanel").isVisible(), false);
+      }
       await p.evaluate(async () => {
         let finish;
         const stale = window.changeUser({
@@ -89,6 +137,15 @@ export const auth={currentUser:location.search.includes("guest")?null:testUser},
       assert.equal(await p.innerText(".nav-login"), "Iniciar sesión");
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
     }
+    await p.goto("https://localhost/?editar=1&guest");
+    await p.waitForSelector(".nav-login:enabled");
+    assert.equal(
+      await p.locator(".gjs-shell, .visual-edit-toggle, .edit-page").count(),
+      0,
+    );
+    await p.goto("https://localhost/?editar=1");
+    await p.frameLocator(".gjs-frame").locator("h1").waitFor();
+    await p.click(".gjs-close");
     await p.goto("https://localhost/compromiso");
     const pencil = p.locator(".visual-edit-toggle");
     await pencil.waitFor();

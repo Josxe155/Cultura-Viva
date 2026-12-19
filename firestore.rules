@@ -5,6 +5,7 @@ service cloud.firestore {
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
     function isAdmin() {
       return signedIn()
+        && request.auth.token.firebase.sign_in_provider == "google.com"
         && request.auth.token.email != null
         && request.auth.token.email_verified == true
         && get(/databases/$(database)/documents/adminConfig/admins).data.emails is list
@@ -13,8 +14,8 @@ service cloud.firestore {
         && request.auth.token.email in get(/databases/$(database)/documents/adminConfig/admins).data.emails;
     }
 
-    match /adminConfig/{configId} {
-      allow read: if signedIn();
+    match /adminConfig/admins {
+      allow get: if isAdmin();
       allow write: if false;
     }
 

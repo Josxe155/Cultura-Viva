@@ -4,7 +4,7 @@ import {
   isAdmin,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js?v=0657029";
+} from "/js/firebase-client.js?v=roles3";
 import {
   onAuthStateChanged,
   signOut,
@@ -102,7 +102,8 @@ export function watchSession(reset, ready) {
   };
   onAuthStateChanged(auth, async (candidate) => {
     const version = ++revision;
-    const active = () => revision === version && auth.currentUser === candidate;
+    const active = () =>
+      revision === version && auth.currentUser?.uid === candidate?.uid;
     reset();
     menu.querySelectorAll("[data-admin-link]").forEach((el) => el.remove());
     render(null, true);
@@ -124,6 +125,7 @@ export function watchSession(reset, ready) {
     render(user);
     const admin = user
       ? await isAdmin(user).catch(() => {
+          if (!active()) return false;
           report("No se pudieron verificar los permisos de edición.");
           return false;
         })

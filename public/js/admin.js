@@ -1,6 +1,6 @@
-import { attachPicker } from "/js/media.js?v=0657029";
-import { db } from "/js/firebase-client.js?v=0657029";
-import { watchSession } from "/js/session.js?v=0657029";
+import { attachPicker } from "/js/media.js?v=roles3";
+import { db } from "/js/firebase-client.js?v=roles3";
+import { watchSession } from "/js/session.js?v=roles3";
 import {
   collection,
   deleteDoc,
@@ -69,16 +69,21 @@ document.addEventListener("keydown", (e) => {
 });
 watchSession(
   () => {
+    document.querySelector("#adminHeading").hidden = true;
     panel.hidden = true;
     denied.hidden = true;
   },
   async (user, admin) => {
     if (!admin) {
+      denied.querySelector(".callout").textContent = user
+        ? "Esta cuenta no tiene permisos de edición. Para cambiar de cuenta, cierra sesión y elige otra cuenta de Google."
+        : "Para abrir el panel, inicia sesión con una cuenta de Google autorizada.";
       denied.hidden = false;
       panel.hidden = true;
       return;
     }
     denied.hidden = true;
+    document.querySelector("#adminHeading").hidden = false;
     panel.hidden = false;
     try {
       await loadDashboard();

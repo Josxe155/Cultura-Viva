@@ -1,8 +1,13 @@
-import { attachPicker, picker, hydrateMedia, layoutSource } from "/js/media.js?v=0657029";
-import { setupAssistant, topicReply } from "/js/assistant.js?v=0657029";
+import {
+  attachPicker,
+  picker,
+  hydrateMedia,
+  layoutSource,
+} from "/js/media.js?v=roles3";
+import { setupAssistant, topicReply } from "/js/assistant.js?v=roles3";
 import purify from "/vendor/purify.js";
-import { db } from "/js/firebase-client.js?v=0657029";
-import { watchSession } from "/js/session.js?v=0657029";
+import { db } from "/js/firebase-client.js?v=roles3";
+import { watchSession } from "/js/session.js?v=roles3";
 import {
   collection,
   writeBatch,
@@ -338,12 +343,13 @@ function mergedOverrides(name) {
   return { ...globalOverrides[name], ...pageOverrides[name] };
 }
 
-async function loadOverrides() {
+async function loadOverrides(active) {
   pageOverrides = { textos: {}, imagenes: {}, estilos: {} };
   const [globalSnapshot, pageSnapshot] = await Promise.all([
     getDoc(doc(db, "siteConfig", "global")),
     pageReady ? getDoc(doc(db, "ediciones", pageId)) : { exists: () => false },
   ]);
+  if (!active()) return;
   if (globalSnapshot.exists())
     globalOverrides = { ...globalOverrides, ...globalSnapshot.data() };
   if (pageSnapshot.exists())
@@ -541,7 +547,7 @@ function setupTopics() {
   section.querySelector(".grid")?.before(group);
 }
 setupTopics();
-function buildEditor() {
+function buildEditor(designReady) {
   const main = document.querySelector("#pledgeForm")
     ? document.querySelector(".page-hero .wrap")
     : document.querySelector("main");
@@ -553,6 +559,15 @@ function buildEditor() {
   launcher.title = "Abrir editor visual";
   launcher.setAttribute("aria-label", "Abrir editor visual");
   document.body.appendChild(launcher);
+  const editLink = document.createElement("button");
+  editLink.type = "button";
+  editLink.className = "edit-page";
+  editLink.append(
+    makeIcon("pencil", "nav-icon"),
+    document.createTextNode("Editar esta página"),
+  );
+  editLink.addEventListener("click", openEditor);
+  nav?.prepend(editLink);
   const shell = document.createElement("section");
   shell.className = "gjs-shell";
   shell.hidden = true;
@@ -592,6 +607,7 @@ function buildEditor() {
     editor?.destroy();
     shell.remove();
     launcher.remove();
+    editLink.remove();
     document.body.classList.remove("gjs-open");
   };
   const save = shell.querySelector("[data-gjs-save]");
@@ -698,7 +714,7 @@ function buildEditor() {
   };
   shell.querySelector('[data-side-panel="brand"]').append(positionReset);
   async function openEditor() {
-    if (!shell.hidden) return;
+    if (!shell.hidden || !shell.isConnected || !signedInUser) return;
     shell.hidden = false;
     isolateEditor(true);
     close.focus();
@@ -706,7 +722,15 @@ function buildEditor() {
     document.body.classList.add("gjs-open");
     try {
       status.textContent = "Cargando editor…";
-      const { grapes, es } = await loadGrapesJS();
+      const [{ grapes, es }, loaded] = await Promise.all([
+        loadGrapesJS(),
+        designReady,
+      ]);
+      if (!loaded) {
+        status.textContent =
+          "No se pudo leer el diseño. Recarga antes de editar para proteger tus cambios.";
+        return;
+      }
       if (!shell.isConnected) return;
       if (!editor) {
         const saved = pageOverrides,
@@ -729,7 +753,9 @@ function buildEditor() {
           noticeOnUnload: true,
           cssIcons: "",
           style: saved.gjsCss || "",
-          canvas: { styles: ["/css/styles.css?v=0657029", "/css/theme.css?v=0657029"] },
+          canvas: {
+            styles: ["/css/styles.css?v=roles3", "/css/theme.css?v=roles3"],
+          },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
           deviceManager: {
@@ -966,15 +992,26 @@ watchSession(
       );
     await renderDynamicPage(admin, active);
     if (!active()) return;
-    await Promise.all([
-      loadOverrides().catch((error) =>
-        console.warn("No se pudo leer el diseño", error),
-      ),
-      addManagedPages(),
-    ]);
+    const designReady = loadOverrides(active)
+      .then(() => true)
+      .catch((error) => {
+        console.warn("No se pudo leer el diseño", error);
+        return false;
+      });
+    if (admin && pageReady) {
+      buildEditor(designReady);
+      const url = new URL(location.href);
+      if (url.searchParams.get("editar") === "1") {
+        url.searchParams.delete("editar");
+        history.replaceState(null, "", url);
+        nav?.querySelector(".edit-page")?.click();
+      }
+    }
+    void addManagedPages();
+    await designReady;
+    if (!active()) return;
     hydrateMedia();
     setupTopics();
-    if (admin && pageReady && active()) buildEditor();
   },
 );
 
