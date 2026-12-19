@@ -32,11 +32,12 @@ getDocFromServer=async path=>{
    if(window.failRead)throw Error("offline");
    return {data:()=>localStorage[path]?JSON.parse(localStorage[path]):location.search.includes("onboard")?undefined:{rol:"estudiante"}};
  }
+ if(path.startsWith("progresoAula/"))return {data:()=>JSON.parse(localStorage[path]||"null")};
  if(path!=="adminConfig/admins")throw Error(path);
  return {data:()=>({emails:admins})};
 },
 onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
-signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>JSON.parse(localStorage[k])}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},limit=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
+signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},limit=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},runTransaction=async (db, fn)=>fn({get:getDoc,set:setDoc}),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
       if (u.host !== "localhost")
         return r.fulfill({ body: "", contentType: "text/css" });
@@ -127,6 +128,33 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
       await p.evaluate(() => JSON.parse(localStorage["perfiles/another"])),
       { rol: "docente" },
     );
+    await p.goto("https://localhost/aula");
+    await p.getByRole("button", { name: /Inglés/ }).click();
+    await p.getByRole("radio", { name: "I have 15 years." }).check();
+    await p.getByRole("button", { name: "Comprobar respuesta" }).click();
+    await p.getByText("Todavía no.", { exact: false }).waitFor();
+    await p.getByRole("radio", { name: "I’m 15 years old." }).check();
+    await p.getByRole("button", { name: "Comprobar respuesta" }).click();
+    await p.getByText("Saldo actualizado: 5 créditos.", { exact: false }).waitFor();
+    await p.getByRole("button", { name: "Siguiente" }).click();
+    await p.getByRole("radio", { name: "in", exact: true }).check();
+    await p.getByRole("button", { name: "Comprobar respuesta" }).click();
+    await p.getByText("Saldo actualizado: 10 créditos.", { exact: false }).waitFor();
+    await p.getByRole("button", { name: "Siguiente" }).click();
+    for (const [index, value] of ["Hola", "Me llamo", "Edad", "Ciudad"].entries()) {
+      await p.getByLabel("Frase " + (index + 1)).selectOption(value);
+    }
+    await p.getByRole("button", { name: "Comprobar respuesta" }).click();
+    await p.getByText("Saldo actualizado: 15 créditos.", { exact: false }).waitFor();
+    await p.getByRole("button", { name: "Colección de títulos" }).click();
+    await p.getByRole("button", { name: "Canjear", exact: true }).click();
+    await p.getByText("Ahora llevas el título Explorador.").waitFor();
+    await p.reload();
+    await p.locator(".aula-summary").getByText("Explorador").waitFor();
+    await p.getByRole("button", { name: /Inglés/ }).click();
+    await p.getByRole("radio", { name: "I’m 15 years old." }).check();
+    await p.getByRole("button", { name: "Comprobar respuesta" }).click();
+    assert.equal(await p.locator(".aula-summary strong").first().innerText(), "0");
     await p.setViewportSize({ width: 1280, height: 800 });
     for (const path of ["/", "/admin"]) {
       await p.goto("https://localhost" + path + "?guest");

@@ -5,7 +5,7 @@
     "deploy": "firebase deploy --only hosting,firestore:rules,database",
     "deploy:hosting": "firebase deploy --only hosting",
     "deploy:rules": "firebase deploy --only firestore:rules,database",
-    "test": "node tests/site.cjs all"
+    "test": "node scripts/aula-rules.mjs --check && node tests/site.cjs all"
   },
   "devDependencies": {
     "firebase-tools": "^14.0.0",

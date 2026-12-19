@@ -1,11 +1,11 @@
-import { profileSession } from "/js/profile.js?v=docentes1";
+import { profileSession } from "/js/profile.js?v=aula1";
 import {
   auth,
   authErrorMessage,
   isAdmin,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js?v=docentes1";
+} from "/js/firebase-client.js?v=aula1";
 import {
   onAuthStateChanged,
   signOut,
@@ -18,7 +18,7 @@ export function watchSession(reset, ready) {
   const links = document.createElement("div");
   links.className = "quick-links";
   links.innerHTML =
-    '<a href="/">Inicio</a><a href="/recursos">Recursos</a><a href="/compromiso">Mi compromiso</a>';
+    '<a href="/">Inicio</a><a href="/aula">Aula</a><a href="/recursos">Recursos</a>';
   const account = document.createElement("div");
   account.className = "nav-auth";
   header.querySelector(".header-actions")?.remove();
@@ -43,6 +43,7 @@ export function watchSession(reset, ready) {
     profile?.open();
   };
   for (const [href, label] of [
+    ["/aula", "Aula de práctica"],
     ["/compromiso", "Mi compromiso"],
     ["/contacto", "Contacto"],
   ]) {

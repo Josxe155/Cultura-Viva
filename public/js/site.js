@@ -3,11 +3,11 @@ import {
   picker,
   hydrateMedia,
   layoutSource,
-} from "/js/media.js?v=docentes1";
-import { setupAssistant, topicReply } from "/js/assistant.js?v=docentes1";
+} from "/js/media.js?v=aula1";
+import { setupAssistant, topicReply } from "/js/assistant.js?v=aula1";
 import purify from "/vendor/purify.js";
-import { db } from "/js/firebase-client.js?v=docentes1";
-import { watchSession } from "/js/session.js?v=docentes1";
+import { db } from "/js/firebase-client.js?v=aula1";
+import { watchSession } from "/js/session.js?v=aula1";
 import {
   collection,
   writeBatch,
@@ -754,7 +754,7 @@ function buildEditor(designReady) {
           cssIcons: "",
           style: saved.gjsCss || "",
           canvas: {
-            styles: ["/css/styles.css?v=docentes1", "/css/theme.css?v=docentes1"],
+            styles: ["/css/styles.css?v=aula1", "/css/theme.css?v=aula1"],
           },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
@@ -975,6 +975,11 @@ let signedInUser = null;
 watchSession(
   () => {
     signedInUser = null;
+    const aula = document.querySelector("#aulaApp");
+    if (aula) {
+      aula.onclick = null;
+      aula.textContent = "Preparando el aula…";
+    }
     document.querySelector("#aporteContenido")?.replaceChildren();
     disposeEditor?.();
     disposeEditor = null;
@@ -999,7 +1004,7 @@ watchSession(
         console.warn("No se pudo leer el diseño", error);
         return false;
       });
-    if (admin && pageReady) {
+    if (admin && pageReady && !document.querySelector("#aulaApp")) {
       buildEditor(designReady);
       const url = new URL(location.href);
       if (url.searchParams.get("editar") === "1") {
@@ -1013,9 +1018,14 @@ watchSession(
     if (!active()) return;
     hydrateMedia();
     setupTopics();
+    const aula = document.querySelector("#aulaApp");
+    if (aula) {
+      const { renderAula } = await import("/js/aula.js?v=aula1");
+      if (active()) await renderAula(aula, user, active);
+    }
     const contributions = document.querySelector("#aporteContenido");
     if (contributions) {
-      const { renderAportes } = await import("/js/aportes.js?v=docentes1");
+      const { renderAportes } = await import("/js/aportes.js?v=aula1");
       if (active()) await renderAportes(contributions, user, admin, active);
     }
   },

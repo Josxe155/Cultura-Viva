@@ -1,4 +1,4 @@
-import { db } from "/js/firebase-client.js?v=docentes1";
+import { db } from "/js/firebase-client.js?v=aula1";
 import {
   doc,
   getDocFromServer,
@@ -136,6 +136,10 @@ export function profileSession(user, active, logout) {
       dialog.querySelector("dl").append(dt, dd);
     }
     dialog.querySelector(".cv-dismiss").onclick = () => dialog.close();
+    const badge = document.createElement("div");
+    badge.className = "aula-profile-badge";
+    dialog.append(badge);
+    void showTitle(badge);
     if (role === "docente") {
       const link = document.createElement("a");
       link.className = "btn";
@@ -145,6 +149,22 @@ export function profileSession(user, active, logout) {
     }
     show();
     dialog.querySelector(".cv-dismiss").focus();
+  }
+  async function showTitle(container) {
+    try {
+      const [{ titleBadge }, progress] = await Promise.all([
+        import("/js/aula-catalogo.mjs?v=aula1"),
+        getDocFromServer(doc(db, "progresoAula", user.uid)),
+      ]);
+      if (active() && container.isConnected) {
+        const link = document.createElement("a");
+        link.href = "/aula";
+        link.innerHTML = titleBadge(progress.data()?.titulo ?? 0);
+        container.append(link);
+      }
+    } catch {
+      // The account details remain usable if progress is unavailable.
+    }
   }
   async function read() {
     dialog.innerHTML =

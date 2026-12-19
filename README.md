@@ -36,6 +36,10 @@ La portada filtra temas en el navegador. Los botones de filtrado y las tarjetas 
 
 El tema compartido está en public/css/theme.css. Nunito y Fraunces se sirven con sus licencias desde public/fonts. La ilustración original de la portada está en public/assets/comunidad.webp.
 
+## Aula de práctica
+
+El catálogo de asignaturas, los ejercicios y los títulos están en public/js/aula-catalogo.mjs. Tras añadir ejercicios, ejecuta `node scripts/aula-rules.mjs` para actualizar la validación de aciertos en Firestore. Conserva los IDs y las respuestas de ejercicios ya publicados. El progreso es privado por cuenta y cada acierto se acredita una vez. Las respuestas están incluidas en el catálogo público para dar retroalimentación inmediata durante la práctica.
+
 ## Administradores
 
 La autorización usa un documento de Firestore para no incluir las cuentas personales en el repositorio:
