@@ -1,3 +1,4 @@
+import { attachPicker } from "/js/media.js";
 import {
   auth,
   authErrorMessage,
@@ -288,6 +289,7 @@ function addBlock(type, data = {}) {
     alt.value = data.alt || "";
     alt.setAttribute("aria-label", "Descripción de la imagen");
     row.append(url, alt);
+    attachPicker(url, "Subir imagen del bloque");
   } else {
     const text = document.createElement("textarea");
     text.rows = 4;
@@ -377,6 +379,8 @@ document
     const submit = document.querySelector("#savePage");
     submit.disabled = true;
     try {
+      if (document.querySelector(".cv-upload input:disabled"))
+        throw Error("Espera a que termine la subida.");
       const slug =
         editingSlug || document.querySelector("#pageSlug").value.trim();
       const imageUrl = document.querySelector("#pageImage").value.trim();
@@ -417,3 +421,5 @@ document
       submit.disabled = false;
     }
   });
+
+attachPicker(document.querySelector("#pageImage"), "Subir portada");

@@ -68,3 +68,12 @@ body.gjs-open{overflow:hidden}
 }
 .cv-toolbar :is([data-undo],[data-redo]){font-size:1.35rem;color:var(--navy);border:0;background:transparent;cursor:pointer}
 @media(max-width:390px){.cv-toolbar>strong{display:none}}
+.cv-upload{padding:10px 6px;border:1px dashed #82af98;background:#f4faf6;border-radius:8px;margin:8px 0;min-width:0;color:#15382c}
+.cv-upload label,.cv-upload small{display:block;font:700 .8rem/1.4 Nunito,sans-serif}
+.cv-upload input{display:block;width:100%;min-width:0;padding:5px 0;font-size:.78rem}
+.cv-upload small{font-weight:500}
+.cv-ai{padding:6px 14px;font:700 .8rem/1.45 Nunito,sans-serif;background:#edf6ef;color:#164a32}
+.cv-ai summary{cursor:pointer}
+.cv-ai input{width:100%;padding:6px;border:1px solid #b9cec2;border-radius:6px;font-size:16px}
+.cv-ai button{border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer}
+.chat-panel .chat-messages{min-height:0}

@@ -59,11 +59,65 @@ export const auth={currentUser:{uid:"test"}},db={},isAdmin=async u=>!!u,redirect
     await p.goto("https://localhost/admin");
     await p.locator("#pageTitle").pressSequentially("Mi página");
     assert.equal(await p.inputValue("#pageSlug"), "mi-pagina");
+    const png = await p.locator(".brand img").first().screenshot();
+    await p
+      .locator(".cv-upload input")
+      .first()
+      .setInputFiles({ name: "test.png", mimeType: "image/png", buffer: png });
+    await p.waitForFunction(() =>
+      document.querySelector("#pageImage").value.includes("media.svg#cv-"),
+    );
     await p.click("#savePage");
     await p.waitForFunction(() => localStorage["paginas/mi-pagina"]);
     await p.goto("https://localhost/pagina?slug=mi-pagina");
     await p.waitForSelector(".visual-edit-toggle");
     assert.equal(await p.textContent("main h1"), "Mi página");
+    await p.waitForFunction(() =>
+      document
+        .querySelector("main img")
+        ?.currentSrc.startsWith("data:image/webp"),
+    );
+    await p.goto("https://localhost/");
+    await p.click("#chatLaunch");
+    await p.fill("#chatInput", "¿Qué es el reciclaje?");
+    await p.press("#chatInput", "Enter");
+    await p.getByText(/Reciclar es parte/).waitFor();
+    let calls = 0;
+    await p.route("https://openrouter.ai/api/v1/chat/completions", (r) => {
+      const body = r.request().postDataJSON();
+      assert.equal(body.model, "openrouter/free");
+      assert.equal(
+        r.request().headers().authorization,
+        "Bearer sk-or-v1-test-only",
+      );
+      calls++;
+      return r.fulfill({
+        headers: { "access-control-allow-origin": "*" },
+        json:
+          calls === 1
+            ? { choices: [{ message: { content: "Respuesta de prueba" } }] }
+            : { choices: [] },
+      });
+    });
+    await p.click(".cv-ai summary");
+    await p.fill(".cv-ai input", "sk-or-v1-test-only");
+    await p.click(".cv-ai button");
+    for (const [question, reply] of [
+      ["Hola", "Respuesta de prueba"],
+      ["Uniforme", "El uniforme escolar funciona"],
+    ]) {
+      await p.fill("#chatInput", question);
+      await p.press("#chatInput", "Enter");
+      await p.locator(".bubble.bot").filter({ hasText: reply }).waitFor();
+    }
+    assert.equal(calls, 2);
+    assert.equal(
+      await p.evaluate(() =>
+        JSON.stringify([localStorage, sessionStorage]).includes("test-only"),
+      ),
+      false,
+    );
+    await p.click("#chatClose");
     await p.evaluate(
       () =>
         (localStorage["ediciones/estatica--"] = JSON.stringify({
@@ -88,6 +142,17 @@ export const auth={currentUser:{uid:"test"}},db={},isAdmin=async u=>!!u,redirect
         .getByText("Nuevo título")
         .last()
         .waitFor({ state: "attached" });
+      if (width === 1280) {
+        await p.locator(".gjs-sidebar .cv-upload input").first().setInputFiles({
+          name: "test.png",
+          mimeType: "image/png",
+          buffer: png,
+        });
+        await frame
+          .locator('img[src*="media.svg"]')
+          .first()
+          .waitFor({ state: "attached" });
+      }
       await p.click("[data-gjs-save]");
       await p.getByText("Diseño guardado.").waitFor();
       await p.click(".gjs-close");
@@ -96,6 +161,17 @@ export const auth={currentUser:{uid:"test"}},db={},isAdmin=async u=>!!u,redirect
       assert.equal(
         await p.getByText("Nuevo título").count(),
         width === 1280 ? 1 : 2,
+      );
+      await p.waitForFunction(() =>
+        document
+          .querySelector('main img[src*="media.svg"]')
+          ?.currentSrc.startsWith("data:image/webp"),
+      );
+      assert.equal(
+        await p.evaluate(() =>
+          localStorage["ediciones/estatica--"].includes("data:image/"),
+        ),
+        false,
       );
       await p.evaluate(() => window.logout());
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);

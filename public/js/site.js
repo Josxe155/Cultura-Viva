@@ -1,3 +1,5 @@
+import { attachPicker, picker, hydrateMedia, layoutSource } from "/js/media.js";
+import { setupAssistant, topicReply } from "/js/assistant.js";
 import purify from "/vendor/purify.js";
 import {
   auth,
@@ -586,9 +588,26 @@ function buildEditor() {
   shell.className = "gjs-shell";
   shell.hidden = true;
   shell.setAttribute("aria-label", "Editor visual GrapesJS");
-  shell.innerHTML = `<header class="cv-toolbar"><button type="button" class="gjs-close" aria-label="Cerrar editor"><svg><use href="/assets/icons.svg#close"></use></svg></button><strong>Editor visual</strong><button type="button" data-undo aria-label="Deshacer" title="Deshacer">↶</button><button type="button" data-redo aria-label="Rehacer" title="Rehacer">↷</button><div class="gjs-devices"><button type="button" data-device="Desktop">Escritorio</button><button type="button" data-device="Tablet">Tablet</button><button type="button" data-device="Mobile portrait">Móvil</button></div><button type="button" class="btn" data-gjs-save>Guardar</button></header><div class="gjs-workspace"><aside class="gjs-sidebar"><div class="editor-tabs"><button type="button" class="active" data-side-tab="blocks">Insertar</button><button type="button" data-side-tab="styles">Estilo</button><button type="button" data-side-tab="brand">Marca</button></div><div class="gjs-sidebar-section" data-side-panel="blocks"><div id="gjs-blocks"></div></div><div class="gjs-sidebar-section" data-side-panel="styles" hidden><div id="gjs-styles"></div></div><div class="gjs-sidebar-section" data-side-panel="brand" hidden><label>URL HTTPS del logo<input type="url" data-brand-logo placeholder="https://..." inputmode="url"></label><label>URL HTTPS del favicon<input type="url" data-brand-favicon placeholder="https://..." inputmode="url"></label><p class="gjs-hint">Spark no incluye almacenamiento de archivos; usa imágenes alojadas con una URL HTTPS.</p></div><p class="gjs-hint">Toca un bloque para añadirlo al final o arrástralo al lienzo. Inserta imágenes pegando URL HTTPS; la carga de archivos está desactivada.</p></aside><div id="gjs-canvas"></div></div><p class="gjs-status" data-gjs-status role="status"></p>`;
+  shell.innerHTML = `<header class="cv-toolbar"><button type="button" class="gjs-close" aria-label="Cerrar editor"><svg><use href="/assets/icons.svg#close"></use></svg></button><strong>Editor visual</strong><button type="button" data-undo aria-label="Deshacer" title="Deshacer">↶</button><button type="button" data-redo aria-label="Rehacer" title="Rehacer">↷</button><div class="gjs-devices"><button type="button" data-device="Desktop">Escritorio</button><button type="button" data-device="Tablet">Tablet</button><button type="button" data-device="Mobile portrait">Móvil</button></div><button type="button" class="btn" data-gjs-save>Guardar</button></header><div class="gjs-workspace"><aside class="gjs-sidebar"><div class="editor-tabs"><button type="button" class="active" data-side-tab="blocks">Insertar</button><button type="button" data-side-tab="styles">Estilo</button><button type="button" data-side-tab="brand">Marca</button></div><div class="gjs-sidebar-section" data-side-panel="blocks"><div id="gjs-blocks"></div></div><div class="gjs-sidebar-section" data-side-panel="styles" hidden><div id="gjs-styles"></div></div><div class="gjs-sidebar-section" data-side-panel="brand" hidden><label>URL HTTPS del logo<input type="url" data-brand-logo placeholder="https://..." inputmode="url"></label><label>URL HTTPS del favicon<input type="url" data-brand-favicon placeholder="https://..." inputmode="url"></label><p class="gjs-hint">Puedes elegir un archivo o usar una dirección HTTPS.</p></div><p class="gjs-hint">Toca un bloque para añadirlo al final o arrástralo al lienzo. Para cambiar una imagen, selecciónala antes de subir otra.</p></aside><div id="gjs-canvas"></div></div><p class="gjs-status" data-gjs-status role="status"></p>`;
   document.body.appendChild(shell);
   let editor = null;
+  attachPicker(shell.querySelector("[data-brand-logo]"), "Subir logo");
+  attachPicker(shell.querySelector("[data-brand-favicon]"), "Subir favicon");
+  shell.querySelector("#gjs-blocks").before(
+    picker("Subir imagen", (url) => {
+      if (!editor || !shell.isConnected) return;
+      const selected = editor.getSelected();
+      if (selected?.is("image")) selected.set("src", url);
+      else
+        editor.addComponents({
+          type: "image",
+          src: url,
+          attributes: { alt: "Imagen educativa" },
+          style: { "max-width": "100%", height: "auto" },
+        });
+      requestAnimationFrame(() => hydrateMedia(editor.Canvas.getDocument()));
+    }),
+  );
   disposeEditor = () => {
     editor?.destroy();
     shell.remove();
@@ -688,7 +707,7 @@ function buildEditor() {
           storageManager: false,
           allowScripts: false,
           assetManager: { upload: false },
-          components: cleanMarkup(main.innerHTML),
+          components: cleanMarkup(layoutSource(main.innerHTML)),
           panels: { defaults: [] },
           i18n: { locale: "es", messages: { es } },
           showOffsets: false,
@@ -732,6 +751,10 @@ function buildEditor() {
           category: "Diseño",
           content:
             '<section class="split"><div><h2>Columna uno</h2><p>Contenido</p></div><div><h2>Columna dos</h2><p>Contenido</p></div></section>',
+        });
+        editor.on("load", () => hydrateMedia(editor.Canvas.getDocument()));
+        editor.on("component:mount", (component) => {
+          if (component.is("image")) hydrateMedia(editor.Canvas.getDocument());
         });
         editor.BlockManager.getAll().forEach((block) => {
           block.set("onClick", () => {
@@ -780,7 +803,11 @@ function buildEditor() {
   );
   shell.querySelector("[data-gjs-save]").addEventListener("click", async () => {
     if (!editor) return;
-    const html = cleanMarkup(editor.getHtml()),
+    if (shell.querySelector(".cv-upload input:disabled")) {
+      status.textContent = "Espera a que termine la subida.";
+      return;
+    }
+    const html = cleanMarkup(layoutSource(editor.getHtml())),
       css = editor.getCss({ avoidProtected: true });
     if (!html.trim()) {
       status.textContent = "Añade contenido antes de guardar.";
@@ -841,6 +868,11 @@ function buildEditor() {
         .forEach((image) => (image.src = logoUrl || "/assets/logo.svg?v=2"));
       const favicon = document.querySelector("link[rel='icon']");
       if (favicon) favicon.href = faviconUrl || "/assets/favicon.svg?v=2";
+      document
+        .querySelectorAll(".brand img")
+        .forEach((img) => img.removeAttribute("srcset"));
+      if (favicon) favicon.removeAttribute("type");
+      hydrateMedia();
       status.textContent = "Diseño guardado.";
     } catch (error) {
       console.error(error);
@@ -885,6 +917,7 @@ onAuthStateChanged(auth, async (user) => {
     ),
     addManagedPages(),
   ]);
+  hydrateMedia();
   if (admin && pageReady && revision === authRevision) buildEditor();
 });
 
@@ -927,7 +960,7 @@ if (pledgeForm) {
 const chatPanel = document.querySelector("#chatPanel"),
   chatLauncher = document.querySelector("#chatLaunch");
 if (chatPanel && chatLauncher) {
-  const assistantEndpoint = "https://cultura-viva-asistente.workers.dev";
+  const askAI = setupAssistant(chatPanel);
   chatPanel.setAttribute("role", "dialog");
   chatPanel.setAttribute("aria-modal", "false");
   chatLauncher.replaceChildren(
@@ -1042,11 +1075,21 @@ if (chatPanel && chatLauncher) {
     });
     return knowledgeCache;
   }
-  const conversation = [];
+
   form?.addEventListener("submit", async (event) => {
     event.preventDefault();
     const question = input.value.trim();
     if (!question) return;
+    if (/sk-or-v1-/i.test(question)) {
+      input.value = "";
+      const warning = document.createElement("div");
+      warning.className = "bubble bot";
+      warning.textContent =
+        "No envíes claves como preguntas. Usa la opción Activar IA gratuita.";
+      messages.append(warning);
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
     const userBubble = document.createElement("div");
     userBubble.className = "bubble user";
     userBubble.textContent = question;
@@ -1058,35 +1101,22 @@ if (chatPanel && chatLauncher) {
     input.value = "";
     form.querySelector("button[type='submit']").disabled = true;
     try {
-      const pages = await getPublicKnowledge();
-      const context = pages
-        .map((page) => `${page.title}\n${page.text}`)
-        .join("\n\n")
-        .slice(0, 20000);
-      const messagesToSend = [
-        ...conversation,
-        { role: "user", content: question },
-      ].slice(-12);
-      const response = await fetch(assistantEndpoint, {
-        signal: AbortSignal.timeout(12000),
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: messagesToSend, context }),
-      });
-      const data = await response.json();
-      if (!response.ok || !data.reply)
-        throw new Error(data.error || "El asistente no pudo responder.");
-      answerBubble.textContent = data.reply;
-      conversation.push(
-        { role: "user", content: question },
-        { role: "assistant", content: data.reply },
-      );
-    } catch {
+      const reply = await askAI(question);
+      if (reply) {
+        answerBubble.textContent = reply;
+        return;
+      }
+
       const normalize = (value) =>
         value
           .normalize("NFD")
           .replace(/[\u0300-\u036f]/g, "")
           .toLowerCase();
+      const summary = topicReply(normalize(question));
+      if (summary) {
+        answerBubble.textContent = summary;
+        return;
+      }
       const words = normalize(question).match(/[a-z]{4,}/g) || [];
       const pages = await getPublicKnowledge();
       const matches = pages
@@ -1102,7 +1132,7 @@ if (chatPanel && chatLauncher) {
         .sort((a, b) => b.score - a.score);
       answerBubble.textContent = matches.length
         ? `Encontré esto en ${matches[0].title}: ${matches[0].text.slice(0, 550)}`
-        : "El asistente no está disponible y no encontré coincidencias en las páginas. Prueba con otro tema.";
+        : "No encontré coincidencias. Prueba con uniforme, valores, convivencia o reciclaje.";
     } finally {
       form.querySelector("button[type='submit']").disabled = false;
       input.focus();

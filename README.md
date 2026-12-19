@@ -6,9 +6,17 @@ Sitio educativo conectado a Firebase Authentication (Google), Cloud Firestore y 
 
 ## Plan gratuito Spark
 
-El despliegue usa Hosting, Firestore y Realtime Database. No despliega Cloud Functions ni Firebase Storage. El editor usa GrapesJS 0.22.13, software libre con licencia MIT, servido desde public/vendor junto con su traducción y DOMPurify 3.5.1. Las imágenes y la marca se referencian mediante URL HTTPS; Spark no sube archivos a Storage.
+Hosting sirve GrapesJS 0.22.13 y DOMPurify 3.5.1 desde public/vendor. El sitio no necesita Blaze, Storage, Cloud Functions ni Cloudflare. Las carpetas worker/ y functions/ son código histórico y no se despliegan.
 
-El asistente consulta un Cloudflare Worker externo (worker/index.js) que requiere OPENROUTER_API_KEY como secreto de Cloudflare. Si falla, busca coincidencias en las páginas públicas. El despliegue de Hosting no publica el Worker.
+### Imágenes
+
+En Administración o GrapesJS, elige un archivo público JPG, PNG o WebP de hasta 8 MiB. El navegador lo convierte en WebP con un máximo de 1600 píxeles por lado. Firestore guarda un documento de la colección imagenes por archivo con fecha, formato, dimensiones y hasta siete bloques de 128 KiB de texto Base64. Cada lectura recupera la imagen completa. Si no cabe tras comprimirla hay que reducir la resolución.
+
+Solo una cuenta administradora puede crear y eliminar imágenes. La lectura individual es pública desde la subida, incluso antes de guardar la página. Al sustituir una imagen se mantiene el documento anterior porque otras páginas pueden referenciarlo. Vigila las cuotas gratuitas de Firestore y elimina únicamente documentos sin referencias.
+
+### Asistente
+
+La guía local usa doce resúmenes generados con OpenRouter y busca coincidencias en páginas públicas. Desde el chat se puede activar la IA en vivo con una clave personal de OpenRouter que solo permanece en memoria en esa página. El navegador envía la pregunta y los resúmenes directamente a openrouter/free. Si se agota la cuota o falla el proveedor, vuelve a la guía local. No publicar claves en GitHub, HTML, JavaScript ni Firestore.
 
 ## Arquitectura y pruebas
 

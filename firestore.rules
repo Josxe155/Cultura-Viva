@@ -77,6 +77,21 @@ service cloud.firestore {
         && (!('faviconUrl' in request.resource.data) || (request.resource.data.faviconUrl is string && request.resource.data.faviconUrl.size() <= 2000));
       allow delete: if isAdmin();
     }
+    match /imagenes/{id} {
+      allow get: if true;
+      allow list, update: if false;
+      allow delete: if isAdmin();
+      allow create: if isAdmin()
+        && id.matches('^[a-f0-9-]{36}$')
+        && request.resource.data.keys().hasOnly(['type','width','height','createdAt','chunks'])
+        && request.resource.data.type == 'image/webp'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.width is int && request.resource.data.width > 0 && request.resource.data.width <= 1600
+        && request.resource.data.height is int && request.resource.data.height > 0 && request.resource.data.height <= 1600
+        && request.resource.data.chunks is list
+        && request.resource.data.chunks.size() >= 1 && request.resource.data.chunks.size() <= 7
+        && request.resource.data.chunks.join('').size() <= 917504;
+    }
     match /estadisticas/{id} {
       allow read: if isAdmin();
       allow create, update, delete: if false;
