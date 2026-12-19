@@ -1,6 +1,8 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
-  getAuth,
+  initializeAuth,
+  browserSessionPersistence,
+  browserPopupRedirectResolver,
   getRedirectResult,
   GoogleAuthProvider,
   signInWithPopup,
@@ -21,10 +23,12 @@ const firebaseConfig = {
 };
 
 export const app = initializeApp(firebaseConfig);
-export const auth = getAuth(app);
+export const auth = initializeAuth(app, {
+  persistence: browserSessionPersistence,
+  popupRedirectResolver: browserPopupRedirectResolver,
+});
 export const db = getFirestore(app);
 export const redirectResult = getRedirectResult(auth);
-let cachedAdminEmails;
 
 export async function signInWithGoogle() {
   const provider = new GoogleAuthProvider();
@@ -65,15 +69,13 @@ export function authErrorMessage(error) {
 
 export async function isAdmin(user) {
   if (!user?.emailVerified || !user.email) return false;
-  if (!cachedAdminEmails) {
-    const snapshot = await getDoc(doc(db, "adminConfig", "admins"));
-    const emails = snapshot.exists() ? snapshot.data().emails : null;
-    cachedAdminEmails =
-      Array.isArray(emails) && emails.length === 2 && new Set(emails).size === 2
-        ? emails.filter((email) => typeof email === "string")
-        : [];
-  }
+  const snapshot = await getDoc(doc(db, "adminConfig", "admins"));
+  const emails = snapshot.exists() ? snapshot.data().emails : null;
   return (
-    cachedAdminEmails.length === 2 && cachedAdminEmails.includes(user.email)
+    Array.isArray(emails) &&
+    emails.length === 2 &&
+    new Set(emails).size === 2 &&
+    emails.every((email) => typeof email === "string") &&
+    emails.includes(user.email)
   );
 }

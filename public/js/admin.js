@@ -1,16 +1,6 @@
 import { attachPicker } from "/js/media.js";
-import {
-  auth,
-  authErrorMessage,
-  db,
-  isAdmin,
-  redirectResult,
-  signInWithGoogle,
-} from "/js/firebase-client.js";
-import {
-  onAuthStateChanged,
-  signOut,
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { db } from "/js/firebase-client.js";
+import { watchSession } from "/js/session.js";
 import {
   collection,
   deleteDoc,
@@ -24,7 +14,6 @@ import {
 
 const panel = document.querySelector("#adminPanel");
 const denied = document.querySelector("#adminDenied");
-const headerActions = document.querySelector(".header-actions");
 const navigation = document.querySelector("#siteNav");
 const hamburger = document.querySelector("#hamb");
 const hamburgerUse = hamburger?.querySelector("use");
@@ -54,24 +43,12 @@ navigation?.querySelectorAll("a").forEach((link) => {
 function setNavigationOpen(open) {
   navigation?.classList.toggle("open", open);
   hamburger?.setAttribute("aria-expanded", String(open));
+  hamburger?.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
   hamburgerUse?.setAttribute(
     "href",
     `/assets/icons.svg#${open ? "close" : "menu"}`,
   );
 }
-
-function showAuthError(error) {
-  let message = navigation.querySelector("[data-auth-error]");
-  if (!message) {
-    message = document.createElement("p");
-    message.dataset.authError = "true";
-    message.className = "auth-error-menu";
-    message.setAttribute("role", "alert");
-    navigation.appendChild(message);
-  }
-  message.textContent = authErrorMessage(error);
-}
-redirectResult.catch(showAuthError);
 
 if (hamburger && navigation)
   hamburger.addEventListener("click", () =>
@@ -87,67 +64,31 @@ document.addEventListener("click", (event) => {
   setNavigationOpen(false);
 });
 
-function renderAuth(user) {
-  headerActions?.remove();
-  navigation
-    .querySelectorAll(".nav-auth,.auth-error-menu")
-    .forEach((element) => element.remove());
-  const account = document.createElement("div");
-  account.className = "nav-auth";
-  if (user) {
-    const logout = document.createElement("button");
-    logout.type = "button";
-    logout.className = "nav-login";
-    logout.append(makeIcon("logout"), document.createTextNode("Cerrar sesión"));
-    logout.addEventListener("click", () => signOut(auth));
-    account.appendChild(logout);
-  } else {
-    const login = document.createElement("button");
-    login.type = "button";
-    login.className = "nav-login";
-    login.append(makeIcon("login"), document.createTextNode("Iniciar sesión"));
-    login.addEventListener("click", () =>
-      signInWithGoogle().catch(showAuthError),
-    );
-    account.appendChild(login);
-  }
-  navigation.appendChild(account);
-}
-
-function makeIcon(name) {
-  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  icon.classList.add("nav-icon");
-  icon.setAttribute("viewBox", "0 0 24 24");
-  icon.setAttribute("aria-hidden", "true");
-  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-  use.setAttribute("href", `/assets/icons.svg#${name}`);
-  icon.appendChild(use);
-  return icon;
-}
-
-onAuthStateChanged(auth, async (user) => {
-  renderAuth(user);
-  let admin = false;
-  try {
-    admin = await isAdmin(user);
-  } catch (error) {
-    console.error("No se pudo verificar adminConfig/admins:", error);
-  }
-  if (!admin) {
-    denied.hidden = false;
-    panel.hidden = true;
-    return;
-  }
-  denied.hidden = true;
-  panel.hidden = false;
-  try {
-    await loadDashboard();
-  } catch (error) {
-    console.error(error);
-    document.querySelector("#pageStatus").textContent =
-      "No se pudo leer Firestore. Verifica el proyecto y las reglas.";
-  }
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") setNavigationOpen(false);
 });
+watchSession(
+  () => {
+    panel.hidden = true;
+    denied.hidden = true;
+  },
+  async (user, admin) => {
+    if (!admin) {
+      denied.hidden = false;
+      panel.hidden = true;
+      return;
+    }
+    denied.hidden = true;
+    panel.hidden = false;
+    try {
+      await loadDashboard();
+    } catch (error) {
+      console.error(error);
+      document.querySelector("#pageStatus").textContent =
+        "No se pudo leer Firestore. Verifica el proyecto y las reglas.";
+    }
+  },
+);
 
 async function loadDashboard() {
   const [visits, users] = await Promise.all([

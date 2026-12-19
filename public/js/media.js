@@ -132,6 +132,14 @@ export async function hydrateMedia(root = document) {
 export function layoutSource(html) {
   const template = document.createElement("template");
   template.innerHTML = html;
+  if (template.content.querySelector(".topic-controls")) {
+    template.content
+      .querySelectorAll(".topic-controls")
+      .forEach((node) => node.remove());
+    template.content
+      .querySelectorAll(".site-card[hidden]")
+      .forEach((node) => (node.hidden = false));
+  }
   template.content
     .querySelectorAll('img[src*="media.svg#cv-"]')
     .forEach((el) => el.removeAttribute("srcset"));

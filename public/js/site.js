@@ -1,18 +1,8 @@
 import { attachPicker, picker, hydrateMedia, layoutSource } from "/js/media.js";
 import { setupAssistant, topicReply } from "/js/assistant.js";
 import purify from "/vendor/purify.js";
-import {
-  auth,
-  authErrorMessage,
-  db,
-  isAdmin,
-  redirectResult,
-  signInWithGoogle,
-} from "/js/firebase-client.js";
-import {
-  onAuthStateChanged,
-  signOut,
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import { db } from "/js/firebase-client.js";
+import { watchSession } from "/js/session.js";
 import {
   collection,
   writeBatch,
@@ -141,6 +131,7 @@ const hamburgerUse = hamburger?.querySelector("use");
 function setNavigationOpen(open) {
   nav?.classList.toggle("open", open);
   hamburger?.setAttribute("aria-expanded", String(open));
+  hamburger?.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
   hamburgerUse?.setAttribute(
     "href",
     `/assets/icons.svg#${open ? "close" : "menu"}`,
@@ -169,21 +160,6 @@ document
   .querySelectorAll("[data-year]")
   .forEach((node) => (node.textContent = new Date().getFullYear()));
 
-const headerActions = document.querySelector(".header-actions");
-headerActions?.remove();
-
-function showAuthError(error) {
-  let message = nav.querySelector("[data-auth-error]");
-  if (!message) {
-    message = document.createElement("p");
-    message.dataset.authError = "true";
-    message.className = "auth-error-menu";
-    message.setAttribute("role", "alert");
-    nav.appendChild(message);
-  }
-  message.textContent = authErrorMessage(error);
-}
-redirectResult.catch(showAuthError);
 const route =
   location.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
 const pageSlug = new URLSearchParams(location.search).get("slug") || "";
@@ -209,63 +185,6 @@ const cleanMarkup = (html) =>
 let pageOverrides = { textos: {}, imagenes: {}, estilos: {} };
 let globalOverrides = { textos: {}, imagenes: {}, estilos: {} };
 let editorKeys = [];
-
-async function renderAuth(user) {
-  if (!nav) return;
-  nav
-    .querySelectorAll(".nav-auth,.auth-error-menu")
-    .forEach((element) => element.remove());
-  const account = document.createElement("div");
-  account.className = "nav-auth";
-  if (user) {
-    let admin = false;
-    try {
-      admin = await isAdmin(user);
-    } catch (error) {
-      console.warn(
-        "No se pudo consultar la lista privada de administradores:",
-        error,
-      );
-    }
-    if (admin) {
-      const dashboard = document.createElement("a");
-      dashboard.className = "nav-admin";
-      dashboard.href = "/admin.html";
-      dashboard.append(
-        makeIcon("settings", "nav-icon"),
-        document.createTextNode("Administrar"),
-      );
-      account.appendChild(dashboard);
-    }
-    const logout = document.createElement("button");
-    logout.type = "button";
-    logout.className = "nav-login";
-    logout.append(
-      makeIcon("logout", "nav-icon"),
-      document.createTextNode("Cerrar sesión"),
-    );
-    logout.addEventListener("click", () => signOut(auth));
-    account.appendChild(logout);
-  } else {
-    const login = document.createElement("button");
-    login.type = "button";
-    login.className = "nav-login";
-    login.append(
-      makeIcon("login", "nav-icon"),
-      document.createTextNode("Iniciar sesión"),
-    );
-    login.addEventListener("click", async () => {
-      try {
-        await signInWithGoogle();
-      } catch (error) {
-        console.error(error);
-        showAuthError(error);
-      }
-    });
-    account.appendChild(login);
-  }
-  nav.appendChild(account);
-}
 
 async function recordVisit(user) {
   const visitRef = doc(db, "visitas", user.uid);
@@ -310,7 +229,7 @@ function appendTextBlock(container, tag, text, className = "") {
   return element;
 }
 
-async function renderDynamicPage() {
+async function renderDynamicPage(admin, active) {
   const main = document.querySelector("main");
   if (!main || !isDynamicPage) return;
   pageReady = false;
@@ -319,7 +238,7 @@ async function renderDynamicPage() {
   if (!/^[a-z0-9-]{1,60}$/.test(pageSlug)) return;
   try {
     const snapshot = await getDoc(doc(db, "paginas", pageSlug));
-    const admin = await isAdmin(auth.currentUser);
+    if (!active()) return;
     if (!snapshot.exists() || (!snapshot.data().publicada && !admin)) {
       main.replaceChildren();
       appendTextBlock(main, "h1", "Página no disponible", "wrap");
@@ -376,7 +295,7 @@ function safeImageUrl(value) {
 function zoneFor(element) {
   if (
     element.closest(
-      ".header-actions,.visual-editor,#siteNav .managed-page-link",
+      ".header-actions,.visual-editor,#siteNav,.nav-auth,.quick-links,.hamb,.gjs-shell",
     )
   )
     return null;
@@ -446,9 +365,12 @@ async function loadOverrides() {
   if (
     pageSnapshot.exists() &&
     pageSnapshot.data().gjsHtml?.trim() &&
-    !document.querySelector("main form")
+    (!document.querySelector("main form") ||
+      document.querySelector("#pledgeForm"))
   ) {
-    const main = document.querySelector("main");
+    const main = document.querySelector("#pledgeForm")
+      ? document.querySelector(".page-hero .wrap")
+      : document.querySelector("main");
     const html = pageOverrides.gjsHtml;
     const template = document.createElement("template");
     template.innerHTML = cleanMarkup(html);
@@ -574,8 +496,55 @@ function loadGrapesJS() {
   return grapesLoadPromise;
 }
 
+function setupTopics() {
+  const section = document.querySelector("main .site-card")?.closest("section");
+  if (!section) return;
+  section.id = "temas";
+  const link = document.querySelector(".hero .btn");
+  if (
+    link?.textContent.trim() === "Explorar la página →" &&
+    link.pathname === "/valores.html"
+  ) {
+    link.href = "#temas";
+    link.textContent = "Explorar los temas →";
+  }
+  if (section.querySelector(".topic-controls")) return;
+  const topics = {
+    Todos: [],
+    Escuela: ["valores", "uniforme", "convivencia", "recursos"],
+    Cultura: ["festividades", "navidad"],
+    Ambiente: ["areas", "reciclaje", "invierno"],
+    Prevención: ["embarazo", "pirotecnia", "invierno"],
+  };
+  const group = document.createElement("div");
+  group.className = "topic-controls";
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", "Filtrar temas");
+  const cards = [...section.querySelectorAll(".site-card")];
+  for (const [label, routes] of Object.entries(topics)) {
+    const match = (card) =>
+      routes.includes(
+        card.querySelector("a")?.pathname.replace(/^\/|\.html$/g, ""),
+      );
+    if (routes.length && !cards.some(match)) continue;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.setAttribute("aria-pressed", String(!routes.length));
+    button.onclick = () => {
+      for (const item of group.children)
+        item.setAttribute("aria-pressed", String(item === button));
+      cards.forEach((card) => (card.hidden = !!routes.length && !match(card)));
+    };
+    group.append(button);
+  }
+  section.querySelector(".grid")?.before(group);
+}
+setupTopics();
 function buildEditor() {
-  const main = document.querySelector("main");
+  const main = document.querySelector("#pledgeForm")
+    ? document.querySelector(".page-hero .wrap")
+    : document.querySelector("main");
   if (!main || main.querySelector("form")) return;
   const launcher = document.createElement("button");
   launcher.type = "button";
@@ -587,8 +556,10 @@ function buildEditor() {
   const shell = document.createElement("section");
   shell.className = "gjs-shell";
   shell.hidden = true;
+  shell.setAttribute("role", "dialog");
+  shell.setAttribute("aria-modal", "true");
   shell.setAttribute("aria-label", "Editor visual GrapesJS");
-  shell.innerHTML = `<header class="cv-toolbar"><button type="button" class="gjs-close" aria-label="Cerrar editor"><svg><use href="/assets/icons.svg#close"></use></svg></button><strong>Editor visual</strong><button type="button" data-undo aria-label="Deshacer" title="Deshacer">↶</button><button type="button" data-redo aria-label="Rehacer" title="Rehacer">↷</button><div class="gjs-devices"><button type="button" data-device="Desktop">Escritorio</button><button type="button" data-device="Tablet">Tablet</button><button type="button" data-device="Mobile portrait">Móvil</button></div><button type="button" class="btn" data-gjs-save>Guardar</button></header><div class="gjs-workspace"><aside class="gjs-sidebar"><div class="editor-tabs"><button type="button" class="active" data-side-tab="blocks">Insertar</button><button type="button" data-side-tab="styles">Estilo</button><button type="button" data-side-tab="brand">Marca</button></div><div class="gjs-sidebar-section" data-side-panel="blocks"><div id="gjs-blocks"></div></div><div class="gjs-sidebar-section" data-side-panel="styles" hidden><div id="gjs-styles"></div></div><div class="gjs-sidebar-section" data-side-panel="brand" hidden><label>URL HTTPS del logo<input type="url" data-brand-logo placeholder="https://..." inputmode="url"></label><label>URL HTTPS del favicon<input type="url" data-brand-favicon placeholder="https://..." inputmode="url"></label><p class="gjs-hint">Puedes elegir un archivo o usar una dirección HTTPS.</p></div><p class="gjs-hint">Toca un bloque para añadirlo al final o arrástralo al lienzo. Para cambiar una imagen, selecciónala antes de subir otra.</p></aside><div id="gjs-canvas"></div></div><p class="gjs-status" data-gjs-status role="status"></p>`;
+  shell.innerHTML = `<header class="cv-toolbar"><button type="button" class="gjs-close" aria-label="Cerrar editor"><svg><use href="/assets/icons.svg#close"></use></svg></button><strong>Editor visual</strong><button type="button" data-undo aria-label="Deshacer" title="Deshacer">↶</button><button type="button" data-redo aria-label="Rehacer" title="Rehacer">↷</button><div class="gjs-devices"><button type="button" data-device="Desktop">Escritorio</button><button type="button" data-device="Tablet">Tablet</button><button type="button" data-device="Mobile portrait">Móvil</button></div><button type="button" class="btn" data-gjs-save>Guardar</button></header><div class="gjs-workspace"><aside class="gjs-sidebar"><div class="editor-tabs"><button type="button" class="active" data-side-tab="blocks">Insertar</button><button type="button" data-side-tab="styles">Estilo</button><button type="button" data-side-tab="brand">Marca</button></div><div class="gjs-sidebar-section" data-side-panel="blocks"><div id="gjs-blocks"></div></div><div class="gjs-sidebar-section" data-side-panel="styles" hidden><div id="gjs-styles"></div></div><div class="gjs-sidebar-section" data-side-panel="brand" hidden><label>URL HTTPS del logo<input type="url" data-brand-logo placeholder="https://..." inputmode="url"></label><label>URL HTTPS del favicon<input type="url" data-brand-favicon placeholder="https://..." inputmode="url"></label><p class="gjs-hint">Puedes elegir un archivo o usar una dirección HTTPS.</p></div><p class="gjs-hint">Doble clic en un texto para editarlo. Toca un bloque para añadirlo o arrástralo al lienzo. Para cambiar una imagen, selecciónala antes de subir otra.</p></aside><div id="gjs-canvas"></div></div><p class="gjs-status" data-gjs-status role="status"></p>`;
   document.body.appendChild(shell);
   let editor = null;
   attachPicker(shell.querySelector("[data-brand-logo]"), "Subir logo");
@@ -608,7 +579,16 @@ function buildEditor() {
       requestAnimationFrame(() => hydrateMedia(editor.Canvas.getDocument()));
     }),
   );
+  function isolateEditor(open) {
+    document
+      .querySelectorAll(
+        "body>header,body>main,body>footer,.chat-launch,.chat-panel,.visual-edit-toggle",
+      )
+      .forEach((node) => (node.inert = open));
+  }
   disposeEditor = () => {
+    isolateEditor(false);
+    window.removeEventListener("resize", fitLauncher);
     editor?.destroy();
     shell.remove();
     launcher.remove();
@@ -617,10 +597,23 @@ function buildEditor() {
   const save = shell.querySelector("[data-gjs-save]");
   save.disabled = true;
   const status = shell.querySelector("[data-gjs-status]");
+  shell.querySelector("[data-device]").classList.add("active");
+
   shell.addEventListener("keydown", (event) => {
     if (event.key === "Escape") shell.querySelector(".gjs-close").click();
   });
-  let drag = null;
+  let drag = null,
+    suppressClick = false;
+  function fitLauncher() {
+    if (!launcher.style.left) return;
+    launcher.style.left =
+      Math.min(parseFloat(launcher.style.left), Math.max(0, innerWidth - 56)) +
+      "px";
+    launcher.style.top =
+      Math.min(parseFloat(launcher.style.top), Math.max(0, innerHeight - 56)) +
+      "px";
+  }
+  window.addEventListener("resize", fitLauncher);
   try {
     const saved = JSON.parse(
       localStorage.getItem("cultura-viva-editor-position") || "null",
@@ -633,6 +626,8 @@ function buildEditor() {
     }
   } catch {}
   launcher.addEventListener("pointerdown", (event) => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
     drag = {
       x: event.clientX,
       y: event.clientY,
@@ -673,21 +668,41 @@ function buildEditor() {
           }),
         );
       } catch {}
-    } else openEditor();
+      suppressClick = true;
+    }
     drag = null;
   });
   launcher.addEventListener("pointercancel", () => {
     drag = null;
   });
-  launcher.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" || event.key === " ") {
+  launcher.addEventListener("click", (event) => {
+    if (!suppressClick || event.detail === 0) openEditor();
+    suppressClick = false;
+  });
+  const close = shell.querySelector(".gjs-close");
+  shell.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
       event.preventDefault();
-      openEditor();
+      save.click();
     }
   });
-
+  const positionReset = document.createElement("button");
+  positionReset.type = "button";
+  positionReset.className = "reset-pencil";
+  positionReset.textContent = "Restablecer posición del lápiz";
+  positionReset.onclick = () => {
+    launcher.removeAttribute("style");
+    try {
+      localStorage.removeItem("cultura-viva-editor-position");
+    } catch {}
+  };
+  shell.querySelector('[data-side-panel="brand"]').append(positionReset);
   async function openEditor() {
+    if (!shell.hidden) return;
     shell.hidden = false;
+    isolateEditor(true);
+    close.focus();
+    setNavigationOpen(false);
     document.body.classList.add("gjs-open");
     try {
       status.textContent = "Cargando editor…";
@@ -709,12 +724,12 @@ function buildEditor() {
           assetManager: { upload: false },
           components: cleanMarkup(layoutSource(main.innerHTML)),
           panels: { defaults: [] },
-          i18n: { locale: "es", messages: { es } },
+          i18n: { detectLocale: false, locale: "es", messages: { es } },
           showOffsets: false,
-          noticeOnUnload: false,
+          noticeOnUnload: true,
           cssIcons: "",
           style: saved.gjsCss || "",
-          canvas: { styles: ["/css/styles.css"] },
+          canvas: { styles: ["/css/styles.css", "/css/theme.css"] },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
           deviceManager: {
@@ -752,7 +767,36 @@ function buildEditor() {
           content:
             '<section class="split"><div><h2>Columna uno</h2><p>Contenido</p></div><div><h2>Columna dos</h2><p>Contenido</p></div></section>',
         });
-        editor.on("load", () => hydrateMedia(editor.Canvas.getDocument()));
+        editor.on("update", () => {
+          if (!save.disabled) status.textContent = "Cambios sin guardar";
+        });
+        editor.on("load", () => {
+          const frameDoc = editor.Canvas.getDocument();
+          hydrateMedia(frameDoc);
+          editor.Canvas.getFrameEl().title = "Contenido editable";
+          frameDoc.addEventListener("keydown", (event) => {
+            if (
+              (event.ctrlKey || event.metaKey) &&
+              event.key.toLowerCase() === "s"
+            ) {
+              event.preventDefault();
+              event.target.blur?.();
+              save.click();
+            }
+            if (event.key === "Escape" && !event.target.isContentEditable)
+              close.click();
+          });
+          shell.querySelectorAll(".gjs-block").forEach((block) => {
+            block.tabIndex = 0;
+            block.setAttribute("role", "button");
+            block.addEventListener("keydown", (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                block.click();
+              }
+            });
+          });
+        });
         editor.on("component:mount", (component) => {
           if (component.is("image")) hydrateMedia(editor.Canvas.getDocument());
         });
@@ -776,6 +820,7 @@ function buildEditor() {
   shell.querySelector(".gjs-close").addEventListener("click", () => {
     shell.hidden = true;
     document.body.classList.remove("gjs-open");
+    isolateEditor(false);
     launcher.focus();
   });
   shell.querySelector("[data-undo]").onclick = () => editor?.UndoManager.undo();
@@ -802,7 +847,7 @@ function buildEditor() {
     }),
   );
   shell.querySelector("[data-gjs-save]").addEventListener("click", async () => {
-    if (!editor) return;
+    if (!editor || !shell.isConnected || !signedInUser) return;
     if (shell.querySelector(".cv-upload input:disabled")) {
       status.textContent = "Espera a que termine la subida.";
       return;
@@ -859,9 +904,11 @@ function buildEditor() {
         );
       }
       await batch.commit();
+      if (!shell.isConnected) return;
       Object.assign(globalOverrides, { logoUrl, faviconUrl });
       Object.assign(pageOverrides, { gjsHtml: html, gjsCss: css });
       main.innerHTML = html;
+      setupTopics();
       applyGrapesCss(pageId, css);
       document
         .querySelectorAll(".brand img")
@@ -873,6 +920,7 @@ function buildEditor() {
         .forEach((img) => img.removeAttribute("srcset"));
       if (favicon) favicon.removeAttribute("type");
       hydrateMedia();
+      editor.clearDirtyCount();
       status.textContent = "Diseño guardado.";
     } catch (error) {
       console.error(error);
@@ -897,36 +945,45 @@ function applyGrapesCss(id, css) {
   style.textContent = css || "";
 }
 
-let authRevision = 0;
-onAuthStateChanged(auth, async (user) => {
-  const revision = ++authRevision;
-  disposeEditor?.();
-  disposeEditor = null;
-  await renderAuth(user);
-  if (user)
-    recordVisit(user).catch((error) =>
-      console.warn("No se pudo registrar la visita:", error),
-    );
-  const admin = await isAdmin(user).catch(() => false);
-  if (revision !== authRevision) return;
-  await renderDynamicPage();
-  if (revision !== authRevision) return;
-  await Promise.all([
-    loadOverrides().catch((error) =>
-      console.warn("No se pudo leer el diseño", error),
-    ),
-    addManagedPages(),
-  ]);
-  hydrateMedia();
-  if (admin && pageReady && revision === authRevision) buildEditor();
-});
+let signedInUser = null;
+watchSession(
+  () => {
+    signedInUser = null;
+    disposeEditor?.();
+    disposeEditor = null;
+    if (isDynamicPage) document.querySelector("main").replaceChildren();
+  },
+  async (user, admin, active) => {
+    signedInUser = user;
+    const pledge = document.querySelector("#pledgeStatus");
+    if (pledge)
+      pledge.textContent = user
+        ? "Ya puedes guardar tu compromiso."
+        : "Inicia sesión con Google para guardar tu compromiso.";
+    if (user)
+      recordVisit(user).catch((error) =>
+        console.warn("No se pudo registrar la visita:", error),
+      );
+    await renderDynamicPage(admin, active);
+    if (!active()) return;
+    await Promise.all([
+      loadOverrides().catch((error) =>
+        console.warn("No se pudo leer el diseño", error),
+      ),
+      addManagedPages(),
+    ]);
+    hydrateMedia();
+    setupTopics();
+    if (admin && pageReady && active()) buildEditor();
+  },
+);
 
 const pledgeForm = document.querySelector("#pledgeForm");
 if (pledgeForm) {
   const status = document.querySelector("#pledgeStatus");
   pledgeForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    const user = auth.currentUser;
+    const user = signedInUser;
     if (!user) {
       status.textContent =
         "Inicia sesión con Google para guardar tu compromiso.";

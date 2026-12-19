@@ -26,6 +26,14 @@ La guía local usa doce resúmenes generados con OpenRouter y busca coincidencia
 - Las reglas de Realtime Database y el código de functions/ están en el repositorio. El sitio actual no los invoca directamente.
 - Para probar, ejecuta npm ci, npx playwright install chromium y npm test. Las pruebas usan Chromium real y simulan Firebase sin escribir datos del proyecto.
 
+## Acceso y diseño
+
+El menú y el panel comparten js/session.js. Firebase mantiene la sesión de Google en la pestaña y comprueba la identidad antes de habilitar el cierre de sesión. Las páginas públicas muestran el lápiz únicamente después de verificar el rol. La página de compromiso limita la edición al encabezado para conservar el formulario. El panel administrativo usa sus propios formularios.
+
+La portada filtra temas en el navegador. Los botones de filtrado y las tarjetas ocultas temporalmente se normalizan antes de editar. En la pestaña Marca del editor se puede restablecer la posición del lápiz. El botón Guardar y Ctrl/Cmd + S guardan el contenido. Cerrar el editor conserva el trabajo en la página actual hasta recargar o salir.
+
+El tema compartido está en public/css/theme.css. Nunito y Fraunces se sirven con sus licencias desde public/fonts. La ilustración original de la portada está en public/assets/comunidad.webp.
+
 ## Administradores
 
 La autorización usa un documento de Firestore para no incluir las cuentas personales en el repositorio:

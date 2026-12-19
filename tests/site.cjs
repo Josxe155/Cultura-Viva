@@ -22,7 +22,8 @@ const { chromium } = require("playwright"),
           contentType: "application/javascript",
           headers: { "Access-Control-Allow-Origin": "*" },
           body: `
-export const auth={currentUser:{uid:"test"}},db={},isAdmin=async u=>!!u,redirectResult=Promise.resolve(),signInWithGoogle=()=>{},authErrorMessage=()=>{},onAuthStateChanged=(a,f)=>{window.logout=()=>f(null);f(auth.currentUser)},signOut=()=>{},doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>JSON.parse(localStorage[k])}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=(k,x)=>localStorage[k]=JSON.stringify(x),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
+const testUser={uid:"test",email:"test@example.org",providerData:[{providerId:"google.com"}],getIdToken:async()=>true};
+export const auth={currentUser:location.search.includes("guest")?null:testUser},db={},isAdmin=async u=>!!u&&u.uid==="test",redirectResult=Promise.resolve(),signInWithGoogle=()=>{},authErrorMessage=()=>{},onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},signOut=()=>{},doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>JSON.parse(localStorage[k])}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=(k,x)=>localStorage[k]=JSON.stringify(x),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
       if (u.host !== "localhost")
         return r.fulfill({ body: "", contentType: "text/css" });
@@ -56,6 +57,65 @@ export const auth={currentUser:{uid:"test"}},db={},isAdmin=async u=>!!u,redirect
         }
       }
     const assert = require("node:assert/strict");
+    for (const path of ["/", "/admin"]) {
+      await p.goto("https://localhost" + path + "?guest");
+      await p.getByRole("button", { name: "Iniciar sesión" }).waitFor();
+      assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
+      await p.evaluate(() =>
+        window.changeUser({ uid: "anon", isAnonymous: true }),
+      );
+      assert.equal(await p.innerText(".nav-login"), "Iniciar sesión");
+      await p.evaluate(() =>
+        window.changeUser({
+          uid: "normal",
+          email: "test@example.org",
+          providerData: [{ providerId: "google.com" }],
+          getIdToken: async () => true,
+        }),
+      );
+      assert.equal(await p.innerText(".nav-login"), "Cerrar sesión");
+      assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
+      await p.evaluate(async () => {
+        let finish;
+        const stale = window.changeUser({
+          uid: "test",
+          providerData: [{ providerId: "google.com" }],
+          getIdToken: () => new Promise((r) => (finish = r)),
+        });
+        await window.logout();
+        finish();
+        await stale;
+      });
+      assert.equal(await p.innerText(".nav-login"), "Iniciar sesión");
+      assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
+    }
+    await p.goto("https://localhost/compromiso");
+    const pencil = p.locator(".visual-edit-toggle");
+    await pencil.waitFor();
+    const box = await pencil.boundingBox();
+    await p.mouse.move(box.x + 20, box.y + 20);
+    await p.mouse.down();
+    await p.mouse.move(400, 240, { steps: 5 });
+    await p.mouse.up();
+    assert.equal(await p.locator(".gjs-shell").isVisible(), false);
+    await pencil.press("Enter");
+    const editable = p.frameLocator(".gjs-frame");
+    await editable.locator("h1").waitFor();
+    await p.click("[data-side-tab=brand]");
+    await p.click(".reset-pencil");
+    await p.click("[data-side-tab=blocks]");
+    await p.locator(".gjs-block").first().click();
+    await editable.getByText("Nuevo título").waitFor();
+    await p.click("[data-undo]");
+    await editable.getByText("Nuevo título").waitFor({ state: "detached" });
+    await p.click("[data-redo]");
+    await editable.getByText("Nuevo título").waitFor();
+    await p.click("[data-gjs-save]");
+    await p.getByText("Diseño guardado.").waitFor();
+    await p.click(".gjs-close");
+    await p.reload();
+    await p.locator("main").getByText("Nuevo título").waitFor();
+    assert.equal(await p.locator("#pledgeForm").count(), 1);
     await p.goto("https://localhost/admin");
     await p.locator("#pageTitle").pressSequentially("Mi página");
     assert.equal(await p.inputValue("#pageSlug"), "mi-pagina");
@@ -133,6 +193,8 @@ export const auth={currentUser:{uid:"test"}},db={},isAdmin=async u=>!!u,redirect
       await p.click("#hamb");
       await p.waitForSelector("#siteNav.open");
       await p.click("#hamb");
+      await p.click(".topic-controls button:text-is('Cultura')");
+      assert.equal(await p.locator(".site-card:visible").count(), 2);
       await p.click(".visual-edit-toggle");
       const frame = p.frameLocator(".gjs-frame");
       await frame.locator("h1").first().waitFor();
@@ -175,6 +237,8 @@ export const auth={currentUser:{uid:"test"}},db={},isAdmin=async u=>!!u,redirect
       );
       await p.evaluate(() => window.logout());
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
+      assert.equal(await p.innerText(".nav-login"), "Iniciar sesión");
+      assert.equal(await p.locator(".site-card:visible").count(), 11);
       assert.ok((await p.locator("main .icon-card use").count()) > 0);
       console.log(width, "OK");
     }
