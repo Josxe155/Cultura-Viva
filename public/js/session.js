@@ -4,7 +4,7 @@ import {
   isAdmin,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js";
+} from "/js/firebase-client.js?v=0657029";
 import {
   onAuthStateChanged,
   signOut,

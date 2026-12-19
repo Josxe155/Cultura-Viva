@@ -1,8 +1,8 @@
-import { attachPicker, picker, hydrateMedia, layoutSource } from "/js/media.js";
-import { setupAssistant, topicReply } from "/js/assistant.js";
+import { attachPicker, picker, hydrateMedia, layoutSource } from "/js/media.js?v=0657029";
+import { setupAssistant, topicReply } from "/js/assistant.js?v=0657029";
 import purify from "/vendor/purify.js";
-import { db } from "/js/firebase-client.js";
-import { watchSession } from "/js/session.js";
+import { db } from "/js/firebase-client.js?v=0657029";
+import { watchSession } from "/js/session.js?v=0657029";
 import {
   collection,
   writeBatch,
@@ -729,7 +729,7 @@ function buildEditor() {
           noticeOnUnload: true,
           cssIcons: "",
           style: saved.gjsCss || "",
-          canvas: { styles: ["/css/styles.css", "/css/theme.css"] },
+          canvas: { styles: ["/css/styles.css?v=0657029", "/css/theme.css?v=0657029"] },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
           deviceManager: {
