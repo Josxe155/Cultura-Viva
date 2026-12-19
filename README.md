@@ -6,17 +6,13 @@ Sitio educativo conectado a Firebase Authentication (Google), Cloud Firestore y 
 
 ## Plan gratuito Spark
 
-Hosting sirve GrapesJS 0.22.13 y DOMPurify 3.5.1 desde public/vendor. El sitio no necesita Blaze, Storage, Cloud Functions ni Cloudflare. Las carpetas worker/ y functions/ son código histórico y no se despliegan.
+Hosting sirve GrapesJS 0.22.13 y DOMPurify 3.5.1 desde public/vendor. El sitio no necesita Blaze, Storage, Cloud Functions ni Cloudflare. La carpeta functions/ contiene código histórico que queda fuera del despliegue.
 
 ### Imágenes
 
 En Administración o GrapesJS, elige un archivo público JPG, PNG o WebP de hasta 8 MiB. El navegador lo convierte en WebP con un máximo de 1600 píxeles por lado. Firestore guarda un documento de la colección imagenes por archivo con fecha, formato, dimensiones y hasta siete bloques de 128 KiB de texto Base64. Cada lectura recupera la imagen completa. Si no cabe tras comprimirla hay que reducir la resolución.
 
 Solo una cuenta administradora puede crear y eliminar imágenes. La lectura individual es pública desde la subida, incluso antes de guardar la página. Al sustituir una imagen se mantiene el documento anterior porque otras páginas pueden referenciarlo. Vigila las cuotas gratuitas de Firestore y elimina únicamente documentos sin referencias.
-
-### Asistente
-
-La guía local usa doce resúmenes generados con OpenRouter y busca coincidencias en páginas públicas. Desde el chat se puede activar la IA en vivo con una clave personal de OpenRouter que solo permanece en memoria en esa página. El navegador envía la pregunta y los resúmenes directamente a openrouter/free. Si se agota la cuota o falla el proveedor, vuelve a la guía local. No publicar claves en GitHub, HTML, JavaScript ni Firestore.
 
 ## Arquitectura y pruebas
 
@@ -28,9 +24,9 @@ La guía local usa doce resúmenes generados con OpenRouter y busca coincidencia
 
 ## Acceso y diseño
 
-En el primer acceso de cada cuenta sin perfil, js/profile.js pide elegir Docente o Estudiante. La elección es definitiva. Los docentes pueden enviar una fuente institucional verificable desde Recursos. Un administrador verifica la credencial y revisa cada aporte antes de publicarlo. Solo la persona titular puede consultar su documento perfiles/{uid} en Firestore, que guarda únicamente el campo rol. La foto, el nombre, el correo y las fechas se leen de Firebase Authentication. La elección educativa no concede permisos de edición.
+En el primer acceso de cada cuenta sin perfil, js/profile.js pide elegir Docente o Estudiante. La elección es definitiva. El registro escolar indica curso y especialidad para estudiantes, y nombre y función en la Unidad Educativa Marcabelí para docentes. Los administradores pueden consultar el registro y verificar a los docentes antes de que envíen aportes. Solo la persona titular puede consultar su documento perfiles/{uid} en Firestore, que guarda únicamente el campo rol. La foto, el nombre, el correo y las fechas se leen de Firebase Authentication. La elección educativa no concede permisos de edición.
 
-El menú y el panel comparten js/session.js. Firebase mantiene la sesión de Google en la pestaña y comprueba la identidad antes de habilitar el cierre de sesión. Las páginas públicas muestran el lápiz únicamente después de verificar el rol. La página de compromiso limita la edición al encabezado para conservar el formulario. El panel administrativo usa sus propios formularios.
+El menú y el panel comparten js/session.js. Firebase mantiene la sesión de Google en el navegador y comprueba la identidad antes de habilitar el cierre de sesión. Las páginas públicas muestran el lápiz únicamente después de verificar el rol. La página de compromiso limita la edición al encabezado para conservar el formulario. El panel administrativo usa sus propios formularios.
 
 La portada filtra temas en el navegador. Los botones de filtrado y las tarjetas ocultas temporalmente se normalizan antes de editar. En la pestaña Marca del editor se puede restablecer la posición del lápiz. El botón Guardar y Ctrl/Cmd + S guardan el contenido. Cerrar el editor conserva el trabajo en la página actual hasta recargar o salir.
 
@@ -38,7 +34,7 @@ El tema compartido está en public/css/theme.css. Nunito y Fraunces se sirven co
 
 ## Aula de práctica
 
-El catálogo de asignaturas, los ejercicios y los títulos están en public/js/aula-catalogo.mjs. Tras añadir ejercicios, ejecuta `node scripts/aula-rules.mjs` para actualizar la validación de aciertos en Firestore. Conserva los IDs y las respuestas de ejercicios ya publicados. El progreso es privado por cuenta y cada acierto se acredita una vez. Las respuestas están incluidas en el catálogo público para dar retroalimentación inmediata durante la práctica.
+El catálogo de asignaturas, los ejercicios y los títulos están en public/js/aula-catalogo.mjs. Tras añadir ejercicios, ejecuta `node scripts/aula-rules.mjs` para actualizar la validación de aciertos en Firestore. Conserva los IDs y las respuestas de ejercicios ya publicados. El progreso es privado por cuenta y cada acierto se acredita una vez. Los errores consumen una vida. Tras el tercer error, Firestore comprueba la pausa de 12 horas usando tiempo del servidor. Las respuestas se incluyen en el catálogo público para dar retroalimentación inmediata.
 
 ## Administradores
 

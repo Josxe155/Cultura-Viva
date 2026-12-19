@@ -3,11 +3,10 @@ import {
   picker,
   hydrateMedia,
   layoutSource,
-} from "/js/media.js?v=aula1";
-import { setupAssistant, topicReply } from "/js/assistant.js?v=aula1";
+} from "/js/media.js?v=marcabeli1";
 import purify from "/vendor/purify.js";
-import { db } from "/js/firebase-client.js?v=aula1";
-import { watchSession } from "/js/session.js?v=aula1";
+import { db } from "/js/firebase-client.js?v=marcabeli1";
+import { watchSession } from "/js/session.js?v=marcabeli1";
 import {
   collection,
   writeBatch,
@@ -547,7 +546,7 @@ function setupTopics() {
   section.querySelector(".grid")?.before(group);
 }
 setupTopics();
-function buildEditor(designReady) {
+function buildEditor(designReady, active) {
   const main = document.querySelector("#pledgeForm")
     ? document.querySelector(".page-hero .wrap")
     : document.querySelector("main");
@@ -597,7 +596,7 @@ function buildEditor(designReady) {
   function isolateEditor(open) {
     document
       .querySelectorAll(
-        "body>header,body>main,body>footer,.chat-launch,.chat-panel,.visual-edit-toggle",
+        "body>header,body>main,body>footer,.visual-edit-toggle",
       )
       .forEach((node) => (node.inert = open));
   }
@@ -714,7 +713,7 @@ function buildEditor(designReady) {
   };
   shell.querySelector('[data-side-panel="brand"]').append(positionReset);
   async function openEditor() {
-    if (!shell.hidden || !shell.isConnected || !signedInUser) return;
+    if (!shell.hidden || !shell.isConnected || !active()) return;
     shell.hidden = false;
     isolateEditor(true);
     close.focus();
@@ -754,7 +753,7 @@ function buildEditor(designReady) {
           cssIcons: "",
           style: saved.gjsCss || "",
           canvas: {
-            styles: ["/css/styles.css?v=aula1", "/css/theme.css?v=aula1"],
+            styles: ["/css/styles.css?v=marcabeli1", "/css/theme.css?v=marcabeli1"],
           },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
@@ -873,7 +872,7 @@ function buildEditor(designReady) {
     }),
   );
   shell.querySelector("[data-gjs-save]").addEventListener("click", async () => {
-    if (!editor || !shell.isConnected || !signedInUser) return;
+    if (!editor || !shell.isConnected || !active()) return;
     if (shell.querySelector(".cv-upload input:disabled")) {
       status.textContent = "Espera a que termine la subida.";
       return;
@@ -971,10 +970,14 @@ function applyGrapesCss(id, css) {
   style.textContent = css || "";
 }
 
-let signedInUser = null;
 watchSession(
   () => {
-    signedInUser = null;
+    const commitments = document.querySelector("#commitments");
+    if (commitments) {
+      commitments.querySelector("form").hidden = true;
+      commitments.querySelector("#commitmentList").replaceChildren();
+      commitments.querySelector("#moreCommitments").hidden = true;
+    }
     const aula = document.querySelector("#aulaApp");
     if (aula) {
       aula.onclick = null;
@@ -986,12 +989,6 @@ watchSession(
     if (isDynamicPage) document.querySelector("main").replaceChildren();
   },
   async (user, admin, active) => {
-    signedInUser = user;
-    const pledge = document.querySelector("#pledgeStatus");
-    if (pledge)
-      pledge.textContent = user
-        ? "Ya puedes guardar tu compromiso."
-        : "Inicia sesión con Google para guardar tu compromiso.";
     if (user)
       recordVisit(user).catch((error) =>
         console.warn("No se pudo registrar la visita:", error),
@@ -1005,7 +1002,7 @@ watchSession(
         return false;
       });
     if (admin && pageReady && !document.querySelector("#aulaApp")) {
-      buildEditor(designReady);
+      buildEditor(designReady, active);
       const url = new URL(location.href);
       if (url.searchParams.get("editar") === "1") {
         url.searchParams.delete("editar");
@@ -1018,235 +1015,20 @@ watchSession(
     if (!active()) return;
     hydrateMedia();
     setupTopics();
+    const commitments = document.querySelector("#commitments");
+    if (commitments) {
+      const { showCommitments } = await import("/js/compromisos.js?v=marcabeli1");
+      if (active()) await showCommitments(commitments, user, active);
+    }
     const aula = document.querySelector("#aulaApp");
     if (aula) {
-      const { renderAula } = await import("/js/aula.js?v=aula1");
+      const { renderAula } = await import("/js/aula.js?v=marcabeli1");
       if (active()) await renderAula(aula, user, active);
     }
     const contributions = document.querySelector("#aporteContenido");
     if (contributions) {
-      const { renderAportes } = await import("/js/aportes.js?v=aula1");
+      const { renderAportes } = await import("/js/aportes.js?v=marcabeli1");
       if (active()) await renderAportes(contributions, user, admin, active);
     }
   },
 );
-
-const pledgeForm = document.querySelector("#pledgeForm");
-if (pledgeForm) {
-  const status = document.querySelector("#pledgeStatus");
-  pledgeForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const user = signedInUser;
-    if (!user) {
-      status.textContent =
-        "Inicia sesión con Google para guardar tu compromiso.";
-      status.className = "status error";
-      return;
-    }
-    const submit = pledgeForm.querySelector("button[type='submit']");
-    submit.disabled = true;
-    try {
-      await setDoc(
-        doc(db, "usuarios", user.uid),
-        {
-          nombre: document.querySelector("#pledgeName").value.trim(),
-          compromiso: document.querySelector("#pledgeText").value.trim(),
-          actualizadoEn: serverTimestamp(),
-        },
-        { merge: true },
-      );
-      status.textContent = "Tu compromiso quedó guardado.";
-      status.className = "status success";
-    } catch (error) {
-      console.error(error);
-      status.textContent = "No se pudo guardar el compromiso.";
-      status.className = "status error";
-    } finally {
-      submit.disabled = false;
-    }
-  });
-}
-
-const chatPanel = document.querySelector("#chatPanel"),
-  chatLauncher = document.querySelector("#chatLaunch");
-if (chatPanel && chatLauncher) {
-  const askAI = setupAssistant(chatPanel);
-  chatPanel.setAttribute("role", "dialog");
-  chatPanel.setAttribute("aria-modal", "false");
-  chatLauncher.replaceChildren(
-    makeIcon("sparkles", "chat-launch-icon"),
-    Object.assign(document.createElement("span"), {
-      className: "chat-launch-text",
-      textContent: "Pregunta a Cultura Viva",
-    }),
-  );
-  const chatTitle = chatPanel.querySelector(".chat-head strong");
-  if (chatTitle)
-    chatTitle.replaceChildren(
-      makeIcon("sparkles", "nav-icon"),
-      document.createTextNode("Asistente de Cultura Viva"),
-    );
-  const chatClose = document.querySelector("#chatClose");
-  if (chatClose) chatClose.replaceChildren(makeIcon("close", "nav-icon"));
-  const welcome = chatPanel.querySelector(".bubble.bot");
-  if (welcome)
-    welcome.textContent =
-      "Hola, soy el asistente de la página. Puedo orientarte sobre los temas educativos publicados en Cultura Viva.";
-  document.querySelectorAll(".chat-note").forEach((note) => note.remove());
-  const minimizeTimer = setTimeout(
-    () => chatLauncher.classList.add("minimized"),
-    5000,
-  );
-  const setChatOpen = (open) => {
-    chatLauncher.setAttribute("aria-expanded", String(open));
-    chatPanel.classList.toggle("open", open);
-    if (open) {
-      clearTimeout(minimizeTimer);
-      chatLauncher.classList.add("minimized");
-      document.querySelector("#chatInput")?.focus();
-    }
-  };
-  chatLauncher.addEventListener("click", () =>
-    setChatOpen(!chatPanel.classList.contains("open")),
-  );
-  chatClose?.addEventListener("click", () => {
-    setChatOpen(false);
-    chatLauncher.focus();
-  });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && chatPanel.classList.contains("open")) {
-      setChatOpen(false);
-      chatLauncher.focus();
-    }
-  });
-  document.addEventListener("click", (event) => {
-    if (
-      chatPanel.classList.contains("open") &&
-      !chatPanel.contains(event.target) &&
-      !chatLauncher.contains(event.target)
-    )
-      setChatOpen(false);
-  });
-  const form = document.querySelector("#chatForm"),
-    input = document.querySelector("#chatInput"),
-    messages = document.querySelector("#chatMessages");
-  const knowledgePaths = [
-    "/",
-    "/valores.html",
-    "/uniforme.html",
-    "/festividades.html",
-    "/reciclaje.html",
-    "/convivencia.html",
-    "/recursos.html",
-    "/invierno.html",
-    "/embarazo.html",
-    "/navidad.html",
-    "/pirotecnia.html",
-    "/areas.html",
-    "/compromiso.html",
-    "/contacto.html",
-  ];
-  let knowledgeCache;
-  async function getPublicKnowledge() {
-    if (knowledgeCache) return knowledgeCache;
-    knowledgeCache = Promise.all(
-      knowledgePaths.map(async (path) => {
-        try {
-          const response = await fetch(path, { credentials: "same-origin" });
-          if (!response.ok) return null;
-          const parsed = new DOMParser().parseFromString(
-            await response.text(),
-            "text/html",
-          );
-          const main = parsed.querySelector("main");
-          return main
-            ? {
-                title: parsed.title || path,
-                path,
-                text: main.innerText || main.textContent || "",
-              }
-            : null;
-        } catch {
-          return null;
-        }
-      }),
-    ).then((pages) => {
-      const current = document.querySelector("main");
-      if (current && !isDynamicPage)
-        pages.unshift({
-          title: document.title,
-          path: location.pathname,
-          text: current.innerText || current.textContent || "",
-        });
-      const seen = new Set();
-      return pages.filter(
-        (page) => page && !seen.has(page.path) && (seen.add(page.path), true),
-      );
-    });
-    return knowledgeCache;
-  }
-
-  form?.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const question = input.value.trim();
-    if (!question) return;
-    if (/sk-or-v1-/i.test(question)) {
-      input.value = "";
-      const warning = document.createElement("div");
-      warning.className = "bubble bot";
-      warning.textContent =
-        "No envíes claves como preguntas. Usa la opción Activar IA gratuita.";
-      messages.append(warning);
-      messages.scrollTop = messages.scrollHeight;
-      return;
-    }
-    const userBubble = document.createElement("div");
-    userBubble.className = "bubble user";
-    userBubble.textContent = question;
-    messages.appendChild(userBubble);
-    const answerBubble = document.createElement("div");
-    answerBubble.className = "bubble bot";
-    answerBubble.textContent = "Consultando…";
-    messages.appendChild(answerBubble);
-    input.value = "";
-    form.querySelector("button[type='submit']").disabled = true;
-    try {
-      const reply = await askAI(question);
-      if (reply) {
-        answerBubble.textContent = reply;
-        return;
-      }
-
-      const normalize = (value) =>
-        value
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase();
-      const summary = topicReply(normalize(question));
-      if (summary) {
-        answerBubble.textContent = summary;
-        return;
-      }
-      const words = normalize(question).match(/[a-z]{4,}/g) || [];
-      const pages = await getPublicKnowledge();
-      const matches = pages
-        .flatMap((page) =>
-          page.text.split(/(?<=[.!?])\s+|\n/).map((text) => ({
-            text: text.trim(),
-            title: page.title,
-            score: words.filter((word) => normalize(text).includes(word))
-              .length,
-          })),
-        )
-        .filter((item) => item.score && item.text.length > 35)
-        .sort((a, b) => b.score - a.score);
-      answerBubble.textContent = matches.length
-        ? `Encontré esto en ${matches[0].title}: ${matches[0].text.slice(0, 550)}`
-        : "No encontré coincidencias. Prueba con uniforme, valores, convivencia o reciclaje.";
-    } finally {
-      form.querySelector("button[type='submit']").disabled = false;
-      input.focus();
-      messages.scrollTop = messages.scrollHeight;
-    }
-  });
-}

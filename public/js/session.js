@@ -1,11 +1,11 @@
-import { profileSession } from "/js/profile.js?v=aula1";
+import { profileSession } from "/js/profile.js?v=marcabeli1";
 import {
   auth,
   authErrorMessage,
   isAdmin,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js?v=aula1";
+} from "/js/firebase-client.js?v=marcabeli1";
 import {
   onAuthStateChanged,
   signOut,

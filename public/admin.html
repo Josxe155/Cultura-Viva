@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#087a36">
   <title>Administración | Cultura Viva</title>
   <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=aula1"><link rel="stylesheet" href="/css/theme.css?v=aula1">
+  <link rel="stylesheet" href="/css/styles.css?v=marcabeli1"><link rel="stylesheet" href="/css/theme.css?v=marcabeli1">
 </head>
 <body>
   <header>
@@ -15,15 +15,17 @@
     <nav id="siteNav" aria-label="Principal"><a href="/">Inicio</a><a href="/recursos">Recursos</a></nav>
   </header>
   <main id="main">
-    <section class="page-hero" id="adminHeading" hidden><div class="wrap"><p class="eyebrow">PANEL DE ADMINISTRACIÓN</p><h1>Gestionar páginas</h1><p>Solo las dos cuentas autorizadas pueden crear, publicar o editar contenido.</p></div></section>
+    <section class="page-hero" id="adminHeading" hidden><div class="wrap"><p class="eyebrow">PANEL DE ADMINISTRACIÓN</p><h1>Administración escolar</h1><p>Solo las dos cuentas autorizadas pueden crear, publicar o editar contenido.</p></div></section>
     <section class="section wrap admin-grid" id="adminPanel" hidden>
       <div class="admin-wide"><a class="btn" href="/?editar=1">Editar portada con GrapesJS</a></div>
-      <article class="admin-stat"><span>Cuentas visitantes registradas</span><strong id="uniqueVisitors">0</strong><small>Personas que iniciaron sesión con Google.</small></article>
-      <article class="admin-stat"><span>Compromisos guardados</span><strong id="pledgeCount">0</strong></article>
+
+
+      <section class="admin-section admin-wide"><h2>Cuentas registradas</h2><div id="registry"></div></section>
       <section class="admin-section admin-wide">
-        <p><a class="btn" href="/recursos#aportes">Revisar credenciales y aportes docentes</a></p><h2 id="formHeading">Crear página</h2>
+        <p><a class="btn" href="/recursos#aportes">Revisar aportes docentes</a></p><h2 id="formHeading">Crear página</h2>
         <form class="form" id="pageForm">
           <label for="pageSlug">Dirección corta</label><input id="pageSlug" maxlength="60" pattern="[a-z0-9\-]+" placeholder="mi-pagina" required>
+          <button type="button" class="auth-button" id="openPage">Abrir página por dirección</button>
           <label for="pageTitle">Título</label><input id="pageTitle" maxlength="120" required>
           <label for="pageDescription">Descripción</label><textarea id="pageDescription" rows="3" maxlength="3000"></textarea>
           <label for="pageImage">URL de imagen HTTPS (opcional)</label><input id="pageImage" type="url" placeholder="https://...">
@@ -35,11 +37,11 @@
           <p id="pageStatus" class="status" aria-live="polite"></p>
         </form>
       </section>
-      <section class="admin-section admin-wide"><h2>Páginas existentes</h2><div id="pageList" class="admin-list"></div></section>
-      <section class="admin-section admin-wide"><h2>Compromisos</h2><div id="pledgeList" class="admin-list"></div></section>
+
+
     </section>
     <section class="section wrap" id="adminDenied" hidden><p class="callout">Para abrir el panel, inicia sesión con una cuenta de Google autorizada.</p></section>
   </main>
-  <script type="module" src="/js/admin.js?v=aula1"></script>
+  <script type="module" src="/js/admin.js?v=marcabeli1"></script>
 </body>
 </html>

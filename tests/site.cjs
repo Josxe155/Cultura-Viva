@@ -25,19 +25,24 @@ const { chromium } = require("playwright"),
 const admins=["first@example.org","second@example.org"];
 const testUser={uid:"test",displayName:"María Andrade",photoURL:location.origin+"/assets/logo.svg",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true};
 export const initializeApp=()=>({}), initializeAuth=()=>({currentUser:location.search.includes("guest")?null:testUser}),
-browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
+browserLocalPersistence={},browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
 GoogleAuthProvider=class {},signInWithPopup=()=>{},signInWithRedirect=()=>{},getFirestore=()=>({}),
 getDocFromServer=async path=>{
  if(path.startsWith("perfiles/")){
    if(window.failRead)throw Error("offline");
    return {data:()=>localStorage[path]?JSON.parse(localStorage[path]):location.search.includes("onboard")?undefined:{rol:"estudiante"}};
  }
+ if(path.startsWith("registroEscolar/")){
+   const current=localStorage[path];
+   return {data:()=>current?JSON.parse(current):location.search.includes("onboard")?undefined:{rol:"estudiante",estado:"activo",curso:"Octavo"}};
+ }
+ if(path.startsWith("credencialesDocentes/")) return {data:()=>undefined};
  if(path.startsWith("progresoAula/"))return {data:()=>JSON.parse(localStorage[path]||"null")};
  if(path!=="adminConfig/admins")throw Error(path);
  return {data:()=>({emails:admins})};
 },
 onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
-signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},limit=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},runTransaction=async (db, fn)=>fn({get:getDoc,set:setDoc}),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
+signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},limit=()=>{},orderBy=()=>{},startAfter=()=>{},serverTimestamp=()=>Date.now(),deleteDoc=()=>{},updateDoc=()=>{},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},runTransaction=async (db, fn)=>fn({get:getDoc,set:setDoc}),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
       if (u.host !== "localhost")
         return r.fulfill({ body: "", contentType: "text/css" });
@@ -90,6 +95,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.getByText(/No se pudo guardar. Revisa/).waitFor();
     await p.evaluate(() => (window.failSave = false));
     await p.click(".cv-choice .btn");
+    await p.getByLabel("Función en la institución").fill("Docente de Inglés");
+    await p.getByRole("button", { name: "Enviar a revisión" }).click();
     await p.waitForSelector(".visual-edit-toggle");
     await p.reload();
     await p.waitForSelector(".cv-avatar-link");
@@ -100,7 +107,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.locator(".cv-identity img").waitFor();
     await p.getByText("Docente", { exact: true }).waitFor();
     assert.equal(await p.getByText("Cambiar tipo de perfil").count(), 0);
-    await p.getByRole("link", { name: "Verificación y aportes docentes" }).waitFor();
+    await p.getByRole("link", { name: "Aportes docentes" }).waitFor();
     await p.click(".cv-dismiss");
     await p.click("#hamb");
     await p.click(".cv-menu-actions .nav-login");
@@ -115,8 +122,11 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
         getIdToken: async () => true,
       });
     });
-    await p.getByText("Docente", { exact: true }).click();
+    await p.getByText("Estudiante", { exact: true }).click();
     await p.click(".cv-choice .btn");
+    await p.getByLabel("Curso", { exact: true }).selectOption("Tercero de Bachillerato");
+    await p.getByLabel("Especialidad", { exact: true }).selectOption("Informática");
+    await p.getByRole("button", { name: "Guardar registro" }).click();
     await p.waitForSelector(".cv-avatar-link");
     assert.equal(
       await p
@@ -126,8 +136,9 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     );
     assert.deepEqual(
       await p.evaluate(() => JSON.parse(localStorage["perfiles/another"])),
-      { rol: "docente" },
+      { rol: "estudiante" },
     );
+    assert.equal(await p.evaluate(() => JSON.parse(localStorage["registroEscolar/another"]).especialidad), "Informática");
     await p.goto("https://localhost/aula");
     await p.getByRole("button", { name: /Inglés/ }).click();
     await p.getByRole("radio", { name: "I have 15 years." }).check();
@@ -154,7 +165,16 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.getByRole("button", { name: /Inglés/ }).click();
     await p.getByRole("radio", { name: "I’m 15 years old." }).check();
     await p.getByRole("button", { name: "Comprobar respuesta" }).click();
-    assert.equal(await p.locator(".aula-summary strong").first().innerText(), "0");
+    assert.equal(await p.locator(".aula-summary strong").first().innerText(), "10");
+    await p.goto("https://localhost/aula?guest");
+    await p.getByRole("button", { name: /Inglés/ }).click();
+    await p.getByRole("radio", { name: "I have 15 years." }).check();
+    for (const lives of [2, 1, 0]) {
+      await p.getByRole("button", { name: "Comprobar respuesta" }).click();
+      await p.getByText("Vidas restantes: " + lives + ".", { exact: false }).waitFor();
+    }
+    await p.getByText("Pausa de práctica.", { exact: false }).waitFor();
+    assert.equal(await p.getByRole("button", { name: "Comprobar respuesta" }).isDisabled(), true);
     await p.setViewportSize({ width: 1280, height: 800 });
     for (const path of ["/", "/admin"]) {
       await p.goto("https://localhost" + path + "?guest");
@@ -285,46 +305,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
         ?.currentSrc.startsWith("data:image/webp"),
     );
     await p.goto("https://localhost/");
-    await p.click("#chatLaunch");
-    await p.fill("#chatInput", "¿Qué es el reciclaje?");
-    await p.press("#chatInput", "Enter");
-    await p.getByText(/Reciclar es parte/).waitFor();
-    let calls = 0;
-    await p.route("https://openrouter.ai/api/v1/chat/completions", (r) => {
-      const body = r.request().postDataJSON();
-      assert.equal(body.model, "openrouter/free");
-      assert.equal(
-        r.request().headers().authorization,
-        "Bearer sk-or-v1-test-only",
-      );
-      calls++;
-      return r.fulfill({
-        headers: { "access-control-allow-origin": "*" },
-        json:
-          calls === 1
-            ? { choices: [{ message: { content: "Respuesta de prueba" } }] }
-            : { choices: [] },
-      });
-    });
-    await p.click(".cv-ai summary");
-    await p.fill(".cv-ai input", "sk-or-v1-test-only");
-    await p.click(".cv-ai button");
-    for (const [question, reply] of [
-      ["Hola", "Respuesta de prueba"],
-      ["Uniforme", "El uniforme escolar funciona"],
-    ]) {
-      await p.fill("#chatInput", question);
-      await p.press("#chatInput", "Enter");
-      await p.locator(".bubble.bot").filter({ hasText: reply }).waitFor();
-    }
-    assert.equal(calls, 2);
-    assert.equal(
-      await p.evaluate(() =>
-        JSON.stringify([localStorage, sessionStorage]).includes("test-only"),
-      ),
-      false,
-    );
-    await p.click("#chatClose");
+    assert.equal(await p.locator("#chatLaunch,#chatPanel").count(), 0);
     await p.evaluate(
       () =>
         (localStorage["ediciones/estatica--"] = JSON.stringify({

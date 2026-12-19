@@ -1,6 +1,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {
   initializeAuth,
+  browserLocalPersistence,
   browserSessionPersistence,
   browserPopupRedirectResolver,
   getRedirectResult,
@@ -24,7 +25,7 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 export const auth = initializeAuth(app, {
-  persistence: browserSessionPersistence,
+  persistence: [browserLocalPersistence, browserSessionPersistence],
   popupRedirectResolver: browserPopupRedirectResolver,
 });
 export const db = getFirestore(app);

@@ -1,9 +1,9 @@
-import { db } from "/js/firebase-client.js?v=aula1";
+import { db } from "/js/firebase-client.js?v=marcabeli1";
 import {
   collection, doc, getDocFromServer, getDocs, limit, query, setDoc, updateDoc, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const credentials = "credencialesDocentes";
+const credentials = "registroEscolar";
 const contributions = "aportesEducativos";
 const states = { pendiente: "En revisión", aprobado: "Aprobado", rechazado: "Rechazado" };
 
@@ -57,49 +57,31 @@ function card(parent, title, body) {
 }
 
 async function moderation(root, active, refresh) {
-  const queues = [
-    [credentials, "Solicitudes de verificación"],
-    [contributions, "Aportes por publicar"],
-  ];
-  for (const [name, heading] of queues) {
-    const pending = await getDocs(query(collection(db, name), where("estado", "==", "pendiente"), limit(25)));
-    if (!active()) return;
-    append(root, "h3", heading);
-    if (!pending.size) append(root, "p", "Sin solicitudes pendientes.");
-    pending.forEach((item) => {
-      const data = item.data();
-      const reviewingTeacher = name === credentials;
-      const node = card(root, reviewingTeacher ? data.institucion : data.titulo,
-        reviewingTeacher ? "Comprueba que la fuente institucional identifique a la persona solicitante y confirme su función docente." : data.texto);
-      if (reviewingTeacher) {
-        append(node, "p", "Cuenta de Google verificada: " + data.correo);
-        const link = append(node, "a", "Consultar fuente institucional");
-        link.href = data.enlace;
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-      }
-      const actions = append(node, "div", "");
-      actions.className = "cv-review-actions";
-      const buttons = [
-        [append(actions, "button", reviewingTeacher ? "Verificar docente" : "Publicar aporte"), "aprobado"],
-        [append(actions, "button", "Rechazar"), "rechazado"],
-      ];
-      const status = append(node, "p", "");
-      status.setAttribute("role", "status");
-      for (const [button, estado] of buttons) {
-        button.className = "btn";
-        button.onclick = async () => {
-          buttons.forEach(([control]) => (control.disabled = true));
-          try {
-            await updateDoc(item.ref, { estado });
-            await refresh();
-          } catch {
-            status.textContent = "No se pudo guardar la decisión. Vuelve a cargar la revisión.";
-          }
-        };
-      }
-    });
-  }
+  const pending = await getDocs(query(collection(db, contributions), where("estado", "==", "pendiente"), limit(25)));
+  if (!active()) return;
+  append(root, "h3", "Aportes por publicar");
+  if (!pending.size) append(root, "p", "Sin aportes pendientes.");
+  pending.forEach((item) => {
+    const { titulo, texto } = item.data();
+    const node = card(root, titulo, texto);
+    const actions = append(node, "div", "");
+    actions.className = "cv-review-actions";
+    const status = append(node, "p", "");
+    status.setAttribute("role", "status");
+    for (const [label, estado] of [["Publicar aporte", "aprobado"], ["Rechazar", "rechazado"]]) {
+      const button = append(actions, "button", label);
+      button.className = "btn";
+      button.onclick = async () => {
+        for (const control of actions.querySelectorAll("button")) control.disabled = true;
+        try {
+          await updateDoc(item.ref, { estado });
+          await refresh();
+        } catch {
+          status.textContent = "No se pudo guardar la decisión. Vuelve a cargar la revisión.";
+        }
+      };
+    }
+  });
 }
 
 export async function renderAportes(root, user, admin, active) {
@@ -153,12 +135,7 @@ export async function renderAportes(root, user, admin, active) {
       }
       if (credential?.estado !== "aprobado") {
         if (credential) append(teacher, "p", "Verificación · " + states[credential.estado]);
-        if (credential?.estado === "pendiente") return;
-        append(teacher, "p", "Comparte un enlace público oficial que confirme tu función docente, como un directorio institucional o una credencial verificable. Evita enlaces con datos personales sensibles.");
-        formFor(teacher, [
-          ["institucion", "Institución", "text", 140],
-          ["enlace", "Enlace oficial de verificación", "url", 400],
-        ], "Solicitar verificación", (fields) => setDoc(ref, { ...fields, correo: user.email, estado: "pendiente" }), refresh);
+        append(teacher, "p", "Completa o consulta tu solicitud docente desde Perfil.");
         return;
       }
       append(teacher, "p", "Docente verificado. Envía materiales originales para su revisión antes de publicarlos.");

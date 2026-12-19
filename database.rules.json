@@ -4,11 +4,11 @@
     ".write": false,
     "usuarios": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
+        ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
         ".validate": "newData.hasChildren(['nombre', 'actualizadoEn'])",
         "nombre": { ".validate": "newData.isString() && newData.val().length <= 80" },
-        "actualizadoEn": { ".validate": "newData.isNumber()" },
+        "actualizadoEn": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now" },
         "$other": { ".validate": false }
       }
     }

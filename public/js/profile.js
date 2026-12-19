@@ -1,4 +1,5 @@
-import { db } from "/js/firebase-client.js?v=aula1";
+import { readRegistration, registerSchool } from "/js/registro.js?v=marcabeli1";
+import { db } from "/js/firebase-client.js?v=marcabeli1";
 import {
   doc,
   getDocFromServer,
@@ -47,12 +48,12 @@ export function profileSession(user, active, logout) {
   dialog.className = "cv-profile";
   dialog.setAttribute("aria-labelledby", "profile-title");
   document.body.append(dialog);
-  let role,
+  let role, registration,
     resolve,
     access = "Verificando…";
   const completed = new Promise((done) => (resolve = done));
   dialog.addEventListener("cancel", (event) => {
-    if (!role) event.preventDefault();
+    if (!registration) event.preventDefault();
   });
   function show() {
     if (!dialog.open) dialog.showModal();
@@ -94,8 +95,7 @@ export function profileSession(user, active, logout) {
         await setDoc(ref, { rol: selected });
         if (!active()) return;
         role = selected;
-        dialog.close();
-        resolve(true);
+        await completeRegistration();
       } catch (error) {
         if (!active()) return;
         if (error.code === "permission-denied") {
@@ -113,6 +113,40 @@ export function profileSession(user, active, logout) {
     };
     show();
   }
+  function enrollment() {
+    registerSchool(dialog, user, role, registration, (record) => {
+      if (!active()) return;
+      if (registration) {
+        registration = record;
+        details();
+      } else {
+        registration = record;
+        dialog.close();
+        resolve(true);
+      }
+    }, registration ? details : logout);
+    show();
+  }
+  async function completeRegistration() {
+    try {
+      registration = await readRegistration(user);
+    } catch {
+      if (!active()) return;
+      dialog.innerHTML = `<h2 id="profile-title">No pudimos cargar tu registro</h2>
+        <p>Revisa tu conexión e inténtalo otra vez.</p>
+        <button class="btn" type="button">Reintentar</button>
+        <button class="cv-text" type="button">Cerrar sesión</button><p role="status"></p>`;
+      dialog.querySelector(".btn").onclick = completeRegistration;
+      dialog.querySelector(".cv-text").onclick = () => logout(dialog.querySelector("[role=status]"));
+      show();
+      return;
+    }
+    if (!active()) return;
+    if (registration) {
+      dialog.close();
+      resolve(true);
+    } else enrollment();
+  }
   function details() {
     if (!role || !active()) return;
     dialog.innerHTML = `<button class="cv-dismiss" type="button" aria-label="Cerrar perfil">×</button>
@@ -123,6 +157,11 @@ export function profileSession(user, active, logout) {
     dialog.querySelector(".cv-email").textContent = user.email || "";
     for (const [name, value] of [
       ["Perfil educativo", roles[role]],
+      ...(role === "estudiante"
+        ? [["Curso", [registration?.curso, registration?.especialidad].filter(Boolean).join(" · ")]]
+        : [["Función", registration?.funcion || "Por registrar"], ["Verificación", {
+          pendiente: "En revisión", aprobado: "Docente verificado", rechazado: "Rechazada",
+        }[registration?.estado] || "Pendiente"]]),
       ["Acceso", access],
       ["Cuenta de Google", user.emailVerified ? "Verificada" : "Sin verificar"],
       ["Miembro desde", date(user.metadata?.creationTime)],
@@ -140,11 +179,19 @@ export function profileSession(user, active, logout) {
     badge.className = "aula-profile-badge";
     dialog.append(badge);
     void showTitle(badge);
+    if (role === "estudiante" || registration?.estado === "rechazado") {
+      const edit = document.createElement("button");
+      edit.className = "cv-text";
+      edit.type = "button";
+      edit.textContent = role === "estudiante" ? "Actualizar curso" : "Enviar nueva solicitud";
+      edit.onclick = enrollment;
+      dialog.append(edit);
+    }
     if (role === "docente") {
       const link = document.createElement("a");
       link.className = "btn";
       link.href = "/recursos#aportes";
-      link.textContent = "Verificación y aportes docentes";
+      link.textContent = "Aportes docentes";
       dialog.append(link);
     }
     show();
@@ -153,7 +200,7 @@ export function profileSession(user, active, logout) {
   async function showTitle(container) {
     try {
       const [{ titleBadge }, progress] = await Promise.all([
-        import("/js/aula-catalogo.mjs?v=aula1"),
+        import("/js/aula-catalogo.mjs?v=marcabeli1"),
         getDocFromServer(doc(db, "progresoAula", user.uid)),
       ]);
       if (active() && container.isConnected) {
@@ -181,8 +228,7 @@ export function profileSession(user, active, logout) {
       const saved = snapshot.data()?.rol;
       if (Object.hasOwn(roles, saved)) {
         role = saved;
-        dialog.close();
-        resolve(true);
+        await completeRegistration();
       } else chooser();
     } catch {
       clearTimeout(loading);

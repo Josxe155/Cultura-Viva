@@ -1,15 +1,12 @@
-import { attachPicker } from "/js/media.js?v=aula1";
-import { db } from "/js/firebase-client.js?v=aula1";
-import { watchSession } from "/js/session.js?v=aula1";
+import { attachPicker } from "/js/media.js?v=marcabeli1";
+import { db } from "/js/firebase-client.js?v=marcabeli1";
+import { renderRegistry } from "/js/registro.js?v=marcabeli1";
+import { watchSession } from "/js/session.js?v=marcabeli1";
 import {
-  collection,
-  deleteDoc,
   doc,
   getDoc,
-  getDocs,
   serverTimestamp,
   setDoc,
-  updateDoc,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const panel = document.querySelector("#adminPanel");
@@ -22,6 +19,22 @@ let manualSlug = false;
 document
   .querySelector("#pageSlug")
   .addEventListener("input", (event) => (manualSlug = !!event.target.value));
+document.querySelector("#openPage").onclick = async () => {
+  const slug = document.querySelector("#pageSlug").value.trim();
+  const status = document.querySelector("#pageStatus");
+  if (!/^[a-z0-9-]{1,60}$/.test(slug)) {
+    status.textContent = "Escribe la dirección corta de la página.";
+    return;
+  }
+  try {
+    const page = await getDoc(doc(db, "paginas", slug));
+    if (page.exists()) fillForm(slug, page.data());
+    else status.textContent = "No se encontró una página con esa dirección.";
+  } catch {
+    status.textContent = "No se pudo consultar la página.";
+  }
+};
+
 const blockList = document.querySelector("#pageBlocks");
 
 const iconNames = { "/": "home", "/admin.html": "settings" };
@@ -73,7 +86,7 @@ watchSession(
     panel.hidden = true;
     denied.hidden = true;
   },
-  async (user, admin) => {
+  async (user, admin, active) => {
     if (!admin) {
       denied.querySelector(".callout").textContent = user
         ? "Esta cuenta no tiene permisos de edición. Para cambiar de cuenta, cierra sesión y elige otra cuenta de Google."
@@ -86,7 +99,7 @@ watchSession(
     document.querySelector("#adminHeading").hidden = false;
     panel.hidden = false;
     try {
-      await loadDashboard();
+      await renderRegistry(document.querySelector("#registry"), active);
     } catch (error) {
       console.error(error);
       document.querySelector("#pageStatus").textContent =
@@ -94,101 +107,6 @@ watchSession(
     }
   },
 );
-
-async function loadDashboard() {
-  const [visits, users] = await Promise.all([
-    getDocs(collection(db, "visitas")),
-    getDocs(collection(db, "usuarios")),
-  ]);
-  document.querySelector("#uniqueVisitors").textContent = visits.size;
-  document.querySelector("#pledgeCount").textContent = users.size;
-  await Promise.all([loadPages(), loadPledges()]);
-}
-
-async function loadPages() {
-  const snapshots = await getDocs(collection(db, "paginas"));
-  const list = document.querySelector("#pageList");
-  list.replaceChildren();
-  snapshots.forEach((snapshot) => {
-    const page = snapshot.data();
-    const row = document.createElement("article");
-    row.className = "admin-row";
-    const details = document.createElement("div");
-    const title = document.createElement("strong");
-    title.textContent = page.titulo || "Sin título";
-    const link = document.createElement("a");
-    link.href = `/pagina.html?slug=${encodeURIComponent(snapshot.id)}`;
-    link.textContent = `Abrir /pagina.html?slug=${snapshot.id}`;
-    link.className = "admin-page-link";
-    const status = document.createElement("small");
-    status.textContent = page.publicada ? "Publicada" : "Borrador";
-    details.append(
-      title,
-      document.createElement("br"),
-      link,
-      document.createElement("br"),
-      status,
-    );
-    const actions = document.createElement("div");
-    actions.className = "row-actions";
-    const edit = document.createElement("button");
-    edit.type = "button";
-    edit.className = "auth-button";
-    edit.textContent = "Editar";
-    edit.addEventListener("click", () => fillForm(snapshot.id, page));
-    const toggle = document.createElement("button");
-    toggle.type = "button";
-    toggle.className = "auth-button";
-    toggle.textContent = page.publicada ? "Ocultar" : "Publicar";
-    toggle.addEventListener("click", async () => {
-      await updateDoc(doc(db, "paginas", snapshot.id), {
-        publicada: !page.publicada,
-        actualizadoEn: serverTimestamp(),
-      });
-      await loadPages();
-    });
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "danger-button";
-    remove.textContent = "Eliminar";
-    remove.addEventListener("click", async () => {
-      if (confirm(`¿Eliminar la página “${page.titulo}”?`)) {
-        await deleteDoc(doc(db, "paginas", snapshot.id));
-        await loadPages();
-      }
-    });
-    actions.append(edit, toggle, remove);
-    row.append(details, actions);
-    list.appendChild(row);
-  });
-}
-
-async function loadPledges() {
-  const snapshots = await getDocs(collection(db, "usuarios"));
-  const list = document.querySelector("#pledgeList");
-  list.replaceChildren();
-  snapshots.forEach((snapshot) => {
-    const pledge = snapshot.data();
-    const row = document.createElement("article");
-    row.className = "admin-row";
-    const details = document.createElement("div");
-    const name = document.createElement("strong");
-    name.textContent = pledge.nombre || "Sin nombre";
-    const text = document.createElement("p");
-    text.textContent = pledge.compromiso || "";
-    details.append(name, text);
-    const remove = document.createElement("button");
-    remove.type = "button";
-    remove.className = "danger-button";
-    remove.textContent = "Eliminar";
-    remove.addEventListener("click", async () => {
-      await deleteDoc(doc(db, "usuarios", snapshot.id));
-      await loadDashboard();
-    });
-    row.append(details, remove);
-    list.appendChild(row);
-  });
-}
 
 function addBlock(type, data = {}) {
   if (blockList.children.length >= 30) return;
@@ -358,7 +276,7 @@ document
       resetForm();
       status.textContent = "Página guardada en Firestore.";
       status.className = "status success";
-      await loadPages();
+
     } catch (error) {
       console.error(error);
       status.textContent = error.message || "No se pudo guardar la página.";
