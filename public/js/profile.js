@@ -1,4 +1,4 @@
-import { db } from "/js/firebase-client.js?v=perfil1";
+import { db } from "/js/firebase-client.js?v=docentes1";
 import {
   doc,
   getDocFromServer,
@@ -61,25 +61,25 @@ export function profileSession(user, active, logout) {
   function chooser() {
     dialog.innerHTML = `<div class="cv-intro">
       <img src="/assets/logo.svg?v=2" alt="Cultura Viva" width="62" height="62">
-      <p class="cv-kicker">${role ? "Mi perfil" : "Te damos la bienvenida"}</p>
+      <p class="cv-kicker">Te damos la bienvenida</p>
       <h2 id="profile-title">¿Eres docente o eres estudiante?</h2>
-      <p>Elige una opción para tu perfil. Podrás cambiarla después.</p></div>
+      <p>Elige con cuidado. Tu elección será definitiva.</p></div>
       <form class="cv-choice">
       <div class="cv-roles">${Object.entries(roles)
         .map(
           ([key, title]) =>
-            `<label><input type="radio" name="rol" value="${key}" required ${role === key ? "checked" : ""}><span>${icon(key === "docente" ? briefcase : person)}<strong>${title}</strong></span></label>`,
+            `<label><input type="radio" name="rol" value="${key}" required><span>${icon(key === "docente" ? briefcase : person)}<strong>${title}</strong></span></label>`,
         )
         .join("")}</div>
       <p role="status"></p>
-      <button class="btn" type="submit" ${role ? "" : "disabled"}>${role ? "Guardar cambios" : "Continuar"}</button>
-      <button class="cv-text" type="button">${role ? "Cancelar" : "Cerrar sesión"}</button></form>`;
+      <button class="btn" type="submit" disabled>Confirmar mi elección</button>
+      <button class="cv-text" type="button">Cerrar sesión</button></form>`;
     const form = dialog.querySelector("form"),
       submit = form.querySelector(".btn"),
       cancel = form.querySelector(".cv-text"),
       message = form.querySelector("[role=status]");
     form.onchange = () => (submit.disabled = false);
-    cancel.onclick = role ? details : () => logout(message);
+    cancel.onclick = () => logout(message);
     form.onsubmit = async (event) => {
       event.preventDefault();
       const selected = new FormData(form).get("rol");
@@ -93,16 +93,16 @@ export function profileSession(user, active, logout) {
       try {
         await setDoc(ref, { rol: selected });
         if (!active()) return;
-        const editing = !!role;
         role = selected;
-        if (editing) {
-          if (dialog.open && (form.isConnected || dialog.querySelector("dl")))
-            details();
-        } else {
-          dialog.close();
-          resolve(true);
+        dialog.close();
+        resolve(true);
+      } catch (error) {
+        if (!active()) return;
+        if (error.code === "permission-denied") {
+          // Another tab may have saved the profile first.
+          await read();
+          return;
         }
-      } catch {
         message.textContent =
           "No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.";
         form
@@ -117,7 +117,7 @@ export function profileSession(user, active, logout) {
     if (!role || !active()) return;
     dialog.innerHTML = `<button class="cv-dismiss" type="button" aria-label="Cerrar perfil">×</button>
       <div class="cv-identity"><p class="cv-kicker">Mi perfil</p><h2 id="profile-title"></h2><p class="cv-email"></p></div>
-      <dl></dl><button class="cv-text" type="button">Cambiar tipo de perfil</button>`;
+      <dl></dl>`;
     dialog.querySelector(".cv-identity").prepend(avatar(user));
     dialog.querySelector("h2").textContent = user.displayName || "Mi cuenta";
     dialog.querySelector(".cv-email").textContent = user.email || "";
@@ -136,7 +136,13 @@ export function profileSession(user, active, logout) {
       dialog.querySelector("dl").append(dt, dd);
     }
     dialog.querySelector(".cv-dismiss").onclick = () => dialog.close();
-    dialog.querySelector(".cv-text").onclick = chooser;
+    if (role === "docente") {
+      const link = document.createElement("a");
+      link.className = "btn";
+      link.href = "/recursos#aportes";
+      link.textContent = "Verificación y aportes docentes";
+      dialog.append(link);
+    }
     show();
     dialog.querySelector(".cv-dismiss").focus();
   }

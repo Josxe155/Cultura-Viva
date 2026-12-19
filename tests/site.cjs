@@ -36,7 +36,7 @@ getDocFromServer=async path=>{
  return {data:()=>({emails:admins})};
 },
 onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
-signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>JSON.parse(localStorage[k])}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
+signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>JSON.parse(localStorage[k])}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},limit=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
       if (u.host !== "localhost")
         return r.fulfill({ body: "", contentType: "text/css" });
@@ -55,6 +55,12 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
               f +
               (f === "pagina.html" ? "?slug=test" : ""),
           );
+          await p.evaluate(async () => {
+            await Promise.all([...document.images].map((img) => {
+              img.loading = "eager";
+              return img.decode().catch(() => {});
+            }));
+          });
           let issues = await p.evaluate(() =>
             [
               document.body.scrollWidth > innerWidth ? "overflow" : "",
@@ -92,13 +98,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.getByText("María Andrade", { exact: true }).waitFor();
     await p.locator(".cv-identity img").waitFor();
     await p.getByText("Docente", { exact: true }).waitFor();
-    await p.click(".cv-profile .cv-text");
-    await p.getByText("Estudiante", { exact: true }).click();
-    await p.click(".cv-choice .btn");
-    await p
-      .locator(".cv-profile dd")
-      .filter({ hasText: "Estudiante" })
-      .waitFor();
+    assert.equal(await p.getByText("Cambiar tipo de perfil").count(), 0);
+    await p.getByRole("link", { name: "Verificación y aportes docentes" }).waitFor();
     await p.click(".cv-dismiss");
     await p.click("#hamb");
     await p.click(".cv-menu-actions .nav-login");

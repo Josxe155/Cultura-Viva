@@ -1,6 +1,6 @@
-import { attachPicker } from "/js/media.js?v=perfil1";
-import { db } from "/js/firebase-client.js?v=perfil1";
-import { watchSession } from "/js/session.js?v=perfil1";
+import { attachPicker } from "/js/media.js?v=docentes1";
+import { db } from "/js/firebase-client.js?v=docentes1";
+import { watchSession } from "/js/session.js?v=docentes1";
 import {
   collection,
   deleteDoc,

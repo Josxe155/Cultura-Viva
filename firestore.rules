@@ -23,13 +23,62 @@ service cloud.firestore {
       allow read: if resource.data.publicado == true || isAdmin();
       allow create, update, delete: if isAdmin();
     }
+    function googleVerified() {
+      return signedIn() && request.auth.token.firebase.sign_in_provider == "google.com"
+        && request.auth.token.email_verified == true;
+    }
+    function isTeacher(uid) {
+      return get(/databases/$(database)/documents/perfiles/$(uid)).data.rol == 'docente';
+    }
+    function verifiedTeacher(uid) {
+      return googleVerified() && isTeacher(uid)
+        && get(/databases/$(database)/documents/credencialesDocentes/$(uid)).data.estado == 'aprobado';
+    }
+    function textField(value, maxLength) {
+      return value is string && value.size() > 0 && value.size() <= maxLength
+        && value.matches('(?s).*[^\\s].*');
+    }
+
     match /perfiles/{uid} {
       allow get: if isOwner(uid);
-      allow create, update: if isOwner(uid)
+      allow create: if isOwner(uid)
         && request.auth.token.firebase.sign_in_provider == "google.com"
         && request.resource.data.keys().hasOnly(['rol'])
         && request.resource.data.rol in ['docente', 'estudiante'];
-      allow list, delete: if false;
+    }
+
+    match /credencialesDocentes/{uid} {
+      function validRequest() {
+        let data = request.resource.data;
+        return isOwner(uid) && googleVerified() && isTeacher(uid)
+          && data.keys().hasOnly(['institucion', 'enlace', 'correo', 'estado'])
+          && textField(data.institucion, 140)
+          && textField(data.enlace, 400)
+          && data.enlace.matches('https://[A-Za-z0-9.-]+/[^\\s]*')
+          && data.correo == request.auth.token.email
+          && data.estado == 'pendiente';
+      }
+      allow get: if isOwner(uid) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if validRequest();
+      allow update: if (resource.data.estado == 'rechazado' && validRequest())
+        || (isAdmin() && resource.data.estado == 'pendiente'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+          && request.resource.data.estado in ['aprobado', 'rechazado']);
+    }
+
+    match /aportesEducativos/{id} {
+      allow read: if resource.data.estado == 'aprobado'
+        || isOwner(resource.data.autorUid) || isAdmin();
+      allow create: if signedIn() && verifiedTeacher(request.auth.uid)
+        && request.resource.data.keys().hasOnly(['autorUid','titulo','texto','estado'])
+        && request.resource.data.autorUid == request.auth.uid
+        && textField(request.resource.data.titulo, 120)
+        && textField(request.resource.data.texto, 4000)
+        && request.resource.data.estado == 'pendiente';
+      allow update: if isAdmin() && resource.data.estado == 'pendiente'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
+        && request.resource.data.estado in ['aprobado', 'rechazado'];
     }
     match /usuarios/{uid} {
       allow read: if isOwner(uid) || isAdmin();
