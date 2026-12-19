@@ -25,10 +25,11 @@ const { chromium } = require("playwright"),
 const admins=["first@example.org","second@example.org"];
 const testUser={uid:"test",displayName:"María Andrade",photoURL:location.origin+"/assets/logo.svg",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true};
 export const initializeApp=()=>({}), initializeAuth=()=>({currentUser:location.search.includes("guest")?null:testUser}),
-browserLocalPersistence={},browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
+browserLocalPersistence={},indexedDBLocalPersistence={},setPersistence=async()=>{},browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
 GoogleAuthProvider=class {setCustomParameters(){}},signInWithPopup=()=>window.changeUser({...testUser,uid:"entry",email:"entry@example.org"}),signInWithRedirect=()=>{},getFirestore=()=>({}),
 getDocFromServer=async path=>{
  if(path.startsWith("perfiles/")){
+   if(window.pendingProfileRead)await window.pendingProfileRead;
    if(window.failRead)throw Error("offline");
    return {data:()=>localStorage[path]?JSON.parse(localStorage[path]):location.search.includes("onboard")?undefined:{rol:"estudiante"}};
  }
@@ -247,7 +248,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
               email,
               emailVerified: true,
               providerData: [{ providerId: "google.com" }],
-              getIdToken: async () => true,
+              getIdToken: async () => { throw new Error("Sin red"); },
             }),
           email,
         );
@@ -273,13 +274,14 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
       }
       await p.evaluate(async () => {
         let finish;
+        window.pendingProfileRead = new Promise((resolve) => (finish = resolve));
         const stale = window.changeUser({
           uid: "test",
           providerData: [{ providerId: "google.com" }],
-          getIdToken: () => new Promise((r) => (finish = r)),
         });
         await window.logout();
         finish();
+        window.pendingProfileRead = null;
         await stale;
       });
       assert.equal(await p.innerText(".nav-login"), "Iniciar sesión");

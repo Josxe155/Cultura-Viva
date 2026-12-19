@@ -1,11 +1,12 @@
-import { guestEntry, profileSession } from "/js/profile.js?v=entrada1";
+import { guestEntry, profileSession } from "/js/profile.js?v=sesion2";
 import {
   auth,
   authErrorMessage,
   isAdmin,
+  persistentSession,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js?v=entrada1";
+} from "/js/firebase-client.js?v=sesion2";
 import {
   onAuthStateChanged,
   signOut,
@@ -131,7 +132,7 @@ export function watchSession(reset, ready) {
       button.disabled = false;
     }
   };
-  onAuthStateChanged(auth, async (candidate) => {
+  const watch = () => onAuthStateChanged(auth, async (candidate) => {
     const version = ++revision;
     const active = () =>
       revision === version && auth.currentUser?.uid === candidate?.uid;
@@ -143,21 +144,10 @@ export function watchSession(reset, ready) {
     reset();
     menu.querySelectorAll("[data-admin-link]").forEach((el) => el.remove());
     render(null, true);
-    let user = null;
-    if (
-      candidate?.uid &&
-      !candidate.isAnonymous &&
-      candidate.providerData?.some((p) => p.providerId === "google.com")
-    ) {
-      try {
-        await candidate.getIdToken();
-        if (active()) user = candidate;
-      } catch {
-        if (active())
-          report("No se pudo validar la sesión. Vuelve a iniciar sesión.");
-      }
-    }
-    if (!active()) return;
+    const user = candidate?.uid && !candidate.isAnonymous &&
+      candidate.providerData?.some((provider) => provider.providerId === "google.com")
+      ? candidate
+      : null;
     if (user) {
       profile = profileSession(user, active, async (message) => {
         try {
@@ -192,4 +182,7 @@ export function watchSession(reset, ready) {
     }
     await ready(user, admin, active);
   });
+  persistentSession.catch(() => {
+    report("Este navegador no permitió conservar la sesión al cerrarlo.");
+  }).then(watch);
 }

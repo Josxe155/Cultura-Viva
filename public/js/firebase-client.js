@@ -3,6 +3,8 @@ import {
   initializeAuth,
   browserLocalPersistence,
   browserSessionPersistence,
+  indexedDBLocalPersistence,
+  setPersistence,
   browserPopupRedirectResolver,
   getRedirectResult,
   GoogleAuthProvider,
@@ -25,10 +27,24 @@ const firebaseConfig = {
 
 export const app = initializeApp(firebaseConfig);
 export const auth = initializeAuth(app, {
-  persistence: [browserLocalPersistence, browserSessionPersistence],
+  persistence: [browserLocalPersistence, indexedDBLocalPersistence, browserSessionPersistence],
   popupRedirectResolver: browserPopupRedirectResolver,
 });
 export const db = getFirestore(app);
+// Firebase can restore an older tab session without migrating it. Promote it
+// explicitly so the restored account survives closing and reopening the browser.
+function durablePersistence() {
+  try {
+    const key = "cv-auth-storage-check";
+    localStorage.setItem(key, "1");
+    localStorage.removeItem(key);
+    return browserLocalPersistence;
+  } catch {
+    return indexedDBLocalPersistence;
+  }
+}
+
+export const persistentSession = setPersistence(auth, durablePersistence());
 export const redirectResult = getRedirectResult(auth);
 
 export async function signInWithGoogle() {
