@@ -1,11 +1,11 @@
-import { profileSession } from "/js/profile.js?v=marcabeli1";
+import { guestEntry, profileSession } from "/js/profile.js?v=entrada1";
 import {
   auth,
   authErrorMessage,
   isAdmin,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js?v=marcabeli1";
+} from "/js/firebase-client.js?v=entrada1";
 import {
   onAuthStateChanged,
   signOut,
@@ -37,7 +37,7 @@ export function watchSession(reset, ready) {
   shortcut.className = "cv-avatar-link";
   shortcut.setAttribute("aria-label", "Abrir mi perfil");
   shortcut.setAttribute("aria-haspopup", "dialog");
-  let profile;
+  let profile, entry;
   profileButton.onclick = shortcut.onclick = () => {
     if (menu.classList.contains("open")) toggle.click();
     profile?.open();
@@ -103,6 +103,7 @@ export function watchSession(reset, ready) {
     }
     label.textContent = user ? "Cerrar sesión" : "Iniciar sesión";
     button.disabled = pending;
+    button.hidden = pending;
     button.title = user
       ? "Sesión de " + (user.displayName || user.email)
       : "Continuar con Google";
@@ -134,6 +135,8 @@ export function watchSession(reset, ready) {
     const version = ++revision;
     const active = () =>
       revision === version && auth.currentUser?.uid === candidate?.uid;
+    entry?.destroy();
+    entry = null;
     profile?.destroy();
     profile = null;
     if (menu.classList.contains("open")) toggle.click();
@@ -165,6 +168,10 @@ export function watchSession(reset, ready) {
         }
       });
       if (!(await profile.completed) || !active()) return;
+    } else {
+      entry = guestEntry();
+      if (entry) await entry.completed;
+      if (!active()) return;
     }
     render(user);
     const admin = user

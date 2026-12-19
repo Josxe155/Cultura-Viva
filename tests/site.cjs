@@ -26,7 +26,7 @@ const admins=["first@example.org","second@example.org"];
 const testUser={uid:"test",displayName:"María Andrade",photoURL:location.origin+"/assets/logo.svg",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true};
 export const initializeApp=()=>({}), initializeAuth=()=>({currentUser:location.search.includes("guest")?null:testUser}),
 browserLocalPersistence={},browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
-GoogleAuthProvider=class {},signInWithPopup=()=>{},signInWithRedirect=()=>{},getFirestore=()=>({}),
+GoogleAuthProvider=class {setCustomParameters(){}},signInWithPopup=()=>window.changeUser({...testUser,uid:"entry",email:"entry@example.org"}),signInWithRedirect=()=>{},getFirestore=()=>({}),
 getDocFromServer=async path=>{
  if(path.startsWith("perfiles/")){
    if(window.failRead)throw Error("offline");
@@ -49,6 +49,45 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
       if (path === "/") path = "/index.html";
       if (!path.includes(".")) path += ".html";
       return r.fulfill({ path: "public" + path });
+    });
+    const assert = require("node:assert/strict");
+    await p.setViewportSize({ width: 360, height: 800 });
+    await p.goto("https://localhost/aula?guest&onboard");
+    await p.getByRole("heading", { name: "¿Eres docente o eres estudiante?" }).waitFor();
+    assert.equal(await p.getByRole("button", { name: "Iniciar sesión" }).count(), 0);
+    await p.getByText("Estudiante", { exact: true }).click();
+    await p.getByRole("button", { name: "Continuar", exact: true }).click();
+    await p.getByLabel("Curso", { exact: true }).selectOption("Noveno");
+    assert.equal(await p.getByLabel("Especialidad", { exact: true }).isVisible(), false);
+    await p.getByLabel("Curso", { exact: true }).selectOption("Primero de Bachillerato");
+    assert.equal(await p.getByLabel("Especialidad", { exact: true }).locator("option").count(), 6);
+    await p.getByLabel("Especialidad", { exact: true }).selectOption("Química");
+    await p.getByRole("button", { name: "Entrar a Cultura Viva" }).click();
+    await p.getByRole("button", { name: "Iniciar sesión", exact: true }).waitFor();
+    assert.equal(await p.evaluate(() => localStorage["registroEscolar/entry"]), undefined);
+    await p.reload();
+    await p.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+    await p.getByRole("button", { name: "Abrir mi perfil" }).waitFor();
+    const entry = await p.evaluate(() => JSON.parse(localStorage["registroEscolar/entry"]));
+    assert.equal(entry.especialidad, "Química");
+    assert.equal(entry.rol, "estudiante");
+
+    await p.evaluate(() => {
+      localStorage.removeItem("cv-registro-entrada-completa");
+      sessionStorage.removeItem("cv-registro-entrada");
+    });
+    await p.goto("https://localhost/?guest&onboard");
+    await p.getByText("Docente", { exact: true }).click();
+    await p.getByRole("button", { name: "Continuar", exact: true }).click();
+    await p.getByLabel("Nombre y apellido").fill("Docente de prueba");
+    await p.getByLabel("Función en la institución").fill("Inspector");
+    await p.getByRole("button", { name: "Entrar a Cultura Viva" }).click();
+    await p.getByRole("button", { name: "Iniciar sesión", exact: true }).waitFor();
+    const draft = await p.evaluate(() => JSON.parse(sessionStorage["cv-registro-entrada"]));
+    assert.deepEqual(draft, { rol: "docente", nombre: "Docente de prueba", funcion: "Inspector" });
+    await p.evaluate(() => {
+      sessionStorage.removeItem("cv-registro-entrada");
+      localStorage.setItem("cv-registro-entrada-completa", "1");
     });
     if (process.argv[2])
       for (let w of [360, 1280]) {
@@ -81,7 +120,6 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
           if (issues.length) errors.push([w, f, issues]);
         }
       }
-    const assert = require("node:assert/strict");
     await p.setViewportSize({ width: 360, height: 800 });
     await p.goto("https://localhost/?onboard");
     await p.getByText("¿Eres docente o eres estudiante?").waitFor();

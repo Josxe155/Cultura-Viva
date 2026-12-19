@@ -1,11 +1,11 @@
-import { db } from "/js/firebase-client.js?v=marcabeli1";
+import { db } from "/js/firebase-client.js?v=entrada1";
 import {
   collection, doc, getDocFromServer, getDocs, limit, query, setDoc, startAfter, updateDoc, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const school = "Unidad Educativa Marcabelí";
 const grades = ["Octavo", "Noveno", "Décimo", "Primero de Bachillerato", "Segundo de Bachillerato", "Tercero de Bachillerato"];
-const specialties = ["Informática", "Mecánica", "Agropecuaria", "Contabilidad"];
+const specialties = ["Informática", "Mecánica", "Química", "Agropecuaria", "Contabilidad"];
 
 function append(parent, tag, text = "") {
   const element = document.createElement(tag);
@@ -18,17 +18,34 @@ export async function readRegistration(user) {
   return (await getDocFromServer(doc(db, "registroEscolar", user.uid))).data();
 }
 
-export function registerSchool(root, user, role, previous, save, cancel) {
+export async function saveRegistration(user, role, fields, previous) {
+  const photo = user.photoURL?.length <= 600 && /^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(user.photoURL || "") ? user.photoURL : "";
+  let estado = role === "estudiante" ? "activo" : "pendiente";
+  if (role === "docente" && !previous) {
+    const old = (await getDocFromServer(doc(db, "credencialesDocentes", user.uid))).data();
+    if (old?.estado === "aprobado") estado = "aprobado";
+  }
+  const record = {
+    nombreCuenta: user.displayName || user.email, correo: user.email,
+    foto: photo, rol: role, estado, ...fields,
+  };
+  await setDoc(doc(db, "registroEscolar", user.uid), record);
+  return record;
+}
+
+export function registerSchool(root, user, role, previous, save, cancel, draft = null) {
+  const fieldsFrom = previous ?? draft;
+  const guest = !user;
   root.innerHTML = `<h2 id="profile-title">Registro escolar</h2><p>${school}</p>
-    <p>Tu ficha se comparte con las dos cuentas administradoras.</p>`;
+    <p>${guest ? "Puedes explorar sin cuenta. Si luego inicias sesión con Google, estos datos se vincularán a tu registro escolar." : "Tu ficha se comparte con las dos cuentas administradoras."}</p>`;
   const form = append(root, "form");
   form.className = "school-form";
   if (role === "docente") {
     form.innerHTML = `<label>Nombre y apellido<input name="nombre" maxlength="120" autocomplete="name" required></label>
       <label>Función en la institución<input name="funcion" maxlength="120" placeholder="Ej. Docente de Ciencias Naturales" required></label>
-      <p>El equipo administrador revisará tu solicitud.</p>`;
-    form.elements.nombre.value = previous?.nombre || user.displayName || "";
-    form.elements.funcion.value = previous?.funcion || "";
+      ${guest ? "" : "<p>El equipo administrador revisará tu solicitud.</p>"}`;
+    form.elements.nombre.value = fieldsFrom?.nombre || user?.displayName || "";
+    form.elements.funcion.value = fieldsFrom?.funcion || "";
   } else {
     form.innerHTML = `<label>Curso<select name="curso" aria-label="Curso" required><option value="">Elige tu curso</option>
       ${grades.map((grade) => `<option>${grade}</option>`).join("")}</select></label>
@@ -36,8 +53,8 @@ export function registerSchool(root, user, role, previous, save, cancel) {
       ${specialties.map((name) => `<option>${name}</option>`).join("")}</select></label>`;
     const grade = form.elements.curso;
     const specialty = form.elements.especialidad;
-    grade.value = previous?.curso || "";
-    specialty.value = previous?.especialidad || "";
+    grade.value = fieldsFrom?.curso || "";
+    specialty.value = fieldsFrom?.especialidad || "";
     const updateGrade = () => {
       const bachillerato = grade.value.endsWith("Bachillerato");
       specialty.parentElement.hidden = !bachillerato;
@@ -49,9 +66,9 @@ export function registerSchool(root, user, role, previous, save, cancel) {
   }
   const status = append(form, "p");
   status.setAttribute("role", "status");
-  const submit = append(form, "button", role === "docente" ? "Enviar a revisión" : "Guardar registro");
+  const submit = append(form, "button", guest ? "Entrar a Cultura Viva" : role === "docente" ? "Enviar a revisión" : "Guardar registro");
   submit.className = "btn";
-  const back = append(form, "button", previous ? "Volver al perfil" : "Cerrar sesión");
+  const back = append(form, "button", guest ? "Volver a la elección" : previous ? "Volver al perfil" : "Cerrar sesión");
   back.type = "button";
   back.className = "cv-text";
   back.onclick = () => cancel(status);
@@ -62,20 +79,14 @@ export function registerSchool(root, user, role, previous, save, cancel) {
       status.textContent = "Completa tu nombre y función.";
       return;
     }
+    if (guest) {
+      save({ rol: role, ...fields });
+      return;
+    }
     submit.disabled = true;
     status.textContent = "Guardando…";
     try {
-      const photo = user.photoURL?.length <= 600 && /^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(user.photoURL || "") ? user.photoURL : "";
-      let estado = role === "estudiante" ? "activo" : "pendiente";
-      if (role === "docente" && !previous) {
-        const old = (await getDocFromServer(doc(db, "credencialesDocentes", user.uid))).data();
-        if (old?.estado === "aprobado") estado = "aprobado";
-      }
-      const record = {
-        nombreCuenta: user.displayName || user.email, correo: user.email,
-        foto: photo, rol: role, estado, ...fields,
-      };
-      await setDoc(doc(db, "registroEscolar", user.uid), record);
+      const record = await saveRegistration(user, role, fields, previous);
       save(record);
     } catch {
       status.textContent = "No se pudo guardar el registro. Revisa tu conexión e inténtalo de nuevo.";

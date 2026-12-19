@@ -66,7 +66,7 @@ service cloud.firestore {
           && data.keys().hasOnly(['nombreCuenta','correo','foto','rol','estado','curso','especialidad'])
           && ((data.curso in ['Octavo','Noveno','Décimo'] && data.especialidad == '')
             || (data.curso in ['Primero de Bachillerato','Segundo de Bachillerato','Tercero de Bachillerato']
-              && data.especialidad in ['Informática','Mecánica','Agropecuaria','Contabilidad']));
+              && data.especialidad in ['Informática','Mecánica','Química','Agropecuaria','Contabilidad']));
       }
       function teacher(data) {
         return data.rol == 'docente'

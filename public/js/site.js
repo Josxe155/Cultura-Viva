@@ -3,10 +3,10 @@ import {
   picker,
   hydrateMedia,
   layoutSource,
-} from "/js/media.js?v=marcabeli1";
+} from "/js/media.js?v=entrada1";
 import purify from "/vendor/purify.js";
-import { db } from "/js/firebase-client.js?v=marcabeli1";
-import { watchSession } from "/js/session.js?v=marcabeli1";
+import { db } from "/js/firebase-client.js?v=entrada1";
+import { watchSession } from "/js/session.js?v=entrada1";
 import {
   collection,
   writeBatch,
@@ -753,7 +753,7 @@ function buildEditor(designReady, active) {
           cssIcons: "",
           style: saved.gjsCss || "",
           canvas: {
-            styles: ["/css/styles.css?v=marcabeli1", "/css/theme.css?v=marcabeli1"],
+            styles: ["/css/styles.css?v=entrada1", "/css/theme.css?v=entrada1"],
           },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
@@ -1017,17 +1017,17 @@ watchSession(
     setupTopics();
     const commitments = document.querySelector("#commitments");
     if (commitments) {
-      const { showCommitments } = await import("/js/compromisos.js?v=marcabeli1");
+      const { showCommitments } = await import("/js/compromisos.js?v=entrada1");
       if (active()) await showCommitments(commitments, user, active);
     }
     const aula = document.querySelector("#aulaApp");
     if (aula) {
-      const { renderAula } = await import("/js/aula.js?v=marcabeli1");
+      const { renderAula } = await import("/js/aula.js?v=entrada1");
       if (active()) await renderAula(aula, user, active);
     }
     const contributions = document.querySelector("#aporteContenido");
     if (contributions) {
-      const { renderAportes } = await import("/js/aportes.js?v=marcabeli1");
+      const { renderAportes } = await import("/js/aportes.js?v=entrada1");
       if (active()) await renderAportes(contributions, user, admin, active);
     }
   },

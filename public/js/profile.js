@@ -1,5 +1,5 @@
-import { readRegistration, registerSchool } from "/js/registro.js?v=marcabeli1";
-import { db } from "/js/firebase-client.js?v=marcabeli1";
+import { readRegistration, registerSchool, saveRegistration } from "/js/registro.js?v=entrada1";
+import { db } from "/js/firebase-client.js?v=entrada1";
 import {
   doc,
   getDocFromServer,
@@ -42,6 +42,84 @@ function avatar(user) {
   return node;
 }
 
+function renderRoleChoice(dialog, guest) {
+  dialog.innerHTML = `<div class="cv-intro">
+      <img src="/assets/logo.svg?v=2" alt="Cultura Viva" width="62" height="62">
+      <p class="cv-kicker">Te damos la bienvenida</p>
+      <h2 id="profile-title">¿Eres docente o eres estudiante?</h2>
+      <p>${guest ? "Elige tu perfil para entrar a la página." : "Confirma tu perfil escolar. Esta elección será definitiva."}</p></div>
+      <form class="cv-choice">
+      <div class="cv-roles">${Object.entries(roles)
+        .map(
+          ([key, title]) =>
+            `<label><input type="radio" name="rol" value="${key}" required><span>${icon(key === "docente" ? briefcase : person)}<strong>${title}</strong></span></label>`,
+        )
+        .join("")}</div>
+      <p role="status"></p>
+      <button class="btn" type="submit" disabled>${guest ? "Continuar" : "Confirmar mi elección"}</button>
+      ${guest ? "" : '<button class="cv-text" type="button">Cerrar sesión</button>'}</form>`;
+}
+
+const draftKey = "cv-registro-entrada";
+const seenKey = "cv-registro-entrada-completa";
+let draft;
+let seen = false;
+try {
+  draft = JSON.parse(sessionStorage.getItem(draftKey) || "null");
+  seen = localStorage.getItem(seenKey) === "1";
+} catch {
+  // In-memory state still works when the browser blocks storage.
+}
+
+function markRegistered() {
+  seen = true;
+  draft = null;
+  try {
+    localStorage.setItem(seenKey, "1");
+    sessionStorage.removeItem(draftKey);
+  } catch {}
+}
+
+export function guestEntry() {
+  if (seen || Object.hasOwn(roles, draft?.rol)) return null;
+  const dialog = document.createElement("dialog");
+  dialog.className = "cv-profile cv-entry";
+  dialog.setAttribute("aria-labelledby", "profile-title");
+  dialog.addEventListener("cancel", (event) => event.preventDefault());
+  document.body.append(dialog);
+  let finish;
+  const completed = new Promise((resolve) => (finish = resolve));
+  function destroy() {
+    dialog.close();
+    dialog.remove();
+    finish();
+  }
+  function choose() {
+    renderRoleChoice(dialog, true);
+    const form = dialog.querySelector("form");
+    const button = form.querySelector("button");
+    form.onchange = () => (button.disabled = false);
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      const role = new FormData(form).get("rol");
+      if (!Object.hasOwn(roles, role)) return;
+      registerSchool(dialog, null, role, null, (fields) => {
+        draft = fields;
+        try {
+          sessionStorage.setItem(draftKey, JSON.stringify(fields));
+        } catch {}
+        destroy();
+      }, choose);
+      dialog.querySelector("input,select")?.focus();
+      dialog.scrollTop = 0;
+    };
+    if (dialog.open) form.querySelector("input")?.focus();
+  }
+  choose();
+  dialog.showModal();
+  return { completed, destroy };
+}
+
 export function profileSession(user, active, logout) {
   const ref = doc(db, "perfiles", user.uid);
   const dialog = document.createElement("dialog");
@@ -60,25 +138,15 @@ export function profileSession(user, active, logout) {
     dialog.scrollTop = 0;
   }
   function chooser() {
-    dialog.innerHTML = `<div class="cv-intro">
-      <img src="/assets/logo.svg?v=2" alt="Cultura Viva" width="62" height="62">
-      <p class="cv-kicker">Te damos la bienvenida</p>
-      <h2 id="profile-title">¿Eres docente o eres estudiante?</h2>
-      <p>Elige con cuidado. Tu elección será definitiva.</p></div>
-      <form class="cv-choice">
-      <div class="cv-roles">${Object.entries(roles)
-        .map(
-          ([key, title]) =>
-            `<label><input type="radio" name="rol" value="${key}" required><span>${icon(key === "docente" ? briefcase : person)}<strong>${title}</strong></span></label>`,
-        )
-        .join("")}</div>
-      <p role="status"></p>
-      <button class="btn" type="submit" disabled>Confirmar mi elección</button>
-      <button class="cv-text" type="button">Cerrar sesión</button></form>`;
+    renderRoleChoice(dialog, false);
     const form = dialog.querySelector("form"),
       submit = form.querySelector(".btn"),
       cancel = form.querySelector(".cv-text"),
       message = form.querySelector("[role=status]");
+    if (Object.hasOwn(roles, draft?.rol)) {
+      form.elements.rol.value = draft.rol;
+      submit.disabled = false;
+    }
     form.onchange = () => (submit.disabled = false);
     cancel.onclick = () => logout(message);
     form.onsubmit = async (event) => {
@@ -121,18 +189,24 @@ export function profileSession(user, active, logout) {
         details();
       } else {
         registration = record;
+        markRegistered();
         dialog.close();
         resolve(true);
       }
-    }, registration ? details : logout);
+    }, registration ? details : logout, draft?.rol === role ? draft : null);
     show();
   }
   async function completeRegistration() {
     try {
       registration = await readRegistration(user);
+      if (!active()) return;
+      if (!registration && draft?.rol === role) {
+        const { rol, ...fields } = draft;
+        registration = await saveRegistration(user, rol, fields);
+      }
     } catch {
       if (!active()) return;
-      dialog.innerHTML = `<h2 id="profile-title">No pudimos cargar tu registro</h2>
+      dialog.innerHTML = `<h2 id="profile-title">No pudimos completar tu registro</h2>
         <p>Revisa tu conexión e inténtalo otra vez.</p>
         <button class="btn" type="button">Reintentar</button>
         <button class="cv-text" type="button">Cerrar sesión</button><p role="status"></p>`;
@@ -143,6 +217,7 @@ export function profileSession(user, active, logout) {
     }
     if (!active()) return;
     if (registration) {
+      markRegistered();
       dialog.close();
       resolve(true);
     } else enrollment();
@@ -200,7 +275,7 @@ export function profileSession(user, active, logout) {
   async function showTitle(container) {
     try {
       const [{ titleBadge }, progress] = await Promise.all([
-        import("/js/aula-catalogo.mjs?v=marcabeli1"),
+        import("/js/aula-catalogo.mjs?v=entrada1"),
         getDocFromServer(doc(db, "progresoAula", user.uid)),
       ]);
       if (active() && container.isConnected) {
@@ -228,6 +303,12 @@ export function profileSession(user, active, logout) {
       const saved = snapshot.data()?.rol;
       if (Object.hasOwn(roles, saved)) {
         role = saved;
+        await completeRegistration();
+      } else if (Object.hasOwn(roles, draft?.rol)) {
+        const selected = draft.rol;
+        await setDoc(ref, { rol: selected });
+        if (!active()) return;
+        role = selected;
         await completeRegistration();
       } else chooser();
     } catch {

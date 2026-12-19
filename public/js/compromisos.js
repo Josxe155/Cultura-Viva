@@ -1,4 +1,4 @@
-import { db } from "/js/firebase-client.js?v=marcabeli1";
+import { db } from "/js/firebase-client.js?v=entrada1";
 import {
   collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, setDoc, startAfter,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";

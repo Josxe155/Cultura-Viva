@@ -1,7 +1,7 @@
-import { attachPicker } from "/js/media.js?v=marcabeli1";
-import { db } from "/js/firebase-client.js?v=marcabeli1";
-import { renderRegistry } from "/js/registro.js?v=marcabeli1";
-import { watchSession } from "/js/session.js?v=marcabeli1";
+import { attachPicker } from "/js/media.js?v=entrada1";
+import { db } from "/js/firebase-client.js?v=entrada1";
+import { renderRegistry } from "/js/registro.js?v=entrada1";
+import { watchSession } from "/js/session.js?v=entrada1";
 import {
   doc,
   getDoc,
