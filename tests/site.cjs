@@ -23,16 +23,20 @@ const { chromium } = require("playwright"),
           headers: { "Access-Control-Allow-Origin": "*" },
           body: `
 const admins=["first@example.org","second@example.org"];
-const testUser={uid:"test",email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true};
+const testUser={uid:"test",displayName:"María Andrade",photoURL:location.origin+"/assets/logo.svg",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true};
 export const initializeApp=()=>({}), initializeAuth=()=>({currentUser:location.search.includes("guest")?null:testUser}),
 browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
 GoogleAuthProvider=class {},signInWithPopup=()=>{},signInWithRedirect=()=>{},getFirestore=()=>({}),
 getDocFromServer=async path=>{
+ if(path.startsWith("perfiles/")){
+   if(window.failRead)throw Error("offline");
+   return {data:()=>localStorage[path]?JSON.parse(localStorage[path]):location.search.includes("onboard")?undefined:{rol:"estudiante"}};
+ }
  if(path!=="adminConfig/admins")throw Error(path);
  return {data:()=>({emails:admins})};
 },
 onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
-signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>JSON.parse(localStorage[k])}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=(k,x)=>localStorage[k]=JSON.stringify(x),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
+signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>JSON.parse(localStorage[k])}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},serverTimestamp=()=>0,deleteDoc=()=>{},updateDoc=()=>{},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
       if (u.host !== "localhost")
         return r.fulfill({ body: "", contentType: "text/css" });
@@ -66,6 +70,63 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
         }
       }
     const assert = require("node:assert/strict");
+    await p.setViewportSize({ width: 360, height: 800 });
+    await p.goto("https://localhost/?onboard");
+    await p.getByText("¿Eres docente o eres estudiante?").waitFor();
+    await p.keyboard.press("Escape");
+    assert.equal(await p.locator("dialog[open]").count(), 1);
+    assert.equal(await p.locator(".cv-choice .btn").isDisabled(), true);
+    assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
+    await p.getByText("Docente", { exact: true }).click();
+    await p.evaluate(() => (window.failSave = true));
+    await p.click(".cv-choice .btn");
+    await p.getByText(/No se pudo guardar. Revisa/).waitFor();
+    await p.evaluate(() => (window.failSave = false));
+    await p.click(".cv-choice .btn");
+    await p.waitForSelector(".visual-edit-toggle");
+    await p.reload();
+    await p.waitForSelector(".cv-avatar-link");
+    assert.equal(await p.locator("dialog[open]").count(), 0);
+    await p.click("#hamb");
+    await p.click(".cv-profile-link");
+    await p.getByText("María Andrade", { exact: true }).waitFor();
+    await p.locator(".cv-identity img").waitFor();
+    await p.getByText("Docente", { exact: true }).waitFor();
+    await p.click(".cv-profile .cv-text");
+    await p.getByText("Estudiante", { exact: true }).click();
+    await p.click(".cv-choice .btn");
+    await p
+      .locator(".cv-profile dd")
+      .filter({ hasText: "Estudiante" })
+      .waitFor();
+    await p.click(".cv-dismiss");
+    await p.click("#hamb");
+    await p.click(".cv-menu-actions .nav-login");
+    await p.waitForSelector(".nav-auth .nav-login");
+    assert.equal(await p.locator(".cv-profile").count(), 0);
+    await p.evaluate(() => {
+      window.changeUser({
+        uid: "another",
+        email: "other@example.org",
+        emailVerified: true,
+        providerData: [{ providerId: "google.com" }],
+        getIdToken: async () => true,
+      });
+    });
+    await p.getByText("Docente", { exact: true }).click();
+    await p.click(".cv-choice .btn");
+    await p.waitForSelector(".cv-avatar-link");
+    assert.equal(
+      await p
+        .locator(".visual-edit-toggle,.edit-page,[data-admin-link]")
+        .count(),
+      0,
+    );
+    assert.deepEqual(
+      await p.evaluate(() => JSON.parse(localStorage["perfiles/another"])),
+      { rol: "docente" },
+    );
+    await p.setViewportSize({ width: 1280, height: 800 });
     for (const path of ["/", "/admin"]) {
       await p.goto("https://localhost" + path + "?guest");
       await p.getByRole("button", { name: "Iniciar sesión" }).waitFor();

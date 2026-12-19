@@ -1,0 +1,191 @@
+import { db } from "/js/firebase-client.js?v=perfil1";
+import {
+  doc,
+  getDocFromServer,
+  setDoc,
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+const roles = { docente: "Docente", estudiante: "Estudiante" };
+const briefcase =
+  '<path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M3 11q9 5 18 0m-9 1v3"/>';
+const person =
+  '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/>';
+const icon = (path) =>
+  '<svg viewBox="0 0 24 24" aria-hidden="true">' + path + "</svg>";
+const date = (value) =>
+  value && Number.isFinite(Date.parse(value))
+    ? new Date(value).toLocaleDateString("es-EC", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      })
+    : "Sin fecha";
+function avatar(user) {
+  const node = document.createElement("span");
+  node.className = "cv-avatar";
+  node.setAttribute("aria-hidden", "true");
+  node.textContent = (user.displayName || user.email || "CV")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0])
+    .join("")
+    .toUpperCase();
+  if (user.photoURL?.startsWith("https://")) {
+    const img = new Image();
+    img.alt = "";
+    img.referrerPolicy = "no-referrer";
+    img.onload = () => node.replaceChildren(img);
+    img.src = user.photoURL;
+  }
+  return node;
+}
+
+export function profileSession(user, active, logout) {
+  const ref = doc(db, "perfiles", user.uid);
+  const dialog = document.createElement("dialog");
+  dialog.className = "cv-profile";
+  dialog.setAttribute("aria-labelledby", "profile-title");
+  document.body.append(dialog);
+  let role,
+    resolve,
+    access = "Verificando…";
+  const completed = new Promise((done) => (resolve = done));
+  dialog.addEventListener("cancel", (event) => {
+    if (!role) event.preventDefault();
+  });
+  function show() {
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  function chooser() {
+    dialog.innerHTML = `<div class="cv-intro">
+      <img src="/assets/logo.svg?v=2" alt="Cultura Viva" width="62" height="62">
+      <p class="cv-kicker">${role ? "Mi perfil" : "Te damos la bienvenida"}</p>
+      <h2 id="profile-title">¿Eres docente o eres estudiante?</h2>
+      <p>Elige una opción para tu perfil. Podrás cambiarla después.</p></div>
+      <form class="cv-choice">
+      <div class="cv-roles">${Object.entries(roles)
+        .map(
+          ([key, title]) =>
+            `<label><input type="radio" name="rol" value="${key}" required ${role === key ? "checked" : ""}><span>${icon(key === "docente" ? briefcase : person)}<strong>${title}</strong></span></label>`,
+        )
+        .join("")}</div>
+      <p role="status"></p>
+      <button class="btn" type="submit" ${role ? "" : "disabled"}>${role ? "Guardar cambios" : "Continuar"}</button>
+      <button class="cv-text" type="button">${role ? "Cancelar" : "Cerrar sesión"}</button></form>`;
+    const form = dialog.querySelector("form"),
+      submit = form.querySelector(".btn"),
+      cancel = form.querySelector(".cv-text"),
+      message = form.querySelector("[role=status]");
+    form.onchange = () => (submit.disabled = false);
+    cancel.onclick = role ? details : () => logout(message);
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const selected = new FormData(form).get("rol");
+      if (!active() || !Object.hasOwn(roles, selected) || submit.disabled)
+        return;
+      submit.disabled = true;
+      message.textContent = "Guardando…";
+      form
+        .querySelectorAll("input")
+        .forEach((input) => (input.disabled = true));
+      try {
+        await setDoc(ref, { rol: selected });
+        if (!active()) return;
+        const editing = !!role;
+        role = selected;
+        if (editing) {
+          if (dialog.open && (form.isConnected || dialog.querySelector("dl")))
+            details();
+        } else {
+          dialog.close();
+          resolve(true);
+        }
+      } catch {
+        message.textContent =
+          "No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.";
+        form
+          .querySelectorAll("input")
+          .forEach((input) => (input.disabled = false));
+        submit.disabled = false;
+      }
+    };
+    show();
+  }
+  function details() {
+    if (!role || !active()) return;
+    dialog.innerHTML = `<button class="cv-dismiss" type="button" aria-label="Cerrar perfil">×</button>
+      <div class="cv-identity"><p class="cv-kicker">Mi perfil</p><h2 id="profile-title"></h2><p class="cv-email"></p></div>
+      <dl></dl><button class="cv-text" type="button">Cambiar tipo de perfil</button>`;
+    dialog.querySelector(".cv-identity").prepend(avatar(user));
+    dialog.querySelector("h2").textContent = user.displayName || "Mi cuenta";
+    dialog.querySelector(".cv-email").textContent = user.email || "";
+    for (const [name, value] of [
+      ["Perfil educativo", roles[role]],
+      ["Acceso", access],
+      ["Cuenta de Google", user.emailVerified ? "Verificada" : "Sin verificar"],
+      ["Miembro desde", date(user.metadata?.creationTime)],
+      ["Último inicio de sesión", date(user.metadata?.lastSignInTime)],
+    ]) {
+      const dt = document.createElement("dt"),
+        dd = document.createElement("dd");
+      dt.textContent = name;
+      if (name === "Acceso") dd.dataset.access = "";
+      dd.textContent = value;
+      dialog.querySelector("dl").append(dt, dd);
+    }
+    dialog.querySelector(".cv-dismiss").onclick = () => dialog.close();
+    dialog.querySelector(".cv-text").onclick = chooser;
+    show();
+    dialog.querySelector(".cv-dismiss").focus();
+  }
+  async function read() {
+    dialog.innerHTML =
+      '<h2 id="profile-title">Cargando tu perfil…</h2><p role="status"></p><button class="cv-text">Cerrar sesión</button>';
+    dialog.querySelector("button").onclick = () =>
+      logout(dialog.querySelector("[role=status]"));
+    const loading = setTimeout(() => {
+      if (active()) show();
+    }, 400);
+    try {
+      const snapshot = await getDocFromServer(ref);
+      clearTimeout(loading);
+      if (!active()) return;
+      const saved = snapshot.data()?.rol;
+      if (Object.hasOwn(roles, saved)) {
+        role = saved;
+        dialog.close();
+        resolve(true);
+      } else chooser();
+    } catch {
+      clearTimeout(loading);
+      if (!active()) return;
+      show();
+      dialog.querySelector("h2").textContent = "No pudimos leer tu perfil";
+      dialog.querySelector("p").textContent =
+        "Comprueba tu conexión y vuelve a intentarlo.";
+      const retry = document.createElement("button");
+      retry.className = "btn";
+      retry.textContent = "Reintentar";
+      retry.onclick = read;
+      dialog.querySelector("button").before(retry);
+    }
+  }
+  read();
+  return {
+    completed,
+    avatar: () => avatar(user),
+    open: details,
+    setAdmin(value) {
+      access = value ? "Administrador" : "Miembro";
+      const row = dialog.querySelector("[data-access]");
+      if (row) row.textContent = access;
+    },
+    destroy() {
+      resolve(false);
+      dialog.close();
+      dialog.remove();
+    },
+  };
+}

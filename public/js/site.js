@@ -3,11 +3,11 @@ import {
   picker,
   hydrateMedia,
   layoutSource,
-} from "/js/media.js?v=roles3";
-import { setupAssistant, topicReply } from "/js/assistant.js?v=roles3";
+} from "/js/media.js?v=perfil1";
+import { setupAssistant, topicReply } from "/js/assistant.js?v=perfil1";
 import purify from "/vendor/purify.js";
-import { db } from "/js/firebase-client.js?v=roles3";
-import { watchSession } from "/js/session.js?v=roles3";
+import { db } from "/js/firebase-client.js?v=perfil1";
+import { watchSession } from "/js/session.js?v=perfil1";
 import {
   collection,
   writeBatch,
@@ -754,7 +754,7 @@ function buildEditor(designReady) {
           cssIcons: "",
           style: saved.gjsCss || "",
           canvas: {
-            styles: ["/css/styles.css?v=roles3", "/css/theme.css?v=roles3"],
+            styles: ["/css/styles.css?v=perfil1", "/css/theme.css?v=perfil1"],
           },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },

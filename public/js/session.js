@@ -1,10 +1,11 @@
+import { profileSession } from "/js/profile.js?v=perfil1";
 import {
   auth,
   authErrorMessage,
   isAdmin,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js?v=roles3";
+} from "/js/firebase-client.js?v=perfil1";
 import {
   onAuthStateChanged,
   signOut,
@@ -23,12 +24,24 @@ export function watchSession(reset, ready) {
   header.querySelector(".header-actions")?.remove();
   header.append(links, toggle, account);
   toggle.setAttribute("aria-controls", "siteNav");
-  toggle.insertAdjacentHTML(
-    "beforeend",
-    document.querySelector("#adminPanel")
-      ? "<span>Menú</span>"
-      : "<span>Temas</span>",
-  );
+  toggle.innerHTML =
+    '<span class="cv-lines" aria-hidden="true"><i></i><i></i><i></i></span><span class="cv-menu-name">Menú</span>';
+  const profileButton = document.createElement("button");
+  profileButton.type = "button";
+  profileButton.className = "cv-profile-link";
+  profileButton.setAttribute("aria-haspopup", "dialog");
+  const actions = document.createElement("div");
+  actions.className = "cv-menu-actions";
+  const shortcut = document.createElement("button");
+  shortcut.type = "button";
+  shortcut.className = "cv-avatar-link";
+  shortcut.setAttribute("aria-label", "Abrir mi perfil");
+  shortcut.setAttribute("aria-haspopup", "dialog");
+  let profile;
+  profileButton.onclick = shortcut.onclick = () => {
+    if (menu.classList.contains("open")) toggle.click();
+    profile?.open();
+  };
   for (const [href, label] of [
     ["/compromiso", "Mi compromiso"],
     ["/contacto", "Contacto"],
@@ -71,6 +84,22 @@ export function watchSession(reset, ready) {
   }
   function render(user, pending = false) {
     current = user;
+    actions.remove();
+    shortcut.remove();
+    account.append(button);
+    if (user && profile) {
+      profileButton.replaceChildren(
+        profile.avatar(),
+        document.createTextNode("Perfil"),
+      );
+      shortcut.replaceChildren(
+        profile.avatar(),
+        document.createTextNode("Perfil"),
+      );
+      actions.replaceChildren(profileButton, button);
+      menu.prepend(actions);
+      account.append(shortcut);
+    }
     label.textContent = user ? "Cerrar sesión" : "Iniciar sesión";
     button.disabled = pending;
     button.title = user
@@ -104,6 +133,9 @@ export function watchSession(reset, ready) {
     const version = ++revision;
     const active = () =>
       revision === version && auth.currentUser?.uid === candidate?.uid;
+    profile?.destroy();
+    profile = null;
+    if (menu.classList.contains("open")) toggle.click();
     reset();
     menu.querySelectorAll("[data-admin-link]").forEach((el) => el.remove());
     render(null, true);
@@ -122,6 +154,17 @@ export function watchSession(reset, ready) {
       }
     }
     if (!active()) return;
+    if (user) {
+      profile = profileSession(user, active, async (message) => {
+        try {
+          await signOut(auth);
+        } catch {
+          message.textContent =
+            "No se pudo cerrar la sesión. Inténtalo otra vez.";
+        }
+      });
+      if (!(await profile.completed) || !active()) return;
+    }
     render(user);
     const admin = user
       ? await isAdmin(user).catch(() => {
@@ -131,6 +174,7 @@ export function watchSession(reset, ready) {
         })
       : false;
     if (!active()) return;
+    profile?.setAdmin(admin);
     if (admin && !document.querySelector("#adminPanel")) {
       const a = document.createElement("a");
       a.href = "/admin";

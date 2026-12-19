@@ -23,6 +23,14 @@ service cloud.firestore {
       allow read: if resource.data.publicado == true || isAdmin();
       allow create, update, delete: if isAdmin();
     }
+    match /perfiles/{uid} {
+      allow get: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.auth.token.firebase.sign_in_provider == "google.com"
+        && request.resource.data.keys().hasOnly(['rol'])
+        && request.resource.data.rol in ['docente', 'estudiante'];
+      allow list, delete: if false;
+    }
     match /usuarios/{uid} {
       allow read: if isOwner(uid) || isAdmin();
       allow create, update: if isOwner(uid)

@@ -180,3 +180,59 @@ body.gjs-open :is(.chat-launch,.visual-edit-toggle){visibility:hidden}
 #siteNav .edit-page:hover{background:var(--deep)}
 body:has(.chat-panel.open) .visual-edit-toggle{visibility:visible;left:14px!important;right:auto!important;top:auto!important;bottom:14px!important}
 body.gjs-open:has(.chat-panel.open) .visual-edit-toggle{visibility:hidden}
+
+/* Menú de cuenta y perfil */
+body>header #hamb{width:auto;min-width:44px;padding:0 14px;gap:10px;border:1px solid #cddfd6;border-radius:24px;background:#f3f8f4;color:var(--deep);transition:background .2s}
+body>header #hamb:after{display:none}
+body>header #hamb[aria-expanded=true]{background:var(--deep);color:white;border-color:var(--deep)}
+#hamb .cv-lines{display:grid;width:19px;gap:4px;align-content:center}
+.cv-lines i{width:100%;height:2px;background:currentColor;border-radius:2px;transition:transform .2s,opacity .2s}
+.cv-lines i:nth-child(2){width:75%}
+#hamb[aria-expanded=true] i:first-child{transform:translateY(6px) rotate(45deg)}
+#hamb[aria-expanded=true] i:nth-child(2){opacity:0}
+#hamb[aria-expanded=true] i:last-child{transform:translateY(-6px) rotate(-45deg)}
+.cv-menu-actions{grid-column:1/-1;grid-row:1;display:flex;gap:10px;padding:0 0 13px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.cv-menu-actions button,.cv-avatar-link{border:0;display:inline-flex;justify-content:center;align-items:center;gap:9px;padding:8px 14px;border-radius:24px;font:800 .94rem Nunito,sans-serif;cursor:pointer;white-space:nowrap}
+.cv-menu-actions button{flex:1;min-height:44px}
+.cv-menu-actions .nav-login{background:#faf0e9;color:#923d25}
+.cv-menu-actions .nav-login svg{display:none}
+.cv-avatar-link,.cv-profile-link{background:#e6f3e9;color:var(--deep)}
+.cv-avatar-link:hover,.cv-profile-link:hover{background:#d6eadd}
+.cv-menu-actions .nav-login:hover{background:#f5ded1}
+.cv-avatar{display:inline-grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#175c49;color:white;font:800 .8rem Nunito,sans-serif;overflow:hidden}
+.cv-avatar img{width:100%;height:100%;object-fit:cover}
+body:has(.cv-profile[open]){overflow:hidden}
+.cv-profile{box-sizing:border-box;position:fixed;inset:0;margin:auto;width:min(460px,92vw);max-height:90dvh;border:0;border-radius:26px;padding:32px;color:var(--deep);background:#fffef9;box-shadow:0 28px 90px #072a2b45;text-align:center;font:600 1rem/1.5 Nunito,sans-serif;overscroll-behavior:contain}
+.cv-profile::backdrop{background:#072b2ad1;backdrop-filter:blur(5px)}
+.cv-profile h2{font:600 clamp(1.65rem,6vw,2.05rem)/1.12 var(--display);text-wrap:balance;letter-spacing:-.035em;margin:6px 0 12px;overflow-wrap:anywhere}
+.cv-profile p{margin:6px auto;color:#4f655d;font-size:.94rem;max-width:330px;overflow-wrap:anywhere}
+.cv-profile .cv-kicker{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--green);font-weight:900}
+.cv-intro>img{display:block;margin:0 auto 15px}
+.cv-roles{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin:22px 0}
+.cv-roles label{position:relative;cursor:pointer}
+.cv-roles input{position:absolute;top:12px;right:12px;accent-color:var(--green);width:17px;height:17px;margin:0}
+.cv-roles label span{display:grid;place-items:center;gap:9px;padding:26px 5px 16px;background:white;border:2px solid #e1e6df;border-radius:18px;color:var(--navy)}
+.cv-roles label:hover span,.cv-roles input:checked+span{background:#edf8ef;border-color:var(--green)}
+.cv-roles input:focus-visible+span{outline:3px solid #d79b30;outline-offset:3px}
+.cv-roles svg{width:55px;height:55px;padding:12px;stroke:#9c511e;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;fill:none;background:#ffedc4;border-radius:18px}
+.cv-roles label+label svg{background:#dcedfa;stroke:#21537c}
+.cv-profile .btn{width:100%;margin:3px 0 9px}
+.cv-profile .btn:disabled{background:#dae4de;color:#496155;cursor:not-allowed;transform:none}
+.cv-profile button{cursor:pointer}
+.cv-text,.cv-dismiss{background:transparent;border:none;color:#23634f;padding:9px 14px;font:800 .95rem Nunito,sans-serif}
+.cv-text:hover{text-decoration:underline}
+.cv-dismiss{position:absolute;top:15px;right:15px;border-radius:50%;background:#edf5f0;width:38px;height:38px;padding:0;font-size:1.5rem}
+.cv-identity .cv-avatar{width:82px;height:82px;font-size:1.6rem;box-shadow:0 0 0 5px #e3f1e4;margin:6px auto 13px}
+.cv-identity h2{margin-bottom:0}
+.cv-profile dl{display:grid;grid-template-columns:auto 1fr;text-align:left;font-size:.91rem;margin:22px 0 10px}
+.cv-profile dt,.cv-profile dd{padding:10px 0;border-bottom:1px solid #dce6df}
+.cv-profile dt{color:#52665f}
+.cv-profile dd{margin-left:10px;text-align:right;font-weight:850;overflow-wrap:anywhere}
+@media(max-width:960px){body>header #hamb{padding:0;width:44px}#hamb .cv-menu-name{display:none}}
+@media(max-width:500px){
+ .cv-profile{padding:26px 18px 18px}
+ .cv-roles{gap:9px}
+ .cv-profile dl{font-size:.82rem}
+ .cv-menu-actions button{padding:7px 9px;font-size:.86rem}
+ .cv-avatar-link{padding:6px 10px 6px 6px;font-size:.82rem;gap:6px}
+}

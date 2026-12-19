@@ -28,6 +28,8 @@ La guía local usa doce resúmenes generados con OpenRouter y busca coincidencia
 
 ## Acceso y diseño
 
+En el primer acceso de cada cuenta sin perfil, js/profile.js pide elegir Docente o Estudiante. La elección se puede cambiar desde Perfil. Solo la persona titular puede consultar su documento perfiles/{uid} en Firestore, que guarda únicamente el campo rol. La foto, el nombre, el correo y las fechas se leen de Firebase Authentication. La elección educativa no concede permisos de edición.
+
 El menú y el panel comparten js/session.js. Firebase mantiene la sesión de Google en la pestaña y comprueba la identidad antes de habilitar el cierre de sesión. Las páginas públicas muestran el lápiz únicamente después de verificar el rol. La página de compromiso limita la edición al encabezado para conservar el formulario. El panel administrativo usa sus propios formularios.
 
 La portada filtra temas en el navegador. Los botones de filtrado y las tarjetas ocultas temporalmente se normalizan antes de editar. En la pestaña Marca del editor se puede restablecer la posición del lápiz. El botón Guardar y Ctrl/Cmd + S guardan el contenido. Cerrar el editor conserva el trabajo en la página actual hasta recargar o salir.
