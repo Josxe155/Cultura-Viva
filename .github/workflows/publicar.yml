@@ -39,6 +39,6 @@ jobs:
       - uses: google-github-actions/auth@c200f3691d83b41bf9bbd8638997a462592937ed
         with:
           project_id: cultura-viva-2026
-          workload_identity_provider: projects/945735123720/locations/global/workloadIdentityPools/cv-github/providers/github
-          service_account: ${{ vars.FIREBASE_DEPLOY_SERVICE_ACCOUNT || 'cv-compromisos@cultura-viva-2026.iam.gserviceaccount.com' }}
+          workload_identity_provider: projects/945735123720/locations/global/workloadIdentityPools/cv-publicacion/providers/github
+          service_account: cv-publicar@cultura-viva-2026.iam.gserviceaccount.com
       - run: npx firebase deploy --project cultura-viva-2026 --only firestore:indexes,firestore:rules,hosting --non-interactive
