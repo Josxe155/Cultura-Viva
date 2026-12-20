@@ -262,13 +262,6 @@ body:has(.cv-profile[open]){overflow:hidden}
   object-fit: cover;
   border-radius: 14px;
 }
-.cv-section-next {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  padding-block: 18px 34px;
-  font-weight: 850;
-}
 .cv-contributions { scroll-margin-top: 100px; padding-block: 28px 48px; }
 .cv-contributions details, .cv-resource {
   border: 1px solid #d7e5da;
