@@ -7,6 +7,15 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const pageSize = 20;
+const retentionDays = 7;
+
+function commitmentCutoff() {
+  return new Date(Date.now() - retentionDays * 24 * 60 * 60 * 1000);
+}
+
+function recentCommitments() {
+  return [where("creadoEn", ">", commitmentCutoff()), orderBy("creadoEn", "desc"), limit(pageSize)];
+}
 
 function entryCard(text, name, photo) {
   const card = document.createElement("article");
@@ -59,7 +68,7 @@ function loadPrivate(root, user, status, active) {
     more.disabled = true;
     try {
       const entries = collection(db, "compromisosPersonales", user.uid, "entradas");
-      const filters = [orderBy("creadoEn", "desc"), limit(pageSize)];
+      const filters = recentCommitments();
       if (cursor) filters.push(startAfter(cursor));
       const page = await getDocs(query(entries, ...filters));
       if (!active()) return;
@@ -85,7 +94,9 @@ function loadPrivate(root, user, status, active) {
     try {
       const legacy = (await getDoc(doc(db, "usuarios", user.uid))).data();
       if (!active()) return;
-      if (legacy?.compromiso) list.append(entryCard(legacy.compromiso));
+      if (legacy?.compromiso && legacy.actualizadoEn?.toMillis?.() > commitmentCutoff().getTime()) {
+        list.append(entryCard(legacy.compromiso));
+      }
       if (!list.childElementCount) list.textContent = "No hay compromisos privados anteriores.";
     } catch {
       // The legacy field does not affect the newer entries.
@@ -182,7 +193,7 @@ export async function showCommitments(root, user, admin, active) {
   async function load() {
     more.disabled = true;
     try {
-      const filters = [orderBy("creadoEn", "desc"), limit(pageSize)];
+      const filters = recentCommitments();
       if (cursor) filters.push(startAfter(cursor));
       const entries = await getDocs(query(collection(db, "compromisosPublicos"), ...filters));
       await ownership;

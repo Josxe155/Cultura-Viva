@@ -900,7 +900,7 @@ watchSession(
     setupTopics();
     const commitments = document.querySelector("#commitments");
     if (commitments) {
-      const { showCommitments } = await import("/js/compromisos.js?v=perfil-foto1");
+      const { showCommitments } = await import("/js/compromisos.js?v=siete-dias1");
       if (active()) await showCommitments(commitments, user, admin, active);
     }
     const aula = document.querySelector("#aulaApp");
