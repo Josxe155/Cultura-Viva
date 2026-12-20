@@ -1,72 +1,110 @@
-# Cultura Viva
+<div align="center">
+  <img src="public/assets/logo.svg" width="100" alt="Logotipo de Cultura Viva">
+  <h1>Cultura Viva</h1>
+  <strong>Educación en valores y convivencia</strong>
+  <p>Explora temas de la vida escolar, practica a tu ritmo y comparte acciones para cuidar tu comunidad.</p>
+  <p>
+    <a href="https://cultura-viva-ec.web.app/">🌱 Visitar el sitio</a> ·
+    <a href="https://cultura-viva-ec.web.app/aula">📚 Abrir el Aula</a> ·
+    <a href="https://cultura-viva-ec.web.app/compromiso">🤝 Crear un compromiso</a>
+  </p>
+  <img src="public/assets/comunidad.webp" width="510" alt="Ilustración de la comunidad de Cultura Viva">
+</div>
 
-Proyecto académico.
+## 🧭 Explora Cultura Viva
 
-Sitio educativo conectado a Firebase Authentication (Google), Cloud Firestore y Firebase Hosting. La dirección principal de Hosting es https://cultura-viva-ec.web.app.
+| Sección | Qué puedes hacer |
+| --- | --- |
+| 🌎 [Temas](https://cultura-viva-ec.web.app/#temas) | Filtra contenidos sobre escuela, cultura, ambiente y prevención. Cada tema incluye un video y su transcripción. |
+| 🎯 [Aula de práctica](https://cultura-viva-ec.web.app/aula) | Resuelve ejercicios por asignatura y dificultad, gana créditos y desbloquea títulos. |
+| 💬 [Compromisos](https://cultura-viva-ec.web.app/compromiso) | Publica una acción durante siete días. Puedes firmarla con tu nombre y tu foto de Google si está disponible. |
+| 🧑‍🏫 [Aportes de docentes](public/aportes.html) | Comparte imágenes, textos, videos por enlace y otros recursos. Cada aporte pasa por revisión antes de publicarse con su autor. |
+| 🛠️ [Administración](https://cultura-viva-ec.web.app/admin) | Consulta las cuentas registradas, busca por correo, filtra solicitudes y revisa los aportes pendientes. |
 
-## Plan gratuito Spark
+## 🎓 Perfil y trayectoria escolar
 
-Hosting sirve GrapesJS 0.22.13 y DOMPurify 3.5.1 desde public/vendor. El sitio no necesita Blaze, Storage, Cloud Functions ni Cloudflare. La carpeta functions/ contiene código histórico que queda fuera del despliegue.
+Al entrar como visitante, elige **Estudiante** o **Docente**. La ficha temporal se conserva en la pestaña. Al crear una cuenta con Google, el rol elegido queda vinculado al perfil. Los docentes indican su nombre y función para que el equipo administrador revise la solicitud.
 
-### Imágenes
+Los estudiantes confirman su edad y curso una sola vez desde el perfil. Cultura Viva calcula el avance a partir del curso declarado y los ciclos transcurridos en el régimen Costa–Galápagos.
 
-En Edición del sitio o GrapesJS, elige un archivo público JPG, PNG o WebP de hasta 8 MiB. El navegador lo convierte en WebP con un máximo de 1600 píxeles por lado. Firestore guarda un documento de la colección imagenes por archivo con fecha, formato, dimensiones y hasta siete bloques de 128 KiB de texto Base64. Cada lectura recupera la imagen completa. Si no cabe tras comprimirla hay que reducir la resolución.
+| Edad de referencia | Curso |
+| --- | --- |
+| Menos de 13 años | Perfil de estudiante sin curso del Aula |
+| 13, 14 y 15 años | Octavo, noveno y décimo, respectivamente |
+| **16 años** | **Primero de bachillerato y elección de carrera** |
+| 17 y 18 años | Segundo y tercero de bachillerato |
 
-Solo una cuenta administradora puede crear y eliminar imágenes. La lectura individual es pública desde la subida, incluso antes de guardar la página. Al sustituir una imagen se mantiene el documento anterior porque otras páginas pueden referenciarlo. Vigila las cuotas gratuitas de Firestore y elimina únicamente documentos sin referencias.
+Al pasar de décimo a primero, el perfil pide elegir la carrera si todavía falta. Las opciones incluyen Informática, Mecánica, Química, Agropecuaria y Contabilidad. El curso y la carrera aparecen juntos en el perfil.
 
-## Arquitectura y pruebas
+El [calendario escolar](public/js/cursos-escolares.mjs) usa la hora de Ecuador continental. Para los ciclos sin fecha confirmada se estima el primer lunes de mayo. Al publicarse un calendario distinto, actualiza también la función `schoolYear` en [las reglas de Firestore](firestore.rules).
 
-- Hosting publica public/ con URL limpias. Las páginas comparten css/styles.css y js/site.js. El panel escolar de /admin carga js/admin.js. La creación y la edición de páginas se abren en /edicion, que carga js/edicion.js.
-- Las entradas de paginas se muestran mediante /pagina?slug=... . El HTML y CSS en ediciones tienen prioridad sobre los bloques originales. Una edición visual es una copia del contenido, por lo que un cambio posterior en los bloques puede quedar oculto.
-- Los documentos de ediciones son públicos según las reglas actuales. No introducir información privada en el editor visual, incluso en borradores. Solo las dos cuentas de administración verificadas con Google pueden leer el documento de permisos.
-- Las reglas de Realtime Database y el código de functions/ están en el repositorio. El sitio actual no los invoca directamente.
-- Para probar, ejecuta npm ci, npx playwright install chromium y npm test. Las pruebas usan Chromium real y simulan Firebase sin escribir datos del proyecto.
+### 🏅 Progreso en el Aula
 
-## Acceso y diseño
+Cada acierto se acredita una vez por cuenta. Los errores consumen vidas y, al perder la tercera, comienza una pausa de 12 horas que Firestore comprueba con la hora del servidor. El navegador recuerda los ejercicios mostrados y el catálogo incluye respuestas para ofrecer retroalimentación inmediata.
 
-Al entrar como visitante, js/profile.js pide elegir Docente o Estudiante y completar la ficha escolar. La ficha queda en la pestaña hasta iniciar sesión con Google. La elección queda vinculada de forma definitiva al perfil nuevo al iniciar sesión. El registro escolar indica curso y especialidad para estudiantes, y nombre y función para docentes. Los administradores pueden consultar el registro y verificar a los docentes antes de que envíen aportes. Solo la persona titular puede consultar su documento perfiles/{uid} en Firestore, que guarda únicamente el campo rol. La foto, el nombre, el correo y las fechas se leen de Firebase Authentication. La elección educativa no concede permisos de edición.
+## 🔐 Administración y privacidad
 
-El menú y el panel comparten js/session.js. Firebase mantiene la sesión de Google en el navegador y comprueba la identidad antes de habilitar el cierre de sesión. Las páginas públicas ofrecen «Editar esta página» en el menú después de verificar el permiso de administración. La página de compromiso limita la edición al encabezado para conservar el formulario. El panel escolar y la página de edición comparten la comprobación de acceso con las dos cuentas administradoras autorizadas.
+El panel cuenta **una ficha por cuenta registrada** en `registroEscolar/{uid}` mediante consultas de agregación. Las recargas y visitas repetidas no suman cuentas. El resumen se actualiza al abrir el panel, al pulsar **Actualizar** y al revisar solicitudes.
 
-La portada filtra temas en el navegador. Los botones de filtrado y las tarjetas ocultas temporalmente se normalizan antes de editar. El botón Guardar y Ctrl/Cmd + S guardan el contenido. Cerrar el editor conserva el trabajo en la página actual hasta recargar o salir.
+Configura el acceso administrativo en Firebase Console con estos pasos.
 
-El tema compartido está en public/css/theme.css. Nunito y Fraunces se sirven con sus licencias desde public/fonts. La ilustración original de la portada está en public/assets/comunidad.webp.
+1. Activa Google en Authentication y autoriza el dominio `cultura-viva-ec.web.app`.
+2. Crea el documento `adminConfig/admins` en Firestore. En el campo `emails`, guarda una lista de dos correos de Google distintos y verificados.
+3. Entra con una cuenta autorizada y abre **Menú → Administración escolar**.
 
-## Aula de práctica
+Firestore comprueba la identidad y los permisos. Solo el titular puede consultar su rol en `perfiles/{uid}`. El titular y las cuentas administradoras pueden leer la ficha escolar. Para cambiar el equipo administrador, actualiza el documento en Firebase Console y recarga el sitio.
 
-El catálogo y los títulos están en public/js/aula-catalogo.mjs, y los ejercicios adicionales en public/js/aula-retos.mjs. El aula selecciona rondas según el curso y el nivel, y recuerda en el navegador los ejercicios mostrados. Los ejemplos por curso se definen en aula-cursos.mjs y aula-curso-retos.mjs. Tras añadir ejercicios, ejecuta `node scripts/aula-rules.mjs` para actualizar la validación de aciertos en Firestore. Conserva los IDs y las respuestas de ejercicios ya publicados. El progreso es privado por cuenta y cada acierto se acredita una vez. Los errores consumen una vida. Tras el tercer error, Firestore comprueba la pausa de 12 horas usando tiempo del servidor. Las respuestas se incluyen en el catálogo público para dar retroalimentación inmediata.
+<details>
+<summary><strong>🎨 Editar páginas e imágenes</strong></summary>
 
-## Administradores
+Desde **Menú → Editar esta página** o [Edición del sitio](https://cultura-viva-ec.web.app/edicion), organiza bloques con GrapesJS, ajusta estilos y revisa las vistas de escritorio, tableta y móvil. Guarda con el botón **Guardar** o con Ctrl/Cmd + S. En Compromisos solo se edita la cabecera para conservar el formulario.
 
-La autorización usa un documento de Firestore para no incluir las cuentas personales en el repositorio:
+- Las páginas se almacenan en `paginas` y se muestran en `/pagina?slug=...`. El HTML y CSS guardados en `ediciones` tienen prioridad sobre los bloques. El logo y el favicon se configuran en `siteConfig/global`.
+- Los diseños y borradores de `ediciones` tienen lectura pública. Utiliza únicamente contenido público.
+- El editor admite JPG, PNG y WebP de hasta 8 MiB. El navegador convierte cada imagen a WebP con un máximo de 1600 píxeles por lado. Firestore guarda hasta siete bloques de 128 KiB de texto Base64 en `imagenes`.
+- Solo las cuentas administradoras pueden crear y eliminar imágenes del editor. Cada imagen queda disponible desde la subida. Antes de eliminar una imagen sustituida, comprueba si otras páginas la utilizan.
 
-- Colección: `adminConfig`
-- Documento: `admins`
-- Campo: `emails`, tipo array, exactamente dos correos Google verificados
+</details>
 
-Crea ese documento desde Firebase Console con las dos cuentas autorizadas que proporcionó el owner. Firestore comprueba el proveedor de Google, el correo verificado y la pertenencia a la lista antes de permitir leer el documento. Ningún cliente puede modificarlo. Para cambiar cuentas en el futuro, actualiza el array desde Firebase Console; el cliente vuelve a leerlo al recargar.
+## 🧰 Desarrollo local
 
-## Edición
+El sitio usa Firebase Authentication, Cloud Firestore y Firebase Hosting con el plan Spark. Hosting sirve los archivos de [public](public/), incluidas las fuentes Nunito y Fraunces, GrapesJS y DOMPurify. La carpeta histórica `functions/` queda fuera del despliegue.
 
-1. Activa Google en Firebase Authentication y añade `cultura-viva-ec.web.app` como dominio autorizado.
-2. Crea `adminConfig/admins` antes de desplegar la nueva autenticación, con el campo `emails` como array de exactamente dos correos verificados.
-3. Inicia sesión con una de las dos cuentas administradoras.
-4. Usa «Menú → Editar esta página» o abre una sección desde «Edición del sitio» para editarla con bloques GrapesJS, controles de estilo y vista de escritorio/tablet/móvil. Guarda el diseño en Firestore.
-5. En “Páginas” crea vistas, añade bloques de texto e imagen, cambia el orden y publica u oculta cada vista.
-
-Las páginas se guardan en la colección `paginas` y usan la plantilla `public/pagina.html`. Los proyectos GrapesJS se guardan en `ediciones`; las URLs globales de logo y favicon en `siteConfig/global`. El panel cuenta una ficha por UID en registroEscolar mediante consultas de agregación de Firestore. El resumen se actualiza al abrir el panel, al pulsar Actualizar y al revisar solicitudes.
-
-## Despliegue
+Con Node.js 22 y npm, instala las dependencias y ejecuta las pruebas desde la raíz del repositorio.
 
 ```bash
-npm install
-firebase login
-firebase use cultura-viva-2026
-npm run deploy
+npm ci
+npx playwright install chromium
+npm test
 ```
 
-El despliegue publica el site ID `cultura-viva-ec`, Hosting, el índice de Aportes de docentes y las reglas de Firestore y Realtime Database. La configuración Firebase web es pública por diseño; las reglas protegen el acceso a los datos.
+Las pruebas comprueban las reglas generadas del Aula y recorren la interfaz de móvil y escritorio con Chromium y Firebase simulado.
 
-## Repositorio y licencia
+| Para modificar | Archivos principales |
+| --- | --- |
+| 🎨 Diseño y navegación | [Tema](public/css/theme.css) · [Sitio](public/js/site.js) |
+| 👤 Perfiles y registro | [Perfil](public/js/profile.js) · [Registro](public/js/registro.js) · [Sesión](public/js/session.js) |
+| 📖 Ejercicios y títulos | [Catálogo](public/js/aula-catalogo.mjs) · [Retos](public/js/aula-retos.mjs) · [Cursos](public/js/aula-cursos.mjs) · [Retos por curso](public/js/aula-curso-retos.mjs) |
+| 🗂️ Panel y publicaciones | [Administración](public/js/admin.js) · [Aportes](public/js/aportes.js) · [Compromisos](public/js/compromisos.js) |
+| 🔒 Datos y permisos | [Reglas](firestore.rules) · [Índices](firestore.indexes.json) · [Configuración](firebase.json) |
 
-Este proyecto se sincroniza con `Josxe155/Cultura-Viva`. Los correos de administración se mantienen solo en Firebase Console, no en el código. El repositorio actualmente es público: cualquier persona puede descargar su contenido; consulta `LICENSE` para las condiciones de uso y cambia la visibilidad a privado en GitHub si necesitas limitar el acceso al código fuente.
+Al añadir ejercicios, conserva los identificadores y las respuestas ya publicados. Ejecuta `node scripts/aula-rules.mjs` para regenerar las validaciones y vuelve a ejecutar `npm test`.
+
+## 🚀 Publicación
+
+El flujo [Publicar Cultura Viva](https://github.com/Josxe155/Cultura-Viva/actions/workflows/publicar.yml) se activa al subir a `main` cambios del sitio, Firebase, dependencias o del propio flujo. También admite ejecución manual. Primero ejecuta las pruebas y después solicita autorización a Google Cloud para publicar Hosting, reglas e índices de Firestore. Los cambios exclusivos del README quedan fuera del despliegue.
+
+La identidad de GitHub Actions debe estar autorizada para el repositorio, la rama y el flujo de publicación en Google Cloud. La variable de repositorio `FIREBASE_DEPLOY_SERVICE_ACCOUNT` permite indicar la cuenta de servicio de despliegue.
+
+Usa estos comandos para publicar manualmente desde una sesión autorizada.
+
+```bash
+npx firebase login
+npx firebase deploy --project cultura-viva-2026 --only firestore:indexes,firestore:rules,hosting
+```
+
+El destino es [cultura-viva-ec.web.app](https://cultura-viva-ec.web.app/). El comando `npm run deploy` también incluye las reglas de Realtime Database. La [limpieza de compromisos](.github/workflows/compromisos.yml) se ejecuta por separado cada hora.
+
+## 📄 Licencia
+
+Proyecto académico de Cultura Viva. Consulta la [licencia educativa](LICENSE) para conocer las condiciones de uso del código y los materiales originales. Las fuentes y los recursos de terceros conservan sus propias licencias.
