@@ -1,4 +1,6 @@
-import { readRegistration, registerSchool, saveRegistration, syncRegistrationPhoto } from "/js/registro.js?v=menu-editor1";
+import { googleAvatar, googlePhoto } from "/js/google-photo.js?v=perfil-foto1";
+import { commitmentPreferences, saveCommitmentPreferences } from "/js/profile-preferences.js?v=perfil-foto1";
+import { readRegistration, registerSchool, saveRegistration, syncRegistrationPhoto } from "/js/registro.js?v=perfil-foto1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
   doc,
@@ -22,24 +24,7 @@ const date = (value) =>
       })
     : "Sin fecha";
 function avatar(user) {
-  const node = document.createElement("span");
-  node.className = "cv-avatar";
-  node.setAttribute("aria-hidden", "true");
-  node.textContent = (user.displayName || user.email || "CV")
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-  if (user.photoURL?.startsWith("https://")) {
-    const img = new Image();
-    img.alt = "";
-    img.referrerPolicy = "no-referrer";
-    img.onload = () => node.replaceChildren(img);
-    img.src = user.photoURL;
-  }
-  return node;
+  return googleAvatar(user.displayName || user.email, googlePhoto(user));
 }
 
 function renderRoleChoice(dialog, guest) {
@@ -120,7 +105,7 @@ export function guestEntry() {
   return { completed, destroy };
 }
 
-export function profileSession(user, active, logout) {
+export function profileSession(user, active, logout, onIdentityChange) {
   const ref = doc(db, "perfiles", user.uid);
   const dialog = document.createElement("dialog");
   dialog.className = "cv-profile";
@@ -223,6 +208,71 @@ export function profileSession(user, active, logout) {
       resolve(true);
     } else enrollment();
   }
+  function settings() {
+    const controls = document.createElement("details");
+    controls.className = "profile-settings";
+    controls.innerHTML = `<summary>Configuración del perfil</summary>
+      <div class="profile-settings-body">
+        <button type="button" class="auth-button" data-refresh-google>Actualizar perfil de Google</button>
+        <a href="https://myaccount.google.com/" target="_blank" rel="noopener noreferrer">Gestionar mi cuenta de Google</a>
+        <fieldset>
+          <legend>Preferencias para compromisos</legend>
+          <p>Se aplican al abrir el formulario en este navegador. Puedes cambiarlas antes de publicar.</p>
+          <label><input type="checkbox" name="commitmentName"> Mostrar mi nombre</label>
+          <label><input type="checkbox" name="commitmentPhoto"> Mostrar mi foto junto al nombre</label>
+          <button type="button" class="auth-button" data-reset-preferences>Restablecer preferencias</button>
+        </fieldset>
+        <p role="status"></p>
+      </div>`;
+    const name = controls.querySelector("[name=commitmentName]");
+    const photo = controls.querySelector("[name=commitmentPhoto]");
+    const status = controls.querySelector("[role=status]");
+    const refresh = controls.querySelector("[data-refresh-google]");
+    function updateOptions() {
+      const preferences = commitmentPreferences(user.uid);
+      name.disabled = !user.displayName || user.displayName.length > 120;
+      name.checked = !name.disabled && preferences.name;
+      photo.disabled = !name.checked || !googlePhoto(user);
+      photo.checked = !photo.disabled && preferences.photo;
+    }
+    function savePreferences(showName, showPhoto, message) {
+      try {
+        saveCommitmentPreferences(user.uid, showName, showPhoto);
+        status.textContent = message;
+      } catch {
+        status.textContent = "El navegador no pudo guardar las preferencias.";
+      }
+      updateOptions();
+    }
+    name.onchange = photo.onchange = () => savePreferences(name.checked, photo.checked, "Preferencias guardadas.");
+    controls.querySelector("[data-reset-preferences]").onclick = () =>
+      savePreferences(false, false, "Preferencias restablecidas.");
+    refresh.onclick = async () => {
+      refresh.disabled = true;
+      status.textContent = "Actualizando…";
+      try {
+        await user.reload();
+        await user.getIdToken(true);
+        if (!active() || !controls.isConnected) return;
+        dialog.querySelector(".cv-identity .cv-avatar").replaceWith(avatar(user));
+        dialog.querySelector("#profile-title").textContent = user.displayName || "Mi cuenta";
+        dialog.querySelector(".cv-email").textContent = user.email || "";
+        onIdentityChange?.();
+        updateOptions();
+        await syncRegistrationPhoto(user, registration);
+        status.textContent = googlePhoto(user)
+          ? "Nombre y foto de Google actualizados."
+          : "Perfil actualizado. Google no tiene una foto disponible.";
+      } catch {
+        if (active()) status.textContent = "No se pudo completar la actualización. Inténtalo de nuevo.";
+      } finally {
+        refresh.disabled = false;
+      }
+    };
+    updateOptions();
+    return controls;
+  }
+
   function details() {
     if (!role || !active()) return;
     dialog.innerHTML = `<button class="cv-dismiss" type="button" aria-label="Cerrar perfil">×</button>
@@ -270,6 +320,10 @@ export function profileSession(user, active, logout) {
       link.textContent = "Aportes docentes";
       dialog.append(link);
     }
+    const shortcuts = document.createElement("div");
+    shortcuts.className = "profile-shortcuts";
+    shortcuts.innerHTML = '<a href="/aula">Aula de práctica</a><a href="/compromiso">Compromisos</a>';
+    dialog.append(shortcuts, settings());
     show();
     dialog.querySelector(".cv-dismiss").focus();
   }

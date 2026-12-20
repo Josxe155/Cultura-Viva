@@ -113,11 +113,18 @@ service cloud.firestore {
         return name == '' || (textField(name, 120)
           && (!googleVerified() || name == request.auth.token.get('name', '')));
       }
+      function validPublicPhoto(data) {
+        return !('foto' in data) || (googleVerified() && data.nombre != ''
+          && data.foto is string && data.foto.size() <= 2048
+          && data.foto == request.auth.token.get('picture', '')
+          && data.foto.matches('https://([a-zA-Z0-9-]+[.])*googleusercontent[.]com/[^\\s]+'));
+      }
       allow read: if true;
       allow create: if commitmentAccount()
-        && request.resource.data.keys().hasOnly(['texto', 'nombre', 'creadoEn'])
+        && request.resource.data.keys().hasOnly(['texto', 'nombre', 'creadoEn', 'foto'])
         && textField(request.resource.data.texto, 500)
         && validName(request.resource.data.nombre)
+        && validPublicPhoto(request.resource.data)
         && request.resource.data.creadoEn == request.time
         && getAfter(/databases/$(database)/documents/compromisosAutores/$(id)).data.uid == request.auth.uid
         && getAfter(/databases/$(database)/documents/compromisosAutores/$(id)).data.creadoEn == request.time

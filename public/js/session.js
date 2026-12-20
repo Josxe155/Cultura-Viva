@@ -1,5 +1,5 @@
 import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
-import { guestEntry, profileSession } from "/js/profile.js?v=menu-editor1";
+import { guestEntry, profileSession } from "/js/profile.js?v=perfil-foto1";
 import {
   auth,
   authErrorMessage,
@@ -158,7 +158,7 @@ export function watchSession(reset, ready) {
           message.textContent =
             "No se pudo cerrar la sesión. Inténtalo otra vez.";
         }
-      });
+      }, () => render(user));
       if (!(await profile.completed) || !active()) return;
     } else {
       entry = guestEntry();

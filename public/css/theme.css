@@ -670,3 +670,39 @@ body:has(.cv-profile[open]){overflow:hidden}
   .cv-footer-nav a { min-height: 38px; }
 }
 body#inicio:focus { outline: none; }
+
+.cv-avatar { position: relative; }
+.cv-avatar img {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.cv-avatar img.cv-photo-ready { opacity: 1; }
+
+.commitment-with-photo { display: flex; align-items: flex-start; gap: 12px; }
+.commitment-with-photo .cv-avatar { width: 44px; height: 44px; }
+.commitment-with-photo p { margin: 0; min-width: 0; }
+
+.profile-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 15px;
+  margin: 14px 0;
+}
+.profile-shortcuts a { color: var(--green); font-weight: 850; }
+.profile-settings {
+  text-align: left;
+  border: 1px solid #d4e5dc;
+  background: #f1f7f3;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+.profile-settings summary { cursor: pointer; font-weight: 850; }
+.profile-settings-body { display: grid; gap: 9px; justify-items: start; margin-top: 12px; }
+.profile-settings a { color: var(--green); font-weight: 800; }
+.profile-settings fieldset { min-width: 0; padding: 9px 0 0; margin: 0; border: 0; }
+.profile-settings legend { font-size: .93rem; font-weight: 850; }
+.profile-settings p { margin: 0; }
+.profile-settings label { display: flex; gap: 7px; align-items: baseline; margin-block: 8px; font-size: .91rem; }
+.profile-settings input { accent-color: var(--green); }

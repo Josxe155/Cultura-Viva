@@ -1,3 +1,4 @@
+import { googlePhoto, supportedPhoto } from "/js/google-photo.js?v=perfil-foto1";
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
@@ -44,16 +45,6 @@ function append(parent, tag, text = "") {
 
 export async function readRegistration(user) {
   return (await getDocFromServer(doc(db, "registroEscolar", user.uid))).data();
-}
-
-function supportedPhoto(url) {
-  return typeof url === "string" && url.length <= 2048
-    && /^https:\/\/([a-zA-Z0-9-]+\.)*googleusercontent\.com\/[^\s]+$/.test(url);
-}
-
-function googlePhoto(user) {
-  const google = user.providerData?.find(({ providerId }) => providerId === "google.com");
-  return [google?.photoURL, user.photoURL].find(supportedPhoto) || "";
 }
 
 export async function syncRegistrationPhoto(user, registration) {

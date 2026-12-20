@@ -7,7 +7,7 @@ import {
 } from "/js/media.js?v=menu-editor1";
 import purify from "/vendor/purify.js";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
-import { watchSession } from "/js/session.js?v=menu-editor1";
+import { watchSession } from "/js/session.js?v=perfil-foto1";
 import {
   collection,
   writeBatch,
@@ -612,7 +612,7 @@ function buildEditor(designReady, active) {
           cssIcons: "",
           style: saved.gjsCss || "",
           canvas: {
-            styles: ["/css/styles.css?v=menu-editor1", "/css/theme.css?v=menu-editor1"],
+            styles: ["/css/styles.css?v=menu-editor1", "/css/theme.css?v=perfil-foto1"],
           },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
@@ -878,7 +878,7 @@ watchSession(
     setupTopics();
     const commitments = document.querySelector("#commitments");
     if (commitments) {
-      const { showCommitments } = await import("/js/compromisos.js?v=menu-editor1");
+      const { showCommitments } = await import("/js/compromisos.js?v=perfil-foto1");
       if (active()) await showCommitments(commitments, user, admin, active);
     }
     const aula = document.querySelector("#aulaApp");
