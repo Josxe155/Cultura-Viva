@@ -92,19 +92,18 @@ Al añadir ejercicios, conserva los identificadores y las respuestas ya publicad
 
 ## 🚀 Publicación
 
-El flujo [Publicar Cultura Viva](https://github.com/Josxe155/Cultura-Viva/actions/workflows/publicar.yml) se activa al subir a `main` cambios del sitio, Firebase, dependencias o del propio flujo. También admite ejecución manual. Primero ejecuta las pruebas y después solicita autorización a Google Cloud para publicar Hosting, reglas e índices de Firestore. Los cambios exclusivos del README quedan fuera del despliegue.
+Cultura Viva usa GitHub para guardar el código y Firebase CLI para publicar en [Firebase Hosting](https://cultura-viva-ec.web.app/). El repositorio no usa GitHub Actions.
 
-La identidad de GitHub Actions debe estar autorizada para el repositorio, la rama y el flujo de publicación en Google Cloud. La cuenta de despliegue es `cv-publicar`. El [script de autorización](scripts/autorizar-publicacion.sh) documenta los permisos y la condición que restringe el acceso a este flujo.
-
-Usa estos comandos para publicar manualmente desde una sesión autorizada.
+Con Firebase CLI autenticada y los cambios guardados en un commit de `main`, ejecuta el siguiente comando.
 
 ```bash
-npx firebase login
-npx firebase deploy --project cultura-viva-2026 --only firestore:indexes,firestore:rules,hosting
+npm run publicar
 ```
 
-El destino es [cultura-viva-ec.web.app](https://cultura-viva-ec.web.app/). El comando `npm run deploy` también incluye las reglas de Realtime Database. La [limpieza de compromisos](.github/workflows/compromisos.yml) se ejecuta por separado cada hora.
+El [script de publicación](scripts/publicar.sh) comprueba que el árbol de trabajo esté limpio, ejecuta las pruebas, sube `main` a GitHub y publica la web en `cultura-viva-ec`. Si falla el despliegue después de subir el código, puedes repetir el comando.
 
-## 📄 Licencia
+Cuando cambien las reglas o los índices, revisa esos cambios y ejecuta también `npm run deploy:rules` para actualizar Firestore y Realtime Database. Comprueba las páginas modificadas en el sitio publicado.
 
-Proyecto académico de Cultura Viva. Consulta la [licencia educativa](LICENSE) para conocer las condiciones de uso del código y los materiales originales. Las fuentes y los recursos de terceros conservan sus propias licencias.
+## 🗓️ Compromisos vencidos
+
+La web muestra los compromisos de los últimos siete días. El borrado en Firestore es manual. Con un token de acceso autorizado en la variable de entorno `FIRESTORE_ACCESS_TOKEN`, ejecuta `node scripts/limpiar-compromisos.mjs --dry-run` para revisar el recuento. Quita `--dry-run` solo cuando quieras borrar los registros vencidos.

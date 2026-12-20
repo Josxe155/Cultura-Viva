@@ -2,9 +2,10 @@
   "name": "cultura-viva-web",
   "private": true,
   "scripts": {
-    "deploy": "firebase deploy --only hosting,firestore:rules,firestore:indexes,database",
-    "deploy:hosting": "firebase deploy --only hosting",
-    "deploy:rules": "firebase deploy --only firestore:rules,database",
+    "publicar": "bash scripts/publicar.sh",
+    "deploy": "firebase deploy --project cultura-viva-2026 --non-interactive --only hosting,firestore:rules,firestore:indexes,database",
+    "deploy:hosting": "firebase deploy --project cultura-viva-2026 --non-interactive --only hosting",
+    "deploy:rules": "firebase deploy --project cultura-viva-2026 --non-interactive --only firestore:rules,firestore:indexes,database",
     "test": "node scripts/aula-rules.mjs --check && node tests/site.cjs all"
   },
   "devDependencies": {
