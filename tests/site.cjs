@@ -508,7 +508,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
       await p.evaluate(() => window.logout());
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
       assert.equal(await p.innerText(".nav-login"), "Iniciar sesión");
-      assert.equal(await p.locator(".site-card:visible").count(), 11);
+      assert.equal(await p.locator(".site-card:visible").count(), 12);
       assert.ok((await p.locator("main .icon-card use").count()) > 0);
       console.log(width, "OK");
     }

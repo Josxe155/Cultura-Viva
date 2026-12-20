@@ -2,6 +2,7 @@ const sprite = "/assets/icons.svg?v=menu-editor1";
 const routeIcons = {
   "/": "home",
   "/valores": "heart-handshake",
+  "/estilo": "sparkles",
   "/uniforme": "backpack",
   "/festividades": "party",
   "/reciclaje": "recycle",

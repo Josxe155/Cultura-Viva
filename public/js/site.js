@@ -22,6 +22,7 @@ import {
 const nav = document.querySelector("#siteNav");
 const hamburger = document.querySelector("#hamb");
 const academicLinks = [
+  ["Estilo personal", "/estilo.html"],
   ["Aportes de docentes", "/aportes"],
   ["Invierno", "/invierno.html"],
   ["Prevención adolescente", "/embarazo.html"],
@@ -484,10 +485,10 @@ function setupTopics() {
   if (section.querySelector(".topic-controls")) return;
   const topics = {
     Todos: [],
-    Escuela: ["valores", "uniforme", "convivencia", "recursos"],
+    Escuela: ["valores", "uniforme", "estilo", "convivencia", "recursos"],
     Cultura: ["festividades", "navidad"],
     Ambiente: ["areas", "reciclaje", "invierno"],
-    Prevención: ["embarazo", "pirotecnia", "invierno"],
+    Prevención: ["estilo", "embarazo", "pirotecnia", "invierno"],
   };
   const group = document.createElement("div");
   group.className = "topic-controls";

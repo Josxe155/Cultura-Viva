@@ -782,6 +782,7 @@ body#inicio:focus { outline: none; }
   --topic-paper: #f9f1e0;
   --topic-edge: #ecdfc5;
 }
+.topic-page[data-topic="estilo"],
 .topic-page[data-topic="embarazo"] {
   --topic-ink: #703a61;
   --topic-paper: #f6edf4;
