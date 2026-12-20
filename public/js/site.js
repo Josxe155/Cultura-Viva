@@ -1,3 +1,4 @@
+import { publico, invalidar } from "./cache-publica.js";
 import { participacion } from "./comunidad.js";
 import { decorateNavigation, makeIcon } from "/js/icons.js?v=menu-editor1";
 import {
@@ -149,14 +150,19 @@ let pageOverrides = { textos: {}, imagenes: {}, estilos: {} };
 let globalOverrides = { textos: {}, imagenes: {}, estilos: {} };
 let editorKeys = [];
 
-async function addManagedPages() {
+async function addManagedPages(admin) {
   if (!nav) return;
   try {
-    const pages = await getDocs(
-      query(collection(db, "paginas"), where("publicada", "==", true)),
-    );
-    pages.forEach((snapshot) => {
-      const page = snapshot.data();
+    const pages = await publico("menu",async()=>{
+      const snapshots=await getDocs(query(collection(db,"paginas"),where("publicada","==",true)));
+      const items=[];
+      snapshots.forEach(snapshot=>{
+        const {slug,titulo}=snapshot.data();
+        items.push({slug,titulo});
+      });
+      return items;
+    },admin);
+    pages.forEach((page) => {
       if (
         [...nav.querySelectorAll("[data-managed-slug]")].some(
           (link) => link.dataset.managedSlug === page.slug,
@@ -313,11 +319,16 @@ function mergedOverrides(name) {
   return { ...globalOverrides[name], ...pageOverrides[name] };
 }
 
-async function loadOverrides(active) {
+async function loadOverrides(active, admin) {
+  async function design(collection,id) {
+    const data = await publico(collection+"/"+id,async()=>
+      (await getDoc(doc(db,collection,id))).data() ?? null,admin);
+    return {exists:()=>data!==null,data:()=>data};
+  }
   pageOverrides = { textos: {}, imagenes: {}, estilos: {} };
   const [globalSnapshot, pageSnapshot] = await Promise.all([
-    getDoc(doc(db, "siteConfig", "global")),
-    pageReady ? getDoc(doc(db, "ediciones", pageId)) : { exists: () => false },
+    design("siteConfig", "global"),
+    pageReady ? design("ediciones", pageId) : { exists: () => false },
   ]);
   if (!active()) return;
   if (globalSnapshot.exists())
@@ -804,6 +815,8 @@ function buildEditor(designReady, active) {
         );
       }
       await batch.commit();
+      invalidar("ediciones/"+pageId);
+      invalidar("siteConfig/global");
       if (!shell.isConnected) return;
       Object.assign(globalOverrides, { logoUrl, faviconUrl });
       Object.assign(pageOverrides, { gjsHtml: html, gjsCss: css });
@@ -871,7 +884,7 @@ watchSession(
   async (user, admin, active, course) => {
     await renderDynamicPage(admin, active);
     if (!active()) return;
-    const designReady = loadOverrides(active)
+    const designReady = loadOverrides(active, admin)
       .then(() => true)
       .catch((error) => {
         console.warn("No se pudo leer el diseño", error);
@@ -886,7 +899,7 @@ watchSession(
         nav?.querySelector(".edit-page")?.click();
       }
     }
-    void addManagedPages();
+    void addManagedPages(admin);
     await designReady;
     if (!active()) return;
     hydrateMedia();

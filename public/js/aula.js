@@ -1,3 +1,4 @@
+import { cambiar, observar } from "./viva-db.js";
 import { actividad, precios, dia, lunes, moneda } from "./avance.mjs";
 import { score, ranking } from "./ranking.js";
 import { garden } from "./jardin.js";
@@ -72,6 +73,21 @@ export async function renderAula(root, user, active, registeredCourse) {
       "El Aula de práctica ofrece actividades desde octavo hasta tercero de bachillerato.";
     return;
   }
+  // Solo un «false» confirmado permite omitir la lectura. Un fallo de
+  // Realtime Database no impide el juego ni autoriza publicar la identidad.
+  let rankingHint = null;
+  const stopRanking = user?.emailVerified
+    ? observar(
+        user,
+        "preferencias/ranking",
+        (value) => {
+          rankingHint = value;
+        },
+        () => {
+          rankingHint = null;
+        },
+      )
+    : null;
   let state = emptyProgress;
   let view = "materias";
   let selected;
@@ -479,13 +495,16 @@ export async function renderAula(root, user, active, registeredCourse) {
     busy = true;
     try {
       const rankingRef = doc(db, "rankingViva", user.uid);
+      let absent = false;
       const result = await runTransaction(db, async (transaction) => {
+        absent = false;
         const current = (await transaction.get(ref)).data();
         if (!current) throw new Error("Progreso no inicializado");
         const next = apply(current);
         if (next !== current) {
-          if (track) {
+          if (track && rankingHint !== false) {
             const entry = await transaction.get(rankingRef);
+            absent = !entry.exists();
             if (entry.exists())
               transaction.set(
                 rankingRef,
@@ -497,6 +516,12 @@ export async function renderAula(root, user, active, registeredCourse) {
         return next;
       });
       if (!active()) return false;
+      if (absent && rankingHint === null) {
+        // No sobrescribir una inscripción simultánea desde otro dispositivo.
+        void cambiar(user, "preferencias/ranking", (old) =>
+          old === null ? false : undefined,
+        ).catch(() => {});
+      }
       state = result;
       if (state.vidas === 0 && state.pausaDesde && !state.pausaDesde.toMillis) {
         state = { ...state, pausaDesde: Date.now() };
@@ -593,6 +618,9 @@ export async function renderAula(root, user, active, registeredCourse) {
   render();
   const clock = setInterval(() => {
     if (active()) updatePause();
-    else clearInterval(clock);
+    else {
+      stopRanking?.();
+      clearInterval(clock);
+    }
   }, 1000);
 }

@@ -1,3 +1,4 @@
+import { guardar } from "./viva-db.js";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
   doc,
@@ -50,8 +51,12 @@ export async function ranking(panel, user, weekly = true) {
     toggle.onclick = async () => {
       toggle.disabled = true;
       try {
-        if (own.exists()) await deleteDoc(ref);
-        else {
+        if (own.exists()) {
+          await deleteDoc(ref);
+          // Si falla, Firestore seguirá comprobando la ausencia de inscripción.
+          void guardar(user, "preferencias/ranking", null).catch(() => {});
+        } else {
+          await guardar(user, "preferencias/ranking", true);
           const { claims } = await user.getIdTokenResult();
           await runTransaction(db, async (tx) => {
             const p = (await tx.get(doc(db, "progresoAula", user.uid))).data();

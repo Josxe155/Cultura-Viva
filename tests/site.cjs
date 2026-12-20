@@ -24,7 +24,18 @@ const { chromium } = require("playwright"),
           body: `
 const admins=["first@example.org","second@example.org"];
 const testUser={uid:"test",displayName:"María Andrade",photoURL:"https://lh3.googleusercontent.com/mock-photo",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true,getIdTokenResult:async()=>({claims:{picture:"https://lh3.googleusercontent.com/mock-photo"}})};
-export const onValue=()=>{},onDisconnect=()=>{},remove=()=>{},getDatabase=()=>({}),ref=(db,path)=>path,get=async path=>({val:()=>JSON.parse(localStorage[path]||'null')}),set=async(path,v)=>localStorage[path]=JSON.stringify(v);
+const listeners=new Map();
+const readValue=path=>JSON.parse(localStorage[path]??"null");
+const snap=path=>({val:()=>readValue(path)});
+window.mockReads={};
+const count=key=>window.mockReads[key]=(window.mockReads[key]||0)+1;
+export const onValue=(path,fn)=>{
+ listeners.set(path,fn);
+ fn(snap(path));
+ return ()=>listeners.delete(path);
+},onDisconnect=()=>{},remove=()=>{},getDatabase=()=>({}),ref=(db,path)=>path,get=async path=>snap(path),
+set=async(path,v)=>{localStorage[path]=JSON.stringify(v);listeners.get(path)?.(snap(path))};
+window.remoteUpdate=set;
 export const initializeApp=()=>({}), initializeAuth=()=>({authStateReady:async()=>{},currentUser:location.search.includes("guest")?null:testUser}),
 browserLocalPersistence={},indexedDBLocalPersistence={},setPersistence=async()=>{},browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
 signInAnonymously=async()=>({user:{uid:"visitante"}}),GoogleAuthProvider=class {setCustomParameters(){}},signInWithPopup=()=>window.changeUser({...testUser,uid:"entry",email:"entry@example.org"}),signInWithRedirect=()=>{},getFirestore=()=>({}),
@@ -45,12 +56,17 @@ getDocFromServer=async path=>{
  return {data:()=>({emails:admins})};
 },
 onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
-signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=(q)=>{
+signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k),{exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=(q)=>{count(q.name);
   if(!["aportesEducativos","registroEscolar"].includes(q?.name))return [];
   const docs=Object.keys(localStorage).filter(key=>key.startsWith(q.name+"/")).map(ref=>({ref,data:()=>JSON.parse(localStorage[ref])}))
     .filter(item=>(q.filters||[]).every(filter=>!filter||item.data()[filter.field]===filter.value));
   return {docs,size:docs.length,forEach:fn=>docs.forEach(fn)};
-},getCountFromServer=async q=>({data:()=>({count:getDocs(q).size})}),collection=(db,name)=>({name}),query=({name},...filters)=>({name,filters}),where=(field,op,value)=>({field,value}),limit=()=>{},orderBy=()=>{},startAfter=()=>{},serverTimestamp=()=>Date.now(),deleteDoc=()=>{},updateDoc=async(k,x)=>{localStorage[k]=JSON.stringify({...JSON.parse(localStorage[k]),...x})},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},runTransaction=async (db, fn)=>typeof db==="string"?({committed:true,snapshot:{val:()=>fn(null)}}):fn({get:getDoc,set:setDoc}),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
+},getCountFromServer=async q=>({data:()=>({count:getDocs(q).size})}),collection=(db,name)=>({name}),query=({name},...filters)=>({name,filters}),where=(field,op,value)=>({field,value}),limit=()=>{},orderBy=()=>{},startAfter=()=>{},serverTimestamp=()=>Date.now(),deleteDoc=()=>{},updateDoc=async(k,x)=>{localStorage[k]=JSON.stringify({...JSON.parse(localStorage[k]),...x})},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},runTransaction=async (db, fn)=>{
+ if(typeof db!=="string")return fn({get:getDoc,set:setDoc});
+ const value=fn(readValue(db));
+ if(value!==undefined)await set(db,value);
+ return {committed:value!==undefined,snapshot:snap(db)};
+},writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
       if (u.host === "lh3.googleusercontent.com")
         return r.fulfill({ path: "public/assets/logo.svg", contentType: "image/svg+xml" });
@@ -304,6 +320,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
       if (credits !== 15) await p.getByRole("button", { name: "Siguiente" }).click();
     }
     assert.equal(new Set(firstRound).size, 3);
+    assert.equal(await p.evaluate(()=>window.mockReads["rankingViva/test"]),1);
+    assert.equal(await p.evaluate(()=>localStorage["viva/test/preferencias/ranking"]),"false");
     await p.getByRole("button", { name: "Colección de títulos" }).click();
     await p.getByRole("button", { name: "Canjear", exact: true }).click();
     await p.getByText("Ahora llevas el título Explorador.").waitFor();
@@ -579,6 +597,9 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.getByLabel("Modo oscuro").check();await p.getByText("Listo",{exact:true}).click();
     await p.click(".cv-avatar-link");await p.locator(".racha").waitFor();
     assert.equal(await p.locator("html.noche").count(),1);
+    assert.equal(await p.evaluate(()=>localStorage["viva/test/preferencias/noche"]),"true");
+    await p.evaluate(()=>window.remoteUpdate("viva/test/preferencias/noche",false));
+    assert.equal(await p.locator("html.noche").count(),0);
     await p.goto('https://localhost/bienestar');
     await p.locator('#vivi textarea').fill('¿Cómo gano puntos?');await p.click('#vivi button:text-is("Enviar")');
     await p.locator('.charla strong').waitFor();
@@ -591,6 +612,13 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.goto("https://localhost/compromiso?guest");
     await p.getByText("Inicia sesión para publicar").waitFor();
     assert.equal(await p.locator("#pledgeForm").isVisible(),false);
+    await p.goto("https://localhost/valores?guest");
+    await p.locator("[data-reflexion]").waitFor();
+    assert.equal(await p.evaluate(()=>window.mockReads["siteConfig/global"]||0),0);
+    assert.equal(await p.evaluate(()=>window.mockReads.paginas||0),0);
+    await p.reload();
+    await p.locator("[data-reflexion]").waitFor();
+    assert.equal(await p.evaluate(()=>Object.keys(window.mockReads).filter(x=>x.startsWith("ediciones/")).length),0);
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

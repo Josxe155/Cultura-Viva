@@ -22,6 +22,12 @@
       "$uid": {
         ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
         ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+        "preferencias": {
+          ".validate": "newData.hasChildren()",
+          "noche": { ".validate": "newData.isBoolean()" },
+          "ranking": { ".validate": "newData.isBoolean()" },
+          "$other": { ".validate": false }
+        },
         "jardin": {
           "$i": {
             ".validate": "$i.matches(/^[0-8]$/) && newData.isString() && newData.val().matches(/^(surco|brote|girasol|manzano|naranjo|fuente|regado|flor|huerto)$/)"

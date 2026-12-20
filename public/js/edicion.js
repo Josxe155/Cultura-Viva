@@ -1,3 +1,4 @@
+import { invalidar } from "./cache-publica.js";
 import { attachPicker } from "/js/media.js?v=menu-editor1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import { watchPrivatePanel } from "/js/panel-privado.js?v=cursos1";
@@ -205,6 +206,7 @@ document
         { merge: true },
       );
       if (!active()) return;
+      invalidar("menu");
       resetForm();
       status.textContent = "Página guardada en Firestore.";
       status.className = "status success";

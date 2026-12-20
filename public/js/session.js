@@ -1,3 +1,4 @@
+import { guardar, observar } from "./viva-db.js";
 import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
 import {
   guestCourse,
@@ -43,6 +44,15 @@ export function watchSession(reset, ready) {
   shortcut.className = "cv-avatar-link";
   shortcut.setAttribute("aria-label", "Abrir mi perfil");
   shortcut.setAttribute("aria-haspopup", "dialog");
+  let stopTheme;
+  function applyTheme(dark) {
+    document.documentElement.classList.toggle("noche", dark);
+    const input = document.querySelector(".preferencias input");
+    if (input) input.checked = dark;
+    try {
+      localStorage.setItem("cv-noche", dark ? "1" : "0");
+    } catch {}
+  }
   const config = document.createElement("button");
   config.type = "button";
   config.className = "cv-config";
@@ -55,11 +65,21 @@ export function watchSession(reset, ready) {
       '<h2>Configuración</h2><label><input type="checkbox"> Modo oscuro</label><p>Se recordará en este dispositivo.</p><form method="dialog"><button class="btn">Listo</button></form>';
     const mode = modal.querySelector("input");
     mode.checked = document.documentElement.classList.contains("noche");
-    mode.onchange = () => {
-      document.documentElement.classList.toggle("noche", mode.checked);
+    const note = modal.querySelector("p");
+    note.setAttribute("role", "status");
+    if (current)
+      note.textContent = "El modo oscuro se sincroniza con tu cuenta.";
+    mode.onchange = async () => {
+      const dark = mode.checked;
+      applyTheme(dark);
+      if (!current) return;
+      note.textContent = "Guardando en tu cuenta…";
       try {
-        localStorage.setItem("cv-noche", mode.checked ? "1" : "0");
-      } catch {}
+        await guardar(current, "preferencias/noche", dark);
+        note.textContent = "Preferencia guardada en tu cuenta.";
+      } catch {
+        note.textContent = "No se pudo sincronizar. Inténtalo de nuevo.";
+      }
     };
     document.body.append(modal);
     modal.onclose = () => modal.remove();
@@ -167,6 +187,8 @@ export function watchSession(reset, ready) {
       const version = ++revision;
       const active = () =>
         revision === version && auth.currentUser?.uid === candidate?.uid;
+      stopTheme?.();
+      document.querySelector(".preferencias")?.close();
       entry?.destroy();
       entry = null;
       profile?.destroy();
@@ -184,6 +206,17 @@ export function watchSession(reset, ready) {
           ? candidate
           : null;
       if (user) {
+        stopTheme = observar(
+          user,
+          "preferencias/noche",
+          (dark) => {
+            if (active() && typeof dark === "boolean") applyTheme(dark);
+          },
+          () =>
+            report(
+              "No se pudo sincronizar el tema. Se usará la preferencia local.",
+            ),
+        );
         profile = profileSession(
           user,
           active,

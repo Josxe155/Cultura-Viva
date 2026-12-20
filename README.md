@@ -59,6 +59,14 @@ Usa Node.js 22 e instala las dependencias con `npm ci --prefix functions`. Confi
 
 La IA requiere inicio de sesión y aceptación en el chat. La cola de Realtime Database transmite temporalmente el contexto reciente y se limpia al responder, al desconectar el cliente o al vencer la solicitud procesada. Si el equipo se apaga, la guía sigue disponible. Los proveedores externos aplican sus propias políticas de datos. Evita compartir información personal.
 
+### 🔄 Sincronización y consumo
+
+Realtime Database guarda el modo oscuro y una referencia privada de participación en el ranking en `viva/{uid}/preferencias`. Si la cuenta no participa, los aciertos siguientes omiten la consulta del ranking. Si falta la referencia, el Aula comprueba el registro en Firestore. Solo una inscripción existente permite actualizar la puntuación pública. Los saldos y las compras siguen protegidos por las transacciones de Firestore.
+
+La pestaña reutiliza durante cinco minutos el menú y los diseños públicos. Las cuentas administradoras consultan la versión actual. Los datos privados quedan fuera de esta caché.
+
+Para probar las reglas de preferencias en local después de instalar las dependencias de `functions`, ejecuta `npx firebase emulators:exec --config firebase.test.json --only database --project demo-cultura-viva "node tests/realtime.cjs"`.
+
 ## 🔐 Administración y privacidad
 
 El panel cuenta **una ficha por cuenta registrada** en `registroEscolar/{uid}` mediante consultas de agregación. Las recargas y visitas repetidas no suman cuentas. El resumen se actualiza al abrir el panel, al pulsar **Actualizar** y al revisar solicitudes.
