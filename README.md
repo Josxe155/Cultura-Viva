@@ -94,7 +94,7 @@ Al añadir ejercicios, conserva los identificadores y las respuestas ya publicad
 
 El flujo [Publicar Cultura Viva](https://github.com/Josxe155/Cultura-Viva/actions/workflows/publicar.yml) se activa al subir a `main` cambios del sitio, Firebase, dependencias o del propio flujo. También admite ejecución manual. Primero ejecuta las pruebas y después solicita autorización a Google Cloud para publicar Hosting, reglas e índices de Firestore. Los cambios exclusivos del README quedan fuera del despliegue.
 
-La identidad de GitHub Actions debe estar autorizada para el repositorio, la rama y el flujo de publicación en Google Cloud. La cuenta de despliegue es `cv-publicar`. Para configurarla por primera vez, revisa el [script de autorización](scripts/autorizar-publicacion.sh) y sigue la [guía en Cloud Shell](https://console.cloud.google.com/cloudshell/open?project=cultura-viva-2026&cloudshell_git_repo=https%3A%2F%2Fgithub.com%2FJosxe155%2FCultura-Viva.git&cloudshell_tutorial=scripts%2Fpublicacion.md).
+La identidad de GitHub Actions debe estar autorizada para el repositorio, la rama y el flujo de publicación en Google Cloud. La cuenta de despliegue es `cv-publicar`. El [script de autorización](scripts/autorizar-publicacion.sh) documenta los permisos y la condición que restringe el acceso a este flujo.
 
 Usa estos comandos para publicar manualmente desde una sesión autorizada.
 
