@@ -155,7 +155,7 @@ export async function showCommitments(root, user, admin, active) {
     field.type = "checkbox";
     label.append(
       field,
-      " Mostrar mi nombre y mi foto de Google si está disponible",
+      " Mostrar mi nombre y mi foto de perfil si está disponible",
     );
     label.hidden = !user.displayName || user.displayName.length > 120;
   }

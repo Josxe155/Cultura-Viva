@@ -106,7 +106,7 @@ function formFor(parent, author, user, refresh, active) {
   append(
     parent,
     "p",
-    "Tu nombre, foto de Google y asignatura o profesión serán públicos al aprobarse el aporte.",
+    "Tu nombre, foto de perfil y asignatura o profesión serán públicos al aprobarse el aporte.",
   );
   const form = append(parent, "form");
   for (const [name, label, type, maxLength, required] of [

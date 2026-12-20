@@ -208,7 +208,7 @@ document
       if (!active()) return;
       invalidar("menu");
       resetForm();
-      status.textContent = "Página guardada en Firestore.";
+      status.textContent = "Página guardada.";
       status.className = "status success";
 
     } catch (error) {

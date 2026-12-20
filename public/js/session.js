@@ -152,7 +152,7 @@ export function watchSession(reset, ready) {
       menu.prepend(actions);
       account.append(shortcut);
     }
-    label.textContent = user ? "Cerrar sesión" : "Iniciar sesión";
+    label.textContent = user ? "Cerrar sesión" : "Iniciar sesión con Google";
     button.disabled = pending;
     button.hidden = pending;
     button.title = user

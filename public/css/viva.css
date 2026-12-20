@@ -512,3 +512,22 @@ dialog:has(.racha) {
   margin: 20px 0;
   overflow-wrap: anywhere;
 }
+
+@media (max-width: 560px) {
+  .nav-auth .nav-login span {
+    display: block;
+    white-space: normal;
+    max-width: 8em;
+    text-wrap: balance;
+    line-height: 1.16;
+  }
+}
+#vivi label:has(input[type="checkbox"]) {
+  display: block;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #90b4a6;
+  border-radius: 12px;
+  font-size: .92rem;
+  cursor: pointer;
+}

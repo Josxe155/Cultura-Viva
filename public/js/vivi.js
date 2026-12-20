@@ -89,7 +89,7 @@ export async function iniciar(user, active) {
     login(input, "Inicia sesión para escribir");
     return;
   }
-  input.innerHTML = `<form><label>Tu mensaje<textarea required rows="3" maxlength="900" placeholder="Evita nombres, direcciones y otros datos personales."></textarea></label><label hidden><input type="checkbox"> Quiero usar IA. El contexto reciente pasará temporalmente por Firebase y se enviará a Groq o, si falla, a OpenRouter. Estos servicios pueden conservar datos según sus políticas.</label><div class="utensilios"><button>Enviar</button><button type="button">Borrar conversación</button></div></form>`;
+  input.innerHTML = `<form><label>Tu mensaje<textarea required rows="3" maxlength="900" placeholder="Evita nombres, direcciones y otros datos personales."></textarea></label><label hidden><input type="checkbox"> Quiero usar IA. Acepto que servicios externos de IA procesen los últimos mensajes para responder. Pueden conservar datos según sus políticas. No compartas información personal.</label><div class="utensilios"><button>Enviar</button><button type="button">Borrar conversación</button></div></form>`;
   const field = input.querySelector("textarea"),
     check = input.querySelector("input"),
     [send, clear] = input.querySelectorAll("button");
@@ -109,21 +109,52 @@ export async function iniciar(user, active) {
     field.value = "";
     send.disabled = false;
   };
+  const availability = ref(db, "estadoVivi");
   const connected = async () => {
     try {
-      const time = (await get(ref(db, "estadoVivi"))).val();
+      const time = (await get(availability)).val();
       return time && Math.abs(Date.now() - time) < 90000;
     } catch {
       return false;
     }
   };
-  void connected().then((online) => {
-    if (online && active()) {
-      check.parentElement.hidden = false;
-      state.textContent =
-        "Vivi en línea · activa la IA si deseas conversar. Sin activar, se usa la guía local.";
-    }
+  let lastHeartbeat = 0;
+  const showAvailability = () => {
+    if (!active() || !state.isConnected || send.disabled) return;
+    const online = Math.abs(Date.now() - lastHeartbeat) < 90000;
+    check.parentElement.hidden = !online;
+    if (!online) check.checked = false;
+    state.textContent = !online
+      ? "Guía local · respuestas preparadas, sin IA en línea"
+      : check.checked
+        ? "Vivi · IA en línea"
+        : "Vivi está disponible. Activa la IA para conversar o usa la guía local.";
+  };
+  check.onchange = showAvailability;
+  let timeout;
+  const unsubscribe = onValue(
+    availability,
+    (snap) => {
+      if (!active() || !root.isConnected || !state.isConnected) return;
+      lastHeartbeat = Number(snap.val()) || 0;
+      showAvailability();
+      clearTimeout(timeout);
+      timeout = setTimeout(showAvailability, 91000);
+    },
+    () => {
+      lastHeartbeat = 0;
+      showAvailability();
+    },
+  );
+  const cleanup = new MutationObserver(() => {
+    if (state.isConnected && active()) return;
+    epoch++;
+    stop?.();
+    unsubscribe();
+    clearTimeout(timeout);
+    cleanup.disconnect();
   });
+  cleanup.observe(root, { childList: true });
   input.querySelector("form").onsubmit = async (e) => {
     e.preventDefault();
     const q = field.value.trim();
@@ -144,6 +175,7 @@ export async function iniciar(user, active) {
       return;
     }
     const current = ++epoch;
+    let cancel;
     send.disabled = true;
     state.textContent = "Vivi está escribiendo…";
     try {
@@ -167,7 +199,7 @@ export async function iniciar(user, active) {
           },
           reject,
         );
-        stop = () => {
+        stop = cancel = () => {
           unsub();
           clearTimeout(timer);
           reject(Error());
@@ -186,8 +218,8 @@ export async function iniciar(user, active) {
         state.textContent = "IA sin conexión";
       }
     } finally {
-      stop?.();
-      stop = null;
+      cancel?.();
+      if (stop === cancel) stop = null;
       void remove(channel).catch(() => {});
       if (current === epoch) send.disabled = false;
     }

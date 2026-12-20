@@ -77,7 +77,7 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
   const fieldsFrom = previous ?? draft;
   const guest = !user;
   root.innerHTML = `<h2 id="profile-title">Registro escolar</h2><p>${school}</p>
-    <p>${guest ? "Puedes explorar sin cuenta. Si luego inicias sesión con Google, estos datos se vincularán a tu registro escolar." : "Tu ficha se comparte con las dos cuentas administradoras."}</p>`;
+    <p>${guest ? "Puedes explorar sin cuenta. Si luego inicias sesión, estos datos se vincularán a tu registro escolar." : "Tu ficha se comparte con las dos cuentas administradoras."}</p>`;
   const form = append(root, "form");
   form.className = "school-form";
   if (role === "docente") {

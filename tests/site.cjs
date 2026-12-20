@@ -33,7 +33,7 @@ export const onValue=(path,fn)=>{
  listeners.set(path,fn);
  fn(snap(path));
  return ()=>listeners.delete(path);
-},onDisconnect=()=>{},remove=()=>{},getDatabase=()=>({}),ref=(db,path)=>path,get=async path=>snap(path),
+},onDisconnect=()=>({remove:async()=>{}}),remove=async path=>{delete localStorage[path]},getDatabase=()=>({}),ref=(db,path)=>path,get=async path=>snap(path),
 set=async(path,v)=>{localStorage[path]=JSON.stringify(v);listeners.get(path)?.(snap(path))};
 window.remoteUpdate=set;
 export const initializeApp=()=>({}), initializeAuth=()=>({authStateReady:async()=>{},currentUser:location.search.includes("guest")?null:testUser}),
@@ -92,10 +92,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(await p.getByLabel("Carrera de bachillerato", { exact: true }).locator("option").count(), 6);
     await p.getByLabel("Carrera de bachillerato", { exact: true }).selectOption("Química");
     await p.getByRole("button", { name: "Entrar a Cultura Viva" }).click();
-    await p.getByRole("button", { name: "Iniciar sesión", exact: true }).waitFor();
+    await p.getByRole("button", { name: "Iniciar sesión con Google", exact: true }).waitFor();
     assert.equal(await p.evaluate(() => localStorage["registroEscolar/entry"]), undefined);
     await p.reload();
-    await p.getByRole("button", { name: "Iniciar sesión", exact: true }).click();
+    await p.getByRole("button", { name: "Iniciar sesión con Google", exact: true }).click();
     await p.getByRole("button", { name: "Abrir mi perfil" }).waitFor();
     const entry = await p.evaluate(() => JSON.parse(localStorage["registroEscolar/entry"]));
     assert.equal(entry.especialidad, "Química");
@@ -111,7 +111,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByLabel("Nombre y apellido").fill("Docente de prueba");
     await p.getByLabel("Función en la institución").fill("Inspector");
     await p.getByRole("button", { name: "Entrar a Cultura Viva" }).click();
-    await p.getByRole("button", { name: "Iniciar sesión", exact: true }).waitFor();
+    await p.getByRole("button", { name: "Iniciar sesión con Google", exact: true }).waitFor();
     const draft = await p.evaluate(() => JSON.parse(sessionStorage["cv-registro-entrada"]));
     assert.deepEqual(draft, { rol: "docente", nombre: "Docente de prueba", funcion: "Inspector" });
     await p.evaluate(() => {
@@ -215,6 +215,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
               f +
               (f === "pagina.html" ? "?slug=test" : ""),
           );
+          if (f === "aula.html") await p.locator(".aula-summary .moneda").waitFor();
           await p.evaluate(async () => {
             await Promise.all([...document.images].map((img) => {
               img.loading = "eager";
@@ -354,7 +355,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       await p.evaluate(() =>
         window.changeUser({ uid: "anon", isAnonymous: true }),
       );
-      assert.equal(await p.innerText(".nav-login"), "Iniciar sesión");
+      assert.equal(await p.innerText(".nav-login"), "Iniciar sesión con Google");
       await p.evaluate(() =>
         window.changeUser({
           uid: "normal",
@@ -416,7 +417,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
         window.pendingProfileRead = null;
         await stale;
       });
-      assert.equal(await p.innerText(".nav-login"), "Iniciar sesión");
+      assert.equal(await p.innerText(".nav-login"), "Iniciar sesión con Google");
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
     }
     await p.goto("https://localhost/?editar=1&guest");
@@ -534,7 +535,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       );
       await p.evaluate(() => window.logout());
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
-      assert.equal(await p.innerText(".nav-login"), "Iniciar sesión");
+      assert.equal(await p.innerText(".nav-login"), "Iniciar sesión con Google");
       assert.equal(await p.locator(".site-card:visible").count(), 13);
       assert.ok((await p.locator("main .icon-card use").count()) > 0);
       console.log(width, "OK");
@@ -603,6 +604,21 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.goto('https://localhost/bienestar');
     await p.locator('#vivi textarea').fill('¿Cómo gano puntos?');await p.click('#vivi button:text-is("Enviar")');
     await p.locator('.charla strong').waitFor();
+    await p.evaluate(()=>window.remoteUpdate("estadoVivi",Date.now()));
+    const consent=p.locator("#vivi input[type=checkbox]");
+    await consent.check();
+    assert.doesNotMatch(await p.locator("main").innerText(),/Google|Firebase|Firestore|OpenRouter|Groq/i);
+    await p.locator("#vivi textarea").fill("¿Qué necesito para comprar mi terreno?");
+    await p.getByRole("button",{name:"Enviar",exact:true}).click();
+    await p.waitForFunction(()=>localStorage["consultasVivi/test"]);
+    await p.evaluate(()=>{
+      const {id}=JSON.parse(localStorage["consultasVivi/test"]);
+      return window.remoteUpdate("consultasVivi/test",{id,respuesta:"Necesitas **15 Puntos Viva**."});
+    });
+    await p.locator(".charla strong").filter({hasText:"15 Puntos Viva"}).last().waitFor();
+    await p.waitForFunction(()=>!localStorage["consultasVivi/test"]);
+    await p.getByRole("button",{name:"Borrar conversación"}).click();
+    assert.equal(await p.locator(".charla p").count(),0);
     await p.goto("https://localhost/estilo");
     await p.getByLabel("Mi respuesta").fill("Yo frenaría las burlas.");
     await p.getByRole("button",{name:"Guardar respuesta"}).click();

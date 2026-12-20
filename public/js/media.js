@@ -64,7 +64,7 @@ export function picker(label, onUpload) {
   input.type = "file";
   input.accept = "image/jpeg,image/png,image/webp";
   status.setAttribute("role", "status");
-  status.textContent = "Al elegirla se publicará en Firestore.";
+  status.textContent = "Al elegirla se guardará como imagen pública.";
   title.append(input);
   box.append(title, status);
   input.onchange = async () => {

@@ -37,8 +37,8 @@ export function watchPrivatePanel(open, reset = () => {}) {
     },
     (user, admin, active) => {
       if (!admin) {
-        if (user) denied.querySelector(".callout").textContent = "Esta cuenta no está autorizada. Usa una cuenta administradora de Google.";
-        else denied.querySelector(".callout").textContent = "Inicia sesión con una cuenta administradora de Google.";
+        if (user) denied.querySelector(".callout").textContent = "Esta cuenta no está autorizada. Usa una cuenta administradora.";
+        else denied.querySelector(".callout").textContent = "Inicia sesión con una cuenta administradora.";
         denied.hidden = false;
         return;
       }

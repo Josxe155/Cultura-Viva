@@ -68,15 +68,9 @@ export async function signInWithGoogle() {
 export function authErrorMessage(error) {
   if (error?.code === "auth/popup-closed-by-user")
     return "Inicio de sesión cancelado.";
-  if (error?.code === "auth/unauthorized-domain")
-    return "Este dominio no está autorizado en Firebase Authentication. Agrega cultura-viva-ec.web.app en Dominios autorizados.";
-  if (error?.code === "auth/operation-not-allowed")
-    return "Activa Google en Firebase Console > Authentication > Proveedores de acceso.";
-  if (error?.code === "auth/configuration-not-found")
-    return "Firebase Authentication aún no está inicializado. Pulsa Get started en Firebase Console > Authentication y activa Google.";
-  if (error?.code === "auth/invalid-api-key")
-    return "La clave web de Firebase no es válida para este proyecto.";
-  return `No se pudo iniciar sesión con Google (${error?.code || "error desconocido"}).`;
+  if (error?.code === "auth/network-request-failed")
+    return "Revisa tu conexión e intenta iniciar sesión otra vez.";
+  return "No se pudo iniciar sesión con Google. Vuelve a intentarlo en unos minutos.";
 }
 
 export async function isAdmin(user) {
