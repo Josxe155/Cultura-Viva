@@ -24,7 +24,8 @@ import {
 const nav = document.querySelector("#siteNav");
 const hamburger = document.querySelector("#hamb");
 const academicLinks = [
-  ["Valora tu vida · Vivi", "/bienestar.html"],
+  ["Vivi", "/vivi"],
+  ["Valora tu vida", "/bienestar.html"],
   ["Estilo personal", "/estilo.html"],
   ["Aportes de docentes", "/aportes"],
   ["Invierno", "/invierno.html"],
@@ -890,7 +891,7 @@ watchSession(
         console.warn("No se pudo leer el diseño", error);
         return false;
       });
-    if (admin && pageReady && !document.querySelector("#aulaApp, #aporteContenido")) {
+    if (admin && pageReady && !document.querySelector("#aulaApp, #aporteContenido, #vivi")) {
       buildEditor(designReady, active);
       const url = new URL(location.href);
       if (url.searchParams.get("editar") === "1") {

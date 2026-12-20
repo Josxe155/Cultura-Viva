@@ -25,7 +25,7 @@ export function watchSession(reset, ready) {
   const links = document.createElement("div");
   links.className = "quick-links";
   links.innerHTML =
-    '<a href="/">Inicio</a><a href="/aula">Aula</a><a href="/recursos">Recursos</a>';
+    '<a href="/">Inicio</a><a href="/aula">Aula</a><a href="/recursos">Recursos</a><a href="/vivi">Vivi</a>';
   const account = document.createElement("div");
   account.className = "nav-auth";
   header.querySelector(".header-actions")?.remove();
@@ -232,7 +232,7 @@ export function watchSession(reset, ready) {
         );
         if (!(await profile.completed) || !active()) return;
       } else {
-        entry = document.querySelector("#vivi") ? null : guestEntry();
+        entry = document.querySelector('#vivi, [data-topic="bienestar"]') ? null : guestEntry();
         if (entry) await entry.completed;
         if (!active()) return;
       }

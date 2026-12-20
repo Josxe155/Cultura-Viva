@@ -62,20 +62,40 @@ function message(log, str, mine = false) {
     if (!line.textContent.trim())
       line.textContent = "¿Podrías formular la pregunta de otra manera?";
   }
+  const author = document.createElement("b");
+  author.className="autor-chat";
+  author.textContent=mine?"Tú":"Vivi";
+  line.prepend(author);
   log.append(line);
   log.scrollTop = log.scrollHeight;
 }
 export async function iniciar(user, active) {
   const root = document.querySelector("#vivi");
-  root.innerHTML = `<p class="eyebrow">CULTURA VIVA · ASISTENTE</p><h2>Hola, soy Vivi 🌿</h2><p>La IA puede equivocarse. Si necesitas atención urgente, busca ayuda humana. <a href="#ayuda">Ver contactos</a></p>
- <p class="estado">Guía local · respuestas preparadas, sin IA en línea</p><div class="charla" role="log"></div><div class="utensilios"></div><div class="entrada"></div>`;
+  root.innerHTML = `
+    <div class="chat-top">
+      <svg class="avatar-vivi" viewBox="0 0 56 56" aria-hidden="true">
+        <circle cx="28" cy="28" r="28" fill="#a5f1e3"/>
+        <path d="M28 23Q29 8 43 9Q41 20 28 21Q15 21 14 12Q24 10 28 23" fill="#087650"/>
+        <path d="M12 34Q12 20 28 20T44 34Q44 46 28 46Q24 46 21 45L14 48L15 41Q12 38 12 34" fill="#fff"/>
+        <path d="M22 31v2m12-2v2m-9 4q3 4 6 0" stroke="#104638" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+      </svg>
+      <div><h1>Vivi</h1><p class="estado" role="status">Guía de Cultura Viva</p></div>
+      <a href="/bienestar#ayuda" class="chat-help">Ayuda</a>
+      <button class="limpiar" type="button" title="Borrar conversación" aria-label="Borrar conversación">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
+      </button>
+    </div>
+    <div class="charla" role="log" tabindex="0" aria-label="Conversación"></div>
+    <div class="chat-base">
+      <div class="sugeridas" aria-label="Preguntas rápidas"></div>
+      <div class="entrada"></div>
+      <small>Vivi puede equivocarse. Evita compartir datos personales.</small>
+    </div>`;
   const log = root.querySelector(".charla"),
     input = root.querySelector(".entrada"),
+    clear = root.querySelector(".limpiar"),
     state = root.querySelector(".estado");
-  message(
-    log,
-    "Puedo orientarte sobre Cultura Viva o ayudarte a encontrar apoyo. ¿Por dónde empezamos?",
-  );
+  message(log,"¡Hola! Soy Vivi 🌿 Puedo ayudarte con Cultura Viva o escucharte si necesitas hablar. ¿Qué tienes en mente?");
   for (const [q, , a] of guia) {
     const b = document.createElement("button");
     b.textContent = q;
@@ -83,16 +103,33 @@ export async function iniciar(user, active) {
       message(log, q, true);
       message(log, a);
     };
-    root.querySelector(".utensilios").append(b);
+    root.querySelector(".sugeridas").append(b);
   }
   if (!user) {
+    state.textContent="Guía · Preguntas rápidas";
+    clear.onclick=()=>log.replaceChildren();
     login(input, "Inicia sesión para escribir");
     return;
   }
-  input.innerHTML = `<form><label>Tu mensaje<textarea required rows="3" maxlength="900" placeholder="Evita nombres, direcciones y otros datos personales."></textarea></label><label hidden><input type="checkbox"> Quiero usar IA. Acepto que servicios externos de IA procesen los últimos mensajes para responder. Pueden conservar datos según sus políticas. No compartas información personal.</label><div class="utensilios"><button>Enviar</button><button type="button">Borrar conversación</button></div></form>`;
+  input.innerHTML = `<form>
+    <label hidden><input type="checkbox"> Usar IA. Acepto que servicios externos procesen mis últimos mensajes y puedan conservarlos según sus políticas.</label>
+    <div class="escribir"><textarea aria-label="Tu mensaje" required rows="1" maxlength="900" placeholder="Escribe un mensaje…"></textarea>
+      <button type="submit" aria-label="Enviar" title="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h14"/></svg><span>Enviar</span></button>
+    </div>
+  </form>`;
   const field = input.querySelector("textarea"),
     check = input.querySelector("input"),
-    [send, clear] = input.querySelectorAll("button");
+    send = input.querySelector("button");
+  field.oninput=()=>{
+    field.style.height="auto";
+    field.style.height=Math.min(field.scrollHeight,100)+"px";
+  };
+  field.onkeydown=e=>{
+    if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){
+      e.preventDefault();
+      if(!send.disabled)field.form.requestSubmit();
+    }
+  };
   const db = getDatabase(app, url),
     channel = ref(db, "consultasVivi/" + user.uid);
   let history = [],
@@ -104,9 +141,10 @@ export async function iniciar(user, active) {
     history = [];
     state.textContent = check.checked
       ? "Vivi · IA"
-      : "Guía local · respuestas preparadas";
+      : "Guía local";
     log.replaceChildren();
     field.value = "";
+    field.style.height="auto";
     send.disabled = false;
   };
   const availability = ref(db, "estadoVivi");
@@ -125,10 +163,10 @@ export async function iniciar(user, active) {
     check.parentElement.hidden = !online;
     if (!online) check.checked = false;
     state.textContent = !online
-      ? "Guía local · respuestas preparadas, sin IA en línea"
+      ? "Guía local · IA sin conexión"
       : check.checked
-        ? "Vivi · IA en línea"
-        : "Vivi está disponible. Activa la IA para conversar o usa la guía local.";
+        ? "IA en línea"
+        : "Guía local · IA disponible";
   };
   check.onchange = showAvailability;
   let timeout;
@@ -160,6 +198,7 @@ export async function iniciar(user, active) {
     const q = field.value.trim();
     if (!q || !active() || send.disabled) return;
     field.value = "";
+    field.style.height="auto";
     message(log, q, true);
     if (crisis.test(q)) {
       message(log, help);
@@ -208,7 +247,7 @@ export async function iniciar(user, active) {
       if (current !== epoch || !active()) return;
       message(log, reply);
       history = [...messages, { role: "assistant", content: reply }];
-      state.textContent = "Vivi · IA en línea";
+      state.textContent = "IA en línea";
     } catch {
       if (current === epoch && active()) {
         message(

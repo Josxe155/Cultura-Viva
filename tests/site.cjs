@@ -602,8 +602,21 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.evaluate(()=>window.remoteUpdate("viva/test/preferencias/noche",false));
     assert.equal(await p.locator("html.noche").count(),0);
     await p.goto('https://localhost/bienestar');
-    await p.locator('#vivi textarea').fill('¿Cómo gano puntos?');await p.click('#vivi button:text-is("Enviar")');
+    assert.equal(await p.locator('#vivi').count(),0);
+    await p.locator('#chat-vivi a').click();
+    await p.waitForURL('https://localhost/vivi');
+    await p.locator('#hamb').click();
+    await p.locator('#siteNav a[href="/vivi"]').waitFor();
+    await p.locator('#hamb').click();
+    await p.locator('#vivi textarea').fill('¿Cómo gano puntos?');await p.click('#vivi button[type=submit]');
     await p.locator('.charla strong').waitFor();
+    for(const width of [360,1280]){
+      await p.setViewportSize({width,height:720});
+      const mine=await p.locator('.charla .propio').first().boundingBox();
+      const vivi=await p.locator('.charla p').first().boundingBox();
+      assert.ok(mine.x>vivi.x);
+      assert.ok(await p.locator('#vivi textarea').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
+    }
     await p.evaluate(()=>window.remoteUpdate("estadoVivi",Date.now()));
     const consent=p.locator("#vivi input[type=checkbox]");
     await consent.check();

@@ -1,0 +1,81 @@
+body.chat-page {
+  height:100vh;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  background:#e9f3ef;
+}
+.chat-page>header{flex:none}
+.chat-page #main{
+  flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1fr);
+  padding:clamp(12px,3vh,32px) 16px;
+  background:radial-gradient(ellipse at left top,#dcf4f6,transparent 63%),#edf5ef;
+}
+#vivi{
+  --panel:white;--text:#123e37;--muted:#476b65;--edge-chat:#d7e9e3;--board:#f3f9f7;
+  width:min(100%,940px);min-width:0;margin:auto;height:100%;
+  border:1px solid var(--edge-chat);border-radius:26px;background:var(--panel);
+  box-shadow:0 16px 44px #0a4b3812;overflow:hidden;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);
+  color:var(--text);
+}
+#vivi .chat-top,#vivi .escribir,#vivi .sugeridas{display:flex;align-items:center;gap:12px}
+#vivi .chat-top{padding:14px 22px;border-bottom:1px solid var(--edge-chat)}
+#vivi .avatar-vivi{width:48px;flex:none}
+#vivi h1{font:800 1.32rem/1.2 Nunito,sans-serif;letter-spacing:-.02em;margin:0;color:var(--text)}
+#vivi .estado{font-size:.84rem;color:var(--muted);margin:3px 0 0;font-weight:700;line-height:1.2}
+#vivi button,#vivi .chat-help{font:800 .92rem Nunito,sans-serif;cursor:pointer;color:var(--text);border:0;background:transparent;padding:0}
+#vivi .chat-help{margin-left:auto;text-decoration:underline;text-underline-offset:4px}
+#vivi .limpiar{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;flex:none}
+#vivi .limpiar:hover{background:#c82b261a;color:#bf2828}
+#vivi button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#vivi .charla{
+  background:radial-gradient(#70aaa32b .9px,transparent 1px) 0 0/18px 18px,var(--board);
+  max-height:none;min-height:0;padding:clamp(16px,3vw,32px);gap:16px;overscroll-behavior:contain;
+}
+#vivi .charla p{
+  flex:none;max-width:min(80%,57ch);background:#dcf6fb;border:1px solid #abe2ed;
+  color:#103c47;line-height:1.52;padding:12px 17px 14px;
+  border-radius:5px 20px 20px 20px;box-shadow:0 3px 6px #15434906;
+}
+#vivi .autor-chat{display:block;font:900 .82rem Nunito,sans-serif;color:#006779;margin-bottom:3px}
+#vivi .charla .propio{background:#08774b;color:#fff;border-color:#08774b;border-radius:20px 5px 20px 20px}
+#vivi .propio .autor-chat{color:#bdffda}
+#vivi .chat-base{padding:14px 20px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--edge-chat);background:var(--panel)}
+#vivi .sugeridas{overflow:auto;gap:8px;padding:3px 0 10px;scrollbar-width:thin}
+#vivi .sugeridas button{flex:none;font-size:.83rem;padding:7px 13px;border-radius:24px;border:1px solid var(--edge-chat)}
+#vivi .sugeridas button:hover{border-color:#22ad88;background:var(--board)}
+#vivi .entrada form{margin:0;display:block}
+#vivi .entrada label{padding:3px 0 9px;margin:0;line-height:1.35;border:0;color:var(--muted);font-size:.82rem}
+#vivi .entrada input{accent-color:#08774b;margin:0 5px 0 0;width:17px;height:17px}
+#vivi .escribir{padding:6px 7px 6px 16px;background:var(--board);border-radius:22px;border:1px solid var(--edge-chat)}
+#vivi .escribir:focus-within{border-color:#068359;box-shadow:0 0 0 2px #05966922}
+#vivi textarea{font:600 1rem/1.45 Nunito,sans-serif;flex:1;min-width:0;padding:0;min-height:24px;max-height:100px;resize:none;outline:none;background:transparent!important;border:none;box-shadow:none;color:var(--text)}
+#vivi textarea::placeholder{color:var(--muted)}
+#vivi button[type=submit],#vivi .entrada>.btn{
+  display:flex;align-items:center;gap:7px;border-radius:18px;background:#08774b!important;color:white!important;padding:11px 16px;margin:auto;
+}
+#vivi button[type=submit]:disabled{opacity:.6;cursor:wait}
+#vivi small{display:block;color:var(--muted);text-align:center;margin-top:9px;font-size:.78rem;line-height:1.25}
+.noche #vivi{--panel:#132a26;--board:#0f201f;--text:#effffb;--muted:#c1dad5;--edge-chat:#34514a}
+.noche #vivi .charla p:not(.propio){background:#113d49!important;border-color:#15869c}
+.noche #vivi .autor-chat{color:#8eeaf4}
+.noche #vivi .propio .autor-chat{color:#bafadc}
+@media(max-width:660px){
+  .chat-page #main{padding:0}
+  #vivi{border:0;border-radius:0}
+  #vivi .chat-top,#vivi .chat-base{padding:10px 13px}
+  #vivi .chat-top{gap:9px}
+  #vivi .avatar-vivi{width:40px}
+  #vivi .estado{font-size:.74rem}
+  #vivi .charla p{max-width:86%;font-size:.96rem;padding:10px 13px}
+  #vivi button[type=submit]{padding:11px}
+  #vivi button[type=submit] span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #vivi .chat-base{padding-bottom:max(10px,env(safe-area-inset-bottom))}
+}
+@media(max-height:560px){
+  #vivi .sugeridas:has(+ .entrada form:focus-within),#vivi small{display:none}
+  #vivi .chat-top,#vivi .chat-base{padding-block:5px}
+  .chat-page #main{padding-block:0}
+  #vivi .charla{padding-block:8px}
+}

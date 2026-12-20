@@ -53,7 +53,7 @@ Ganas cinco Puntos Viva al resolver un ejercicio nuevo. El primer acierto de cad
 
 ### 💚 Vivi y bienestar
 
-[Valora tu vida](https://cultura-viva-ec.web.app/bienestar) contiene ayuda humana y una guía local que funciona sin claves. Para activar la conversación generativa, el proceso de [Vivi](functions/vivi.cjs) debe estar en ejecución en un equipo de confianza. Firebase Hosting solo distribuye la interfaz.
+Abre el [chat de Vivi](https://cultura-viva-ec.web.app/vivi) desde el menú principal o desde [Valora tu vida](https://cultura-viva-ec.web.app/bienestar). El enlace **Ayuda** del chat te lleva a los recursos de apoyo humano. La guía local funciona sin claves. Para activar la conversación generativa, el proceso de [Vivi](functions/vivi.cjs) debe estar en ejecución en un equipo de confianza. Firebase Hosting solo distribuye la interfaz.
 
 Usa Node.js 22 e instala las dependencias con `npm ci --prefix functions`. Configura las credenciales privadas de Firebase mediante Application Default Credentials con acceso a Realtime Database. Conserva las credenciales fuera del repositorio y de la carpeta pública. Define `GROQ_API_KEY` y `OPENROUTER_API_KEY` en el entorno privado y ejecuta `node functions/vivi.cjs`. Usa únicamente planes gratuitos. Para probar el cambio de proveedor sin consumir cuotas, ejecuta `node tests/vivi.cjs`.
 
