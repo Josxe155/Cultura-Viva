@@ -1,4 +1,4 @@
-import { allGrades, canChooseCareer, currentGrade } from "/js/cursos-escolares.mjs?v=cursos1";
+import { schoolCourses, canChooseCareer, currentGrade } from "/js/cursos-escolares.mjs?v=cursos1";
 import { googlePhoto, supportedPhoto } from "/js/google-photo.js?v=perfil-foto1";
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
@@ -88,12 +88,18 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
     form.elements.funcion.value = fieldsFrom?.funcion || "";
   } else {
     form.innerHTML = `<label>Curso<select name="curso" aria-label="Curso" required><option value="">Elige tu curso</option>
-      ${allGrades.map((grade) => `<option>${grade}</option>`).join("")}<option>Bachillerato terminado</option></select></label>
+      ${schoolCourses.map(({ name }) => `<option>${name}</option>`).join("")}</select></label>
       <label hidden>Carrera de bachillerato<select name="especialidad" aria-label="Carrera de bachillerato"><option value="">Elige tu carrera</option>
       ${specialties.map((name) => `<option>${name}</option>`).join("")}</select></label>`;
     const grade = form.elements.curso;
     const specialty = form.elements.especialidad;
+    // Conserva la situación de quienes ya terminaron al confirmar su edad.
+    if (previous?.curso === "Bachillerato terminado") {
+      grade.parentElement.hidden = true;
+      grade.add(new Option(previous.curso, previous.curso));
+    }
     grade.value = fieldsFrom?.curso || "";
+    if (grade.selectedIndex < 0) grade.value = "";
     specialty.value = fieldsFrom?.especialidad || "";
     const updateGrade = () => {
       const bachillerato = grade.value.endsWith("Bachillerato");

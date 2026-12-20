@@ -65,6 +65,9 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     assert.equal(await p.getByRole("button", { name: "Iniciar sesión" }).count(), 0);
     await p.getByText("Estudiante", { exact: true }).click();
     await p.getByRole("button", { name: "Continuar", exact: true }).click();
+    const levels = ["Octavo", "Noveno", "Décimo", "Primero de Bachillerato",
+      "Segundo de Bachillerato", "Tercero de Bachillerato"];
+    assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso", ...levels]);
     await p.getByLabel("Curso", { exact: true }).selectOption("Noveno");
     assert.equal(await p.getByLabel("Carrera de bachillerato", { exact: true }).isVisible(), false);
     await p.getByLabel("Curso", { exact: true }).selectOption("Primero de Bachillerato");
@@ -117,8 +120,6 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     assert.equal(currentGrade({ ...base, curso: "Séptimo", edadInicial: 12 }, after), "Octavo");
     assert.equal(currentGrade({ ...base, edadInicial: 12 }, before), null);
     assert.equal(currentGrade({ ...base, edadInicial: 12 }, after), "Octavo");
-    const levels = ["Octavo", "Noveno", "Décimo", "Primero de Bachillerato",
-      "Segundo de Bachillerato", "Tercero de Bachillerato"];
     levels.forEach((curso, index) => {
       const record = { ...base, curso, edadInicial: 13 + index };
       assert.equal(currentGrade(record, before), curso);
@@ -130,7 +131,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     assert.equal(currentGrade(base, new Date("2031-08-01")), null);
     await p.click(".cv-avatar-link");
     await p.getByText("Confirmar edad y curso").click();
-    await p.getByLabel("Curso", { exact: true }).selectOption("Séptimo");
+    assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso", ...levels]);
+    await p.getByLabel("Curso", { exact: true }).selectOption("Octavo");
     await p.getByLabel("Edad actual en años").fill("12");
     await p.getByLabel("Confirmo que mi edad y curso son correctos.").check();
     await Promise.all([p.waitForEvent("load"), p.getByText("Guardar registro").click()]);
