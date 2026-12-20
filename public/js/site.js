@@ -252,11 +252,29 @@ function safeImageUrl(value) {
   }
 }
 
+const topicVideo = document.querySelector("main > [data-topic-media]");
+const topicNavigation = ".topic-video-link,[data-topic-media]";
+
+function restoreTopicVideo(main) {
+  if (!topicVideo || topicVideo.isConnected) return;
+  main.querySelectorAll("[data-topic-media]").forEach((copy) => copy.remove());
+  const hero = main.querySelector(".page-hero");
+  if (hero) hero.after(topicVideo);
+  else main.prepend(topicVideo);
+}
+
+function topicLayout(main) {
+  if (!main.contains(topicVideo)) return main.innerHTML;
+  const draft = main.cloneNode(true);
+  draft.querySelector("[data-topic-media]")?.remove();
+  return draft.innerHTML;
+}
+
 function zoneFor(element) {
   if (
     element.closest(
       ".header-actions,.visual-editor,#siteNav,.nav-auth,.quick-links,.hamb,.gjs-shell",
-    )
+    ) || element.closest(topicNavigation)
   )
     return null;
   const root = element.closest("header,footer,main");
@@ -268,7 +286,9 @@ function zoneFor(element) {
   while (current && current !== root) {
     const parent = current.parentElement;
     if (!parent) return null;
-    indexes.unshift(Array.prototype.indexOf.call(parent.children, current));
+    // El contenido nuevo no cambia las posiciones de las ediciones anteriores.
+    const siblings = [...parent.children].filter((child) => !child.matches(topicNavigation));
+    indexes.unshift(siblings.indexOf(current));
     current = parent;
   }
   return { zone, key: `${zone}:${indexes.join(".")}` };
@@ -346,6 +366,7 @@ async function loadOverrides(active) {
       main.firstElementChild.replaceWith(template.content);
     } else if (template.content.childElementCount) {
       main.replaceChildren(template.content);
+      restoreTopicVideo(main);
     }
     applyGrapesCss(pageId, pageSnapshot.data().gjsCss || "");
   }
@@ -604,7 +625,7 @@ function buildEditor(designReady, active) {
           storageManager: false,
           allowScripts: false,
           assetManager: { upload: false },
-          components: cleanMarkup(layoutSource(main.innerHTML)),
+          components: cleanMarkup(layoutSource(topicLayout(main))),
           panels: { defaults: [] },
           i18n: { detectLocale: false, locale: "es", messages: { es } },
           showOffsets: false,
@@ -792,6 +813,7 @@ function buildEditor(designReady, active) {
       Object.assign(globalOverrides, { logoUrl, faviconUrl });
       Object.assign(pageOverrides, { gjsHtml: html, gjsCss: css });
       main.innerHTML = html;
+      restoreTopicVideo(main);
       setupTopics();
       applyGrapesCss(pageId, css);
       document

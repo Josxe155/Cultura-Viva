@@ -729,3 +729,101 @@ body#inicio:focus { outline: none; }
   color: var(--deep);
   background: #fff;
 }
+
+/* Temas y videos educativos */
+.topic-page {
+  --topic-ink: #104b3c;
+  --topic-paper: #eff6eb;
+  --topic-edge: #d8e7d9;
+}
+.topic-page:is([data-topic="invierno"], [data-topic="recursos"], [data-topic="uniforme"]) {
+  --topic-ink: #1c5270;
+  --topic-paper: #edf5f9;
+  --topic-edge: #d8e6ee;
+}
+.topic-page:is([data-topic="navidad"], [data-topic="festividades"], [data-topic="pirotecnia"]) {
+  --topic-ink: #70461f;
+  --topic-paper: #f9f1e0;
+  --topic-edge: #ecdfc5;
+}
+.topic-page[data-topic="embarazo"] {
+  --topic-ink: #703a61;
+  --topic-paper: #f6edf4;
+  --topic-edge: #eadce8;
+}
+.topic-page .topic-hero {
+  background: radial-gradient(ellipse at 100% 100%, var(--topic-edge), transparent 57%), var(--topic-paper);
+  border-bottom: 1px solid var(--topic-edge);
+  padding-block: clamp(32px, 6.5vw, 78px);
+}
+.topic-page .topic-hero .wrap {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: center;
+  row-gap: 9px;
+}
+.topic-page .topic-hero h1 { color: var(--topic-ink); margin-block: 0 5px; }
+.topic-page .topic-hero .eyebrow { color: var(--topic-ink); margin: 0; }
+.topic-page .topic-hero .cv-section-image { grid-row: 1 / span 4; }
+.topic-video-link {
+  justify-self: start;
+  align-self: start;
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  color: #fff;
+  background: var(--topic-ink);
+  padding: 8px 14px;
+  border-radius: 999px;
+  margin-top: 10px;
+  font-weight: 850;
+  text-decoration: none;
+}
+.topic-video-link:hover { filter: brightness(1.15); }
+.topic-video {
+  display: grid;
+  grid-template-columns: minmax(0, .72fr) minmax(0, 1.45fr);
+  grid-template-areas: "copy player" "transcript player";
+  align-content: center;
+  gap: 18px clamp(18px, 4vw, 48px);
+  margin-block: 24px 16px;
+  padding: clamp(18px, 3vw, 34px);
+  background: #fffefa;
+  border: 1px solid var(--topic-edge);
+  border-radius: 24px;
+  box-shadow: 0 10px 34px #103d340c;
+  scroll-margin-top: 10px;
+}
+.topic-video-info { grid-area: copy; align-self: end; }
+.topic-video-info h2 {
+  color: var(--topic-ink);
+  font: 650 clamp(1.5rem, 2.6vw, 2.25rem)/1.18 var(--display);
+  text-wrap: balance;
+  margin: 8px 0;
+}
+.topic-video-info p { margin: 0; color: #435c54; }
+.topic-video-info .topic-video-type { color: var(--topic-ink); font-size: .85rem; font-weight: 850; }
+.topic-video-player { grid-area: player; align-self: center; min-width: 0; }
+.topic-video-player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16/9;
+  border-radius: 14px;
+  background: #12362f;
+  overflow: hidden;
+}
+.topic-video-transcript { grid-area: transcript; align-self: start; color: #374e47; }
+.topic-video-transcript summary { color: var(--topic-ink); font-weight: 850; cursor: pointer; }
+.topic-video-transcript p { margin: 10px 0 0; font-size: .9rem; }
+.topic-page .card { border-color: var(--topic-edge); background: #fffefa; }
+.topic-page .card h3 { color: var(--topic-ink); }
+@media (max-width: 680px) {
+  .topic-page .topic-hero h1 { margin-block: 7px 12px; }
+  .topic-page .topic-hero .cv-section-image { margin-top: 18px; }
+  .topic-video {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "copy" "player" "transcript";
+    gap: 12px;
+    margin-block: 18px 8px;
+  }
+}
