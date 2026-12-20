@@ -540,3 +540,36 @@ body:has(.cv-profile[open]){overflow:hidden}
 #commitmentList { margin-block: 1rem; }
 #previousCommitments { margin-top: 1.5rem; }
 #previousCommitments summary { cursor: pointer; font-weight: 800; }
+
+.school-details dd { display: flex; align-items: center; gap: 8px; }
+.school-details dd > span:last-child { min-width: 0; }
+.school-detail-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  flex: none;
+  border-radius: 8px;
+  color: var(--school-ink);
+  background: #fff;
+}
+.school-detail-icon svg { width: 20px; height: 20px; }
+.editor-page-links {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.editor-page-links a {
+  display: block;
+  height: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--deep);
+  background: #f3f8f4;
+  font-weight: 800;
+}
+.editor-page-links a:hover { background: #e7f4eb; }

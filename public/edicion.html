@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#087a36">
+  <title>Edición del sitio | Cultura Viva</title>
+  <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/styles.css?v=edicion1"><link rel="stylesheet" href="/css/theme.css?v=edicion1">
+</head>
+<body>
+  <header>
+    <a class="brand" href="/"><img src="/assets/logo.svg?v=2" alt=""><span><strong>Cultura Viva</strong><small>Edición del sitio</small></span></a>
+    <button class="hamb" id="hamb" aria-label="Abrir menú" aria-expanded="false"><svg class="hamb-icon" aria-hidden="true"><use href="/assets/icons.svg?v=edicion1#menu"></use></svg></button>
+    <nav id="siteNav" aria-label="Principal"><a href="/">Inicio</a><a href="/recursos">Recursos</a></nav>
+  </header>
+  <main id="main">
+    <section class="page-hero" data-panel-heading id="editingHeading" hidden><div class="wrap"><p class="eyebrow">CULTURA VIVA</p><h1>Edición del sitio</h1><p>Abre el editor visual de una sección o crea y modifica páginas de contenido.</p></div></section>
+    <section class="section wrap admin-grid" data-panel-content id="editingPanel" hidden>
+      <section class="admin-section admin-wide">
+        <h2>Editor visual</h2>
+        <ul class="editor-page-links">
+            <li><a href="/?editar=1">Portada</a></li>
+            <li><a href="/valores?editar=1">Valores y principios</a></li>
+            <li><a href="/uniforme?editar=1">Uniforme escolar</a></li>
+            <li><a href="/festividades?editar=1">Festividades</a></li>
+            <li><a href="/reciclaje?editar=1">Reciclaje</a></li>
+            <li><a href="/convivencia?editar=1">Convivencia</a></li>
+            <li><a href="/recursos?editar=1">Recursos educativos</a></li>
+            <li><a href="/invierno?editar=1">Invierno</a></li>
+            <li><a href="/embarazo?editar=1">Prevención adolescente</a></li>
+            <li><a href="/navidad?editar=1">Navidad</a></li>
+            <li><a href="/pirotecnia?editar=1">Pirotecnia</a></li>
+            <li><a href="/areas?editar=1">Áreas públicas</a></li>
+            <li><a href="/compromiso?editar=1">Encabezado de compromisos</a></li>
+            <li><a href="/contacto?editar=1">Contacto</a></li>
+        </ul>
+      </section>
+      <section class="admin-section admin-wide">
+        <h2 id="formHeading">Crear página</h2>
+        <form class="form" id="pageForm">
+          <label for="pageSlug">Dirección corta</label><input id="pageSlug" maxlength="60" pattern="[a-z0-9\-]+" placeholder="mi-pagina" required>
+          <button type="button" class="auth-button" id="openPage">Abrir página por dirección</button>
+          <label for="pageTitle">Título</label><input id="pageTitle" maxlength="120" required>
+          <label for="pageDescription">Descripción</label><textarea id="pageDescription" rows="3" maxlength="3000"></textarea>
+          <label for="pageImage">URL de imagen HTTPS (opcional)</label><input id="pageImage" type="url" placeholder="https://...">
+          <label>Bloques de contenido</label>
+          <div class="block-builder-actions"><button class="auth-button" id="addTextBlock" type="button">Añadir texto</button><button class="auth-button" id="addImageBlock" type="button">Añadir imagen</button></div>
+          <div id="pageBlocks" class="page-block-list" aria-live="polite"></div>
+          <label class="check-label"><input id="pagePublished" type="checkbox" checked> Publicada</label>
+          <div class="row-actions"><button class="btn" id="savePage" type="submit">Crear página</button><button class="auth-button" id="cancelEdit" type="button" hidden>Cancelar edición</button></div>
+          <p id="pageStatus" class="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </section>
+    <section class="section wrap" data-panel-denied id="editingDenied" hidden><p class="callout">Para editar el sitio, inicia sesión con una cuenta de Google autorizada.</p></section>
+  </main>
+  <script type="module" src="/js/edicion.js?v=edicion1"></script>
+</body>
+</html>

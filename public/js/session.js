@@ -1,5 +1,5 @@
-import { decorateNavigation } from "/js/icons.js?v=panel1";
-import { guestEntry, profileSession } from "/js/profile.js?v=panel1";
+import { decorateNavigation } from "/js/icons.js?v=edicion1";
+import { guestEntry, profileSession } from "/js/profile.js?v=edicion1";
 import {
   auth,
   authErrorMessage,
@@ -7,7 +7,7 @@ import {
   persistentSession,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js?v=panel1";
+} from "/js/firebase-client.js?v=edicion1";
 import {
   onAuthStateChanged,
   signOut,
@@ -175,12 +175,16 @@ export function watchSession(reset, ready) {
       : false;
     if (!active()) return;
     profile?.setAdmin(admin);
-    if (admin && !document.querySelector("#adminPanel")) {
-      const a = document.createElement("a");
-      a.href = "/admin";
-      a.textContent = "Administrar";
-      a.dataset.adminLink = "";
-      menu.prepend(a);
+    if (admin) {
+      const currentRoute = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
+      for (const [href, label] of [["/edicion", "Edición del sitio"], ["/admin", "Administración escolar"]]) {
+        if (currentRoute === href) continue;
+        const a = document.createElement("a");
+        a.href = href;
+        a.textContent = label;
+        a.dataset.adminLink = "";
+        menu.prepend(a);
+      }
       decorateNavigation(menu);
     }
     await ready(user, admin, active);

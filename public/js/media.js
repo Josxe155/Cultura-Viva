@@ -1,4 +1,4 @@
-import { db } from "/js/firebase-client.js?v=panel1";
+import { db } from "/js/firebase-client.js?v=edicion1";
 import {
   doc,
   getDoc,

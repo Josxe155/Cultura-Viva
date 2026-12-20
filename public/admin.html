@@ -6,42 +6,22 @@
   <meta name="theme-color" content="#087a36">
   <title>Administración | Cultura Viva</title>
   <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=panel1"><link rel="stylesheet" href="/css/theme.css?v=panel1">
+  <link rel="stylesheet" href="/css/styles.css?v=edicion1"><link rel="stylesheet" href="/css/theme.css?v=edicion1">
 </head>
 <body>
   <header>
     <a class="brand" href="/"><img src="/assets/logo.svg?v=2" alt=""><span><strong>Cultura Viva</strong><small>Panel de administración</small></span></a>
-    <button class="hamb" id="hamb" aria-label="Abrir menú" aria-expanded="false"><svg class="hamb-icon" aria-hidden="true"><use href="/assets/icons.svg?v=panel1#menu"></use></svg></button>
+    <button class="hamb" id="hamb" aria-label="Abrir menú" aria-expanded="false"><svg class="hamb-icon" aria-hidden="true"><use href="/assets/icons.svg?v=edicion1#menu"></use></svg></button>
     <nav id="siteNav" aria-label="Principal"><a href="/">Inicio</a><a href="/recursos">Recursos</a></nav>
   </header>
   <main id="main">
-    <section class="page-hero" id="adminHeading" hidden><div class="wrap"><p class="eyebrow">PANEL DE ADMINISTRACIÓN</p><h1>Administración escolar</h1><p>Solo las dos cuentas autorizadas pueden crear, publicar o editar contenido.</p></div></section>
-    <section class="section wrap admin-grid" id="adminPanel" hidden>
-      <div class="admin-wide"><a class="btn" href="/?editar=1">Editar portada con GrapesJS</a></div>
-
-
+    <section class="page-hero" data-panel-heading id="adminHeading" hidden><div class="wrap"><p class="eyebrow">PANEL DE ADMINISTRACIÓN</p><h1>Administración escolar</h1><p>Consulta las cuentas registradas y revisa las solicitudes docentes.</p></div></section>
+    <section class="section wrap admin-grid" data-panel-content id="adminPanel" hidden>
       <section class="admin-section admin-wide"><h2>Cuentas registradas</h2><div id="registry"></div></section>
-      <section class="admin-section admin-wide">
-        <p><a class="btn" href="/recursos#aportes">Revisar aportes docentes</a></p><h2 id="formHeading">Crear página</h2>
-        <form class="form" id="pageForm">
-          <label for="pageSlug">Dirección corta</label><input id="pageSlug" maxlength="60" pattern="[a-z0-9\-]+" placeholder="mi-pagina" required>
-          <button type="button" class="auth-button" id="openPage">Abrir página por dirección</button>
-          <label for="pageTitle">Título</label><input id="pageTitle" maxlength="120" required>
-          <label for="pageDescription">Descripción</label><textarea id="pageDescription" rows="3" maxlength="3000"></textarea>
-          <label for="pageImage">URL de imagen HTTPS (opcional)</label><input id="pageImage" type="url" placeholder="https://...">
-          <label>Bloques de contenido</label>
-          <div class="block-builder-actions"><button class="auth-button" id="addTextBlock" type="button">Añadir texto</button><button class="auth-button" id="addImageBlock" type="button">Añadir imagen</button></div>
-          <div id="pageBlocks" class="page-block-list" aria-live="polite"></div>
-          <label class="check-label"><input id="pagePublished" type="checkbox" checked> Publicada</label>
-          <div class="row-actions"><button class="btn" id="savePage" type="submit">Crear página</button><button class="auth-button" id="cancelEdit" type="button" hidden>Cancelar edición</button></div>
-          <p id="pageStatus" class="status" aria-live="polite"></p>
-        </form>
-      </section>
-
-
+      <section class="admin-section admin-wide"><h2>Aportes docentes</h2><a class="btn" href="/recursos#aportes">Revisar aportes docentes</a></section>
     </section>
-    <section class="section wrap" id="adminDenied" hidden><p class="callout">Para abrir el panel, inicia sesión con una cuenta de Google autorizada.</p></section>
+    <section class="section wrap" data-panel-denied id="adminDenied" hidden><p class="callout">Para abrir el panel, inicia sesión con una cuenta de Google autorizada.</p></section>
   </main>
-  <script type="module" src="/js/admin.js?v=panel1"></script>
+  <script type="module" src="/js/admin.js?v=edicion1"></script>
 </body>
 </html>

@@ -323,7 +323,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.reload();
     await p.locator("main").getByText("Nuevo título").waitFor();
     assert.equal(await p.locator("#pledgeForm").count(), 1);
-    await p.goto("https://localhost/admin");
+    await p.goto("https://localhost/edicion");
     await p.locator("#pageTitle").pressSequentially("Mi página");
     assert.equal(await p.inputValue("#pageSlug"), "mi-pagina");
     const png = await p.locator(".brand img").first().screenshot();

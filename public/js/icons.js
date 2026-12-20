@@ -1,4 +1,4 @@
-const sprite = "/assets/icons.svg?v=panel1";
+const sprite = "/assets/icons.svg?v=edicion1";
 const routeIcons = {
   "/": "home",
   "/valores": "heart-handshake",
@@ -16,6 +16,7 @@ const routeIcons = {
   "/compromiso": "compromiso",
   "/contacto": "mail",
   "/admin": "settings",
+  "/edicion": "pencil",
 };
 
 export function makeIcon(name, className = "icon-svg") {

@@ -1,5 +1,5 @@
-import { makeIcon } from "/js/icons.js?v=panel1";
-import { db } from "/js/firebase-client.js?v=panel1";
+import { makeIcon } from "/js/icons.js?v=edicion1";
+import { db } from "/js/firebase-client.js?v=edicion1";
 import {
   collection, doc, getDocFromServer, getDocs, limit, query, setDoc, startAfter, updateDoc, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -7,6 +7,33 @@ import {
 const school = "Unidad Educativa Marcabelí";
 const grades = ["Octavo", "Noveno", "Décimo", "Primero de Bachillerato", "Segundo de Bachillerato", "Tercero de Bachillerato"];
 const specialties = ["Informática", "Mecánica", "Química", "Agropecuaria", "Contabilidad"];
+
+const gradeIcons = {
+  Octavo: "grade-eight", Noveno: "grade-nine", Décimo: "grade-ten",
+};
+const specialtyIcons = {
+  Informática: "computing", Mecánica: "mechanics", Química: "chemistry",
+  Agropecuaria: "leaf", Contabilidad: "accounting",
+};
+const staffIcons = [
+  [/\b(?:vicerrector\w*|subdirector\w*)\b/, "users"],
+  [/\b(?:rector\w*|director\w*|autoridad\w*)\b/, "authority"],
+  [/\b(?:inspector\w*|prefect\w*)\b/, "shield"],
+  [/\b(?:coordinador\w*|coordinacion)\b/, "layout"],
+  [/\b(?:secretari\w*|administrativ\w*)\b/, "text-lines"],
+  [/\b(?:dece|psicolog\w*|orientador\w*|bienestar|consejer\w*|enfermer\w*)\b/, "heart-pulse"],
+  [/\b(?:informatica|computacion|tecnologia|programacion)\b/, "computing"],
+  [/\bmecanica\b/, "mechanics"],
+  [/\b(?:quimica|laboratorio|ciencias)\b/, "chemistry"],
+  [/\b(?:contabilidad|matematicas|economia)\b/, "accounting"],
+  [/\b(?:agropecuari\w*|biologia|agricultura)\b/, "leaf"],
+  [/\b(?:lengua|literatura|ingles|idiomas)\b/, "book-open"],
+];
+
+function staffIcon(value) {
+  const text = (value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  return staffIcons.find(([match]) => match.test(text))?.[1] || "teacher";
+}
 
 function append(parent, tag, text = "") {
   const element = document.createElement(tag);
@@ -171,13 +198,20 @@ export function renderRegistry(root, active) {
           append(identity, "p", data.correo || "");
           const details = append(card, "dl");
           details.className = "school-details";
-          for (const [label, value] of role === "estudiante"
-            ? [["Curso", data.curso], ["Especialidad", data.especialidad]]
-            : [["Nombre declarado", data.nombre], ["Función", data.funcion]]) {
+          for (const [label, value, icon] of role === "estudiante"
+            ? [["Curso", data.curso, gradeIcons[data.curso] || "aula"],
+              ["Especialidad", data.especialidad, specialtyIcons[data.especialidad] || "book-open"]]
+            : [["Nombre declarado", data.nombre], ["Función", data.funcion, staffIcon(data.funcion)]]) {
             if (!value) continue;
             const row = append(details, "div");
             append(row, "dt", label);
-            append(row, "dd", value);
+            const description = append(row, "dd");
+            if (icon) {
+              const badge = append(description, "span");
+              badge.className = "school-detail-icon";
+              badge.append(makeIcon(icon));
+            }
+            append(description, "span", value);
           }
           if (role === "estudiante") return;
           const outcome = append(card, "p");
