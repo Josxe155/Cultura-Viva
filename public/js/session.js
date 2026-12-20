@@ -1,5 +1,5 @@
-import { decorateNavigation } from "/js/icons.js?v=temas1";
-import { guestEntry, profileSession } from "/js/profile.js?v=temas1";
+import { decorateNavigation } from "/js/icons.js?v=panel1";
+import { guestEntry, profileSession } from "/js/profile.js?v=panel1";
 import {
   auth,
   authErrorMessage,
@@ -7,7 +7,7 @@ import {
   persistentSession,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js?v=temas1";
+} from "/js/firebase-client.js?v=panel1";
 import {
   onAuthStateChanged,
   signOut,

@@ -1,4 +1,4 @@
-import { db, guestCommitments } from "/js/firebase-client.js?v=temas1";
+import { db, guestCommitments } from "/js/firebase-client.js?v=panel1";
 import { signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
   collection, deleteDoc, doc, getDoc, getDocs, limit, orderBy, query, serverTimestamp, startAfter, where, writeBatch,

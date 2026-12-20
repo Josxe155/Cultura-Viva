@@ -53,12 +53,15 @@ service cloud.firestore {
     }
 
     match /registroEscolar/{uid} {
+      function validPhoto(photo) {
+        return photo is string && photo.size() <= 2048
+          && (photo == '' || photo.matches('https://([a-zA-Z0-9-]+[.])*googleusercontent[.]com/[^\\s]+'));
+      }
       function validOwner(data) {
         return isOwner(uid) && googleVerified()
           && data.correo == request.auth.token.email
           && textField(data.nombreCuenta, 180)
-          && data.foto is string && data.foto.size() <= 600
-          && (data.foto == '' || data.foto.matches('https://lh[0-9]+[.]googleusercontent[.]com/[^\\s]+'))
+          && validPhoto(data.foto)
           && data.rol == get(/databases/$(database)/documents/perfiles/$(uid)).data.rol;
       }
       function student(data) {
@@ -81,7 +84,10 @@ service cloud.firestore {
             && (request.resource.data.estado == 'pendiente'
               || (request.resource.data.estado == 'aprobado'
                 && get(/databases/$(database)/documents/credencialesDocentes/$(uid)).data.estado == 'aprobado'))));
-      allow update: if (validOwner(request.resource.data)
+      allow update: if (isOwner(uid) && googleVerified()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['foto'])
+          && validPhoto(request.resource.data.foto))
+        || (validOwner(request.resource.data)
         && (student(request.resource.data) || (teacher(request.resource.data)
           && resource.data.estado == 'rechazado' && request.resource.data.estado == 'pendiente')))
         || (isAdmin() && resource.data.rol == 'docente' && resource.data.estado == 'pendiente'

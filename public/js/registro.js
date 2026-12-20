@@ -1,4 +1,5 @@
-import { db } from "/js/firebase-client.js?v=temas1";
+import { makeIcon } from "/js/icons.js?v=panel1";
+import { db } from "/js/firebase-client.js?v=panel1";
 import {
   collection, doc, getDocFromServer, getDocs, limit, query, setDoc, startAfter, updateDoc, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -18,8 +19,25 @@ export async function readRegistration(user) {
   return (await getDocFromServer(doc(db, "registroEscolar", user.uid))).data();
 }
 
+function supportedPhoto(url) {
+  return typeof url === "string" && url.length <= 2048
+    && /^https:\/\/([a-zA-Z0-9-]+\.)*googleusercontent\.com\/[^\s]+$/.test(url);
+}
+
+function googlePhoto(user) {
+  const google = user.providerData?.find(({ providerId }) => providerId === "google.com");
+  return [google?.photoURL, user.photoURL].find(supportedPhoto) || "";
+}
+
+export async function syncRegistrationPhoto(user, registration) {
+  const foto = googlePhoto(user);
+  if (foto && foto !== registration.foto) {
+    await updateDoc(doc(db, "registroEscolar", user.uid), { foto });
+  }
+}
+
 export async function saveRegistration(user, role, fields, previous) {
-  const photo = user.photoURL?.length <= 600 && /^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(user.photoURL || "") ? user.photoURL : "";
+  const photo = googlePhoto(user) || (supportedPhoto(previous?.foto) ? previous.foto : "");
   let estado = role === "estudiante" ? "activo" : "pendiente";
   if (role === "docente" && !previous) {
     const old = (await getDocFromServer(doc(db, "credencialesDocentes", user.uid))).data();
@@ -99,7 +117,15 @@ export function renderRegistry(root, active) {
   root.replaceChildren();
   for (const [role, title] of [["estudiante", "Estudiantes"], ["docente", "Docentes"]]) {
     const section = append(root, "section");
-    append(section, "h3", title);
+    section.className = `school-section school-section--${role}`;
+    const header = append(section, "div");
+    header.className = "school-section-heading";
+    const mark = append(header, "span");
+    mark.className = "school-section-icon";
+    mark.append(makeIcon(role === "estudiante" ? "aula" : "teacher"));
+    const heading = append(header, "div");
+    append(heading, "h3", title);
+    append(heading, "p", role === "estudiante" ? "Cursos y especialidades" : "Funciones y solicitudes de verificación");
     const list = append(section, "div");
     list.className = "school-directory";
     const status = append(section, "p");
@@ -122,30 +148,46 @@ export function renderRegistry(root, active) {
           const data = item.data();
           const card = append(list, "article");
           card.className = "school-account";
-          const avatar = append(card, "span", (data.nombreCuenta || "?").split(/\s+/).slice(0, 2).map((part) => part[0]).join("").toUpperCase());
+          const account = append(card, "div");
+          account.className = "school-account-heading";
+          const name = data.nombreCuenta || data.nombre || "Cuenta registrada";
+          const avatar = append(account, "span", name.trim().split(/\s+/).slice(0, 2)
+            .map((part) => Array.from(part)[0]).join("").toUpperCase());
           avatar.className = "school-avatar";
-          if (/^https:\/\/lh[0-9]+\.googleusercontent\.com\//.test(data.foto || "")) {
-            const photo = new Image();
+          avatar.setAttribute("aria-hidden", "true");
+          if (supportedPhoto(data.foto)) {
+            const photo = new Image(58, 58);
             photo.alt = "";
             photo.loading = "lazy";
+            photo.decoding = "async";
             photo.referrerPolicy = "no-referrer";
-            photo.onload = () => avatar.replaceChildren(photo);
+            photo.onload = () => photo.classList.add("school-photo-ready");
+            photo.onerror = () => photo.remove();
+            avatar.append(photo);
             photo.src = data.foto;
           }
-          const info = append(card, "div");
-          append(info, "strong", data.nombreCuenta);
-          append(info, "small", data.correo);
-          if (role === "estudiante") {
-            append(info, "p", [data.curso, data.especialidad].filter(Boolean).join(" · "));
-            return;
+          const identity = append(account, "div");
+          append(identity, "h4", name);
+          append(identity, "p", data.correo || "");
+          const details = append(card, "dl");
+          details.className = "school-details";
+          for (const [label, value] of role === "estudiante"
+            ? [["Curso", data.curso], ["Especialidad", data.especialidad]]
+            : [["Nombre declarado", data.nombre], ["Función", data.funcion]]) {
+            if (!value) continue;
+            const row = append(details, "div");
+            append(row, "dt", label);
+            append(row, "dd", value);
           }
-          append(info, "p", data.nombre + " · " + data.funcion);
-          const outcome = append(info, "p");
-          const actions = append(info, "div");
+          if (role === "estudiante") return;
+          const outcome = append(card, "p");
+          outcome.className = "school-review-state";
+          const actions = append(card, "div");
           actions.className = "cv-review-actions";
           function review(state) {
             const labels = { pendiente: "Pendiente de revisión", aprobado: "Docente verificado", rechazado: "Solicitud rechazada" };
-            outcome.textContent = labels[state];
+            outcome.dataset.state = state;
+            outcome.textContent = labels[state] || "Estado sin registrar";
             actions.replaceChildren();
             if (state !== "pendiente") return;
             for (const [label, decision] of [["Verificar docente", "aprobado"], ["Rechazar", "rechazado"]]) {
@@ -157,7 +199,10 @@ export function renderRegistry(root, active) {
                   await updateDoc(item.ref, { estado: decision });
                   if (active()) review(decision);
                 } catch {
-                  outcome.textContent = "No se pudo guardar. Recarga la lista para reintentar.";
+                  if (active()) {
+                    outcome.textContent = "No se pudo guardar. Inténtalo de nuevo.";
+                    for (const action of actions.children) action.disabled = false;
+                  }
                 }
               };
             }

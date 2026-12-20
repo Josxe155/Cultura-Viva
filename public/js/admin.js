@@ -1,7 +1,7 @@
-import { attachPicker } from "/js/media.js?v=temas1";
-import { db } from "/js/firebase-client.js?v=temas1";
-import { renderRegistry } from "/js/registro.js?v=temas1";
-import { watchSession } from "/js/session.js?v=temas1";
+import { attachPicker } from "/js/media.js?v=panel1";
+import { db } from "/js/firebase-client.js?v=panel1";
+import { renderRegistry } from "/js/registro.js?v=panel1";
+import { watchSession } from "/js/session.js?v=panel1";
 import {
   doc,
   getDoc,

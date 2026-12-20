@@ -1,4 +1,4 @@
-const sprite = "/assets/icons.svg?v=temas1";
+const sprite = "/assets/icons.svg?v=panel1";
 const routeIcons = {
   "/": "home",
   "/valores": "heart-handshake",

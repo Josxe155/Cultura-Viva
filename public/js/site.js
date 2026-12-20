@@ -1,13 +1,13 @@
-import { decorateNavigation, makeIcon } from "/js/icons.js?v=temas1";
+import { decorateNavigation, makeIcon } from "/js/icons.js?v=panel1";
 import {
   attachPicker,
   picker,
   hydrateMedia,
   layoutSource,
-} from "/js/media.js?v=temas1";
+} from "/js/media.js?v=panel1";
 import purify from "/vendor/purify.js";
-import { db } from "/js/firebase-client.js?v=temas1";
-import { watchSession } from "/js/session.js?v=temas1";
+import { db } from "/js/firebase-client.js?v=panel1";
+import { watchSession } from "/js/session.js?v=panel1";
 import {
   collection,
   writeBatch,
@@ -529,7 +529,7 @@ function buildEditor(designReady, active) {
   shell.setAttribute("role", "dialog");
   shell.setAttribute("aria-modal", "true");
   shell.setAttribute("aria-label", "Editor visual GrapesJS");
-  shell.innerHTML = `<header class="cv-toolbar"><button type="button" class="gjs-close" aria-label="Cerrar editor"><svg><use href="/assets/icons.svg?v=temas1#close"></use></svg></button><strong>Editor visual</strong><button type="button" data-undo aria-label="Deshacer" title="Deshacer">↶</button><button type="button" data-redo aria-label="Rehacer" title="Rehacer">↷</button><div class="gjs-devices"><button type="button" data-device="Desktop">Escritorio</button><button type="button" data-device="Tablet">Tablet</button><button type="button" data-device="Mobile portrait">Móvil</button></div><button type="button" class="btn" data-gjs-save>Guardar</button></header><div class="gjs-workspace"><aside class="gjs-sidebar"><div class="editor-tabs"><button type="button" class="active" data-side-tab="blocks">Insertar</button><button type="button" data-side-tab="styles">Estilo</button><button type="button" data-side-tab="brand">Marca</button></div><div class="gjs-sidebar-section" data-side-panel="blocks"><div id="gjs-blocks"></div></div><div class="gjs-sidebar-section" data-side-panel="styles" hidden><div id="gjs-styles"></div></div><div class="gjs-sidebar-section" data-side-panel="brand" hidden><label>URL HTTPS del logo<input type="url" data-brand-logo placeholder="https://..." inputmode="url"></label><label>URL HTTPS del favicon<input type="url" data-brand-favicon placeholder="https://..." inputmode="url"></label><p class="gjs-hint">Puedes elegir un archivo o usar una dirección HTTPS.</p></div><p class="gjs-hint">Doble clic en un texto para editarlo. Toca un bloque para añadirlo o arrástralo al lienzo. Para cambiar una imagen, selecciónala antes de subir otra.</p></aside><div id="gjs-canvas"></div></div><p class="gjs-status" data-gjs-status role="status"></p>`;
+  shell.innerHTML = `<header class="cv-toolbar"><button type="button" class="gjs-close" aria-label="Cerrar editor"><svg><use href="/assets/icons.svg?v=panel1#close"></use></svg></button><strong>Editor visual</strong><button type="button" data-undo aria-label="Deshacer" title="Deshacer">↶</button><button type="button" data-redo aria-label="Rehacer" title="Rehacer">↷</button><div class="gjs-devices"><button type="button" data-device="Desktop">Escritorio</button><button type="button" data-device="Tablet">Tablet</button><button type="button" data-device="Mobile portrait">Móvil</button></div><button type="button" class="btn" data-gjs-save>Guardar</button></header><div class="gjs-workspace"><aside class="gjs-sidebar"><div class="editor-tabs"><button type="button" class="active" data-side-tab="blocks">Insertar</button><button type="button" data-side-tab="styles">Estilo</button><button type="button" data-side-tab="brand">Marca</button></div><div class="gjs-sidebar-section" data-side-panel="blocks"><div id="gjs-blocks"></div></div><div class="gjs-sidebar-section" data-side-panel="styles" hidden><div id="gjs-styles"></div></div><div class="gjs-sidebar-section" data-side-panel="brand" hidden><label>URL HTTPS del logo<input type="url" data-brand-logo placeholder="https://..." inputmode="url"></label><label>URL HTTPS del favicon<input type="url" data-brand-favicon placeholder="https://..." inputmode="url"></label><p class="gjs-hint">Puedes elegir un archivo o usar una dirección HTTPS.</p></div><p class="gjs-hint">Doble clic en un texto para editarlo. Toca un bloque para añadirlo o arrástralo al lienzo. Para cambiar una imagen, selecciónala antes de subir otra.</p></aside><div id="gjs-canvas"></div></div><p class="gjs-status" data-gjs-status role="status"></p>`;
   document.body.appendChild(shell);
   let editor = null;
   attachPicker(shell.querySelector("[data-brand-logo]"), "Subir logo");
@@ -709,7 +709,7 @@ function buildEditor(designReady, active) {
           cssIcons: "",
           style: saved.gjsCss || "",
           canvas: {
-            styles: ["/css/styles.css?v=temas1", "/css/theme.css?v=temas1"],
+            styles: ["/css/styles.css?v=panel1", "/css/theme.css?v=panel1"],
           },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
@@ -975,17 +975,17 @@ watchSession(
     setupTopics();
     const commitments = document.querySelector("#commitments");
     if (commitments) {
-      const { showCommitments } = await import("/js/compromisos.js?v=temas1");
+      const { showCommitments } = await import("/js/compromisos.js?v=panel1");
       if (active()) await showCommitments(commitments, user, admin, active);
     }
     const aula = document.querySelector("#aulaApp");
     if (aula) {
-      const { renderAula } = await import("/js/aula.js?v=temas1");
+      const { renderAula } = await import("/js/aula.js?v=panel1");
       if (active()) await renderAula(aula, user, active);
     }
     const contributions = document.querySelector("#aporteContenido");
     if (contributions) {
-      const { renderAportes } = await import("/js/aportes.js?v=temas1");
+      const { renderAportes } = await import("/js/aportes.js?v=panel1");
       if (active()) await renderAportes(contributions, user, admin, active);
     }
   },
