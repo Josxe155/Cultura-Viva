@@ -1,5 +1,9 @@
 import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
-import { guestCourse, guestEntry, profileSession } from "/js/profile.js?v=cursos1";
+import {
+  guestCourse,
+  guestEntry,
+  profileSession,
+} from "/js/profile.js?v=cursos1";
 import {
   auth,
   authErrorMessage,
@@ -39,6 +43,28 @@ export function watchSession(reset, ready) {
   shortcut.className = "cv-avatar-link";
   shortcut.setAttribute("aria-label", "Abrir mi perfil");
   shortcut.setAttribute("aria-haspopup", "dialog");
+  const config = document.createElement("button");
+  config.type = "button";
+  config.className = "cv-config";
+  config.textContent = "Configuración";
+  config.onclick = () => {
+    if (menu.classList.contains("open")) toggle.click();
+    const modal = document.createElement("dialog");
+    modal.className = "preferencias";
+    modal.innerHTML =
+      '<h2>Configuración</h2><label><input type="checkbox"> Modo oscuro</label><p>Se recordará en este dispositivo.</p><form method="dialog"><button class="btn">Listo</button></form>';
+    const mode = modal.querySelector("input");
+    mode.checked = document.documentElement.classList.contains("noche");
+    mode.onchange = () => {
+      document.documentElement.classList.toggle("noche", mode.checked);
+      try {
+        localStorage.setItem("cv-noche", mode.checked ? "1" : "0");
+      } catch {}
+    };
+    document.body.append(modal);
+    modal.onclose = () => modal.remove();
+    modal.showModal();
+  };
   let profile, entry;
   profileButton.onclick = shortcut.onclick = () => {
     if (menu.classList.contains("open")) toggle.click();
@@ -48,6 +74,7 @@ export function watchSession(reset, ready) {
     ["/aula", "Aula de práctica"],
     ["/compromiso", "Mi compromiso"],
     ["/contacto", "Contacto"],
+    ["/contacto#buzon", "Buzón de sugerencias"],
   ]) {
     if (!menu.querySelector(`a[href^="${href}"]`)) {
       const a = document.createElement("a");
@@ -89,6 +116,7 @@ export function watchSession(reset, ready) {
   function render(user, pending = false) {
     current = user;
     actions.remove();
+    menu.prepend(config);
     shortcut.remove();
     account.append(button);
     if (user && profile) {
@@ -100,7 +128,7 @@ export function watchSession(reset, ready) {
         profile.avatar(),
         document.createTextNode("Perfil"),
       );
-      actions.replaceChildren(profileButton, button);
+      actions.replaceChildren(profileButton, config, button);
       menu.prepend(actions);
       account.append(shortcut);
     }
@@ -134,61 +162,83 @@ export function watchSession(reset, ready) {
       button.disabled = false;
     }
   };
-  const watch = () => onAuthStateChanged(auth, async (candidate) => {
-    const version = ++revision;
-    const active = () =>
-      revision === version && auth.currentUser?.uid === candidate?.uid;
-    entry?.destroy();
-    entry = null;
-    profile?.destroy();
-    profile = null;
-    if (menu.classList.contains("open")) toggle.click();
-    reset();
-    menu.querySelectorAll("[data-admin-link]").forEach((el) => el.remove());
-    render(null, true);
-    const user = candidate?.uid && !candidate.isAnonymous &&
-      candidate.providerData?.some((provider) => provider.providerId === "google.com")
-      ? candidate
-      : null;
-    if (user) {
-      profile = profileSession(user, active, async (message) => {
-        try {
-          await signOut(auth);
-        } catch {
-          message.textContent =
-            "No se pudo cerrar la sesión. Inténtalo otra vez.";
-        }
-      }, () => render(user));
-      if (!(await profile.completed) || !active()) return;
-    } else {
-      entry = guestEntry();
-      if (entry) await entry.completed;
-      if (!active()) return;
-    }
-    render(user);
-    const admin = user
-      ? await isAdmin(user).catch(() => {
-          if (!active()) return false;
-          report("No se pudieron verificar los permisos de edición.");
-          return false;
-        })
-      : false;
-    if (!active()) return;
-    if (admin) {
-      const currentRoute = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
-      for (const [href, label] of [["/edicion", "Edición del sitio"], ["/admin", "Administración escolar"]]) {
-        if (currentRoute === href) continue;
-        const a = document.createElement("a");
-        a.href = href;
-        a.textContent = label;
-        a.dataset.adminLink = "";
-        menu.prepend(a);
+  const watch = () =>
+    onAuthStateChanged(auth, async (candidate) => {
+      const version = ++revision;
+      const active = () =>
+        revision === version && auth.currentUser?.uid === candidate?.uid;
+      entry?.destroy();
+      entry = null;
+      profile?.destroy();
+      profile = null;
+      if (menu.classList.contains("open")) toggle.click();
+      reset();
+      menu.querySelectorAll("[data-admin-link]").forEach((el) => el.remove());
+      render(null, true);
+      const user =
+        candidate?.uid &&
+        !candidate.isAnonymous &&
+        candidate.providerData?.some(
+          (provider) => provider.providerId === "google.com",
+        )
+          ? candidate
+          : null;
+      if (user) {
+        profile = profileSession(
+          user,
+          active,
+          async (message) => {
+            try {
+              await signOut(auth);
+            } catch {
+              message.textContent =
+                "No se pudo cerrar la sesión. Inténtalo otra vez.";
+            }
+          },
+          () => render(user),
+        );
+        if (!(await profile.completed) || !active()) return;
+      } else {
+        entry = document.querySelector("#vivi") ? null : guestEntry();
+        if (entry) await entry.completed;
+        if (!active()) return;
       }
-      decorateNavigation(menu);
-    }
-    await ready(user, admin, active, user ? profile?.course() : guestCourse());
-  });
-  persistentSession.catch(() => {
-    report("Este navegador no permitió conservar la sesión al cerrarlo.");
-  }).then(watch);
+      render(user);
+      const admin = user
+        ? await isAdmin(user).catch(() => {
+            if (!active()) return false;
+            report("No se pudieron verificar los permisos de edición.");
+            return false;
+          })
+        : false;
+      if (!active()) return;
+      if (admin) {
+        const currentRoute = location.pathname
+          .replace(/\.html$/, "")
+          .replace(/\/$/, "");
+        for (const [href, label] of [
+          ["/edicion", "Edición del sitio"],
+          ["/admin", "Administración escolar"],
+        ]) {
+          if (currentRoute === href) continue;
+          const a = document.createElement("a");
+          a.href = href;
+          a.textContent = label;
+          a.dataset.adminLink = "";
+          menu.prepend(a);
+        }
+        decorateNavigation(menu);
+      }
+      await ready(
+        user,
+        admin,
+        active,
+        user ? profile?.course() : guestCourse(),
+      );
+    });
+  persistentSession
+    .catch(() => {
+      report("Este navegador no permitió conservar la sesión al cerrarlo.");
+    })
+    .then(watch);
 }

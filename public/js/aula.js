@@ -1,19 +1,40 @@
+import { actividad, precios, dia, lunes, moneda } from "./avance.mjs";
+import { score, ranking } from "./ranking.js";
+import { garden } from "./jardin.js";
 import { schoolCourses } from "/js/cursos-escolares.mjs?v=cursos1";
-import { difficulty, nextRound, roundLevel, shuffle } from "/js/aula-rondas.mjs?v=cursos1";
-import { db } from "/js/firebase-client.js?v=menu-editor1";
-import { creditsPerExercise, questionsForCourse, subjects, titleBadge, titles } from "/js/aula-catalogo.mjs?v=cursos1";
 import {
-  doc, getDocFromServer, runTransaction, serverTimestamp,
+  difficulty,
+  nextRound,
+  roundLevel,
+  shuffle,
+} from "/js/aula-rondas.mjs?v=cursos1";
+import { db } from "/js/firebase-client.js?v=menu-editor1";
+import {
+  questionsForCourse,
+  subjects,
+  titleBadge,
+  titles,
+} from "/js/aula-catalogo.mjs?v=cursos1";
+import {
+  doc,
+  getDocFromServer,
+  runTransaction,
+  serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const emptyProgress = {
-  saldo: 0, resueltos: [], rango: 0, titulo: 0, ejercicio: "", respuesta: "",
+  saldo: 0,
+  resueltos: [],
+  rango: 0,
+  titulo: 0,
+  ejercicio: "",
+  respuesta: "",
 };
-const total = subjects.reduce((count, subject) => count + subject[4].length, 0);
+
 const byId = (id) => document.getElementById(id);
 
 const pauseMs = 12 * 60 * 60 * 1000;
-const guestKey = "cv-aula-vidas";
+
 const subjectPaths = [
   "M4 7h6M7 4v6m7-3h6M4 16l5 5m0-5-5 5m10-4h6m-6 3h6",
   "M3 18 8 6l5 12m-8-4h6m5-1h5m-5 5h5m-4-9h3",
@@ -37,27 +58,21 @@ function subjectIcon(index) {
 }
 function pauseEnd(progress) {
   const stamp = progress.pausaDesde;
-  return stamp ? (typeof stamp === "number" ? stamp : stamp.toMillis()) + pauseMs : 0;
+  return stamp
+    ? (typeof stamp === "number" ? stamp : stamp.toMillis()) + pauseMs
+    : 0;
 }
 function remaining(progress) {
   const end = pauseEnd(progress);
-  return end && end <= Date.now() ? 3 : progress.vidas ?? 3;
+  return end && end <= Date.now() ? 3 : (progress.vidas ?? 3);
 }
-function guestProgress() {
-  try {
-    const data = JSON.parse(localStorage.getItem(guestKey));
-    return { ...emptyProgress, vidas: data?.vidas ?? 3, pausaDesde: data?.pausaDesde ?? null };
-  } catch {
-    return emptyProgress;
-  }
-}
-
 export async function renderAula(root, user, active, registeredCourse) {
   if (registeredCourse === null) {
-    root.textContent = "El Aula de práctica ofrece actividades desde octavo hasta tercero de bachillerato.";
+    root.textContent =
+      "El Aula de práctica ofrece actividades desde octavo hasta tercero de bachillerato.";
     return;
   }
-  let state = user ? emptyProgress : guestProgress();
+  let state = emptyProgress;
   let view = "materias";
   let selected;
   let round = [];
@@ -71,7 +86,8 @@ export async function renderAula(root, user, active, registeredCourse) {
   function loadMemory() {
     try {
       const saved = JSON.parse(localStorage.getItem(memoryKey));
-      if (saved && Array.isArray(saved.practiced) && saved.history) return saved;
+      if (saved && Array.isArray(saved.practiced) && saved.history)
+        return saved;
     } catch {
       // Practice still works with browser storage disabled.
     }
@@ -79,8 +95,13 @@ export async function renderAula(root, user, active, registeredCourse) {
   }
 
   const memory = loadMemory();
-  const fixedCourse = schoolCourses.find(({ name }) => name === registeredCourse);
-  let course = fixedCourse || schoolCourses.find(({ id }) => id === memory.course) || schoolCourses[0];
+  const fixedCourse = schoolCourses.find(
+    ({ name }) => name === registeredCourse,
+  );
+  let course =
+    fixedCourse ||
+    schoolCourses.find(({ id }) => id === memory.course) ||
+    schoolCourses[0];
   const practice = new Set(memory.practiced);
   function saveMemory() {
     try {
@@ -89,51 +110,99 @@ export async function renderAula(root, user, active, registeredCourse) {
       // Keep the current round available in memory.
     }
   }
-  const completedExercises = () => new Set(available ? state.resueltos : practice);
+  const completedExercises = () =>
+    new Set(available ? state.resueltos : practice);
 
-  function startRound() {
+  const bank = () =>
+    subjects.flatMap((subject) => questionsForCourse(subject, course.id));
+  const progress = () => {
+    const completed = new Set(state.resueltos);
+    const all = bank();
+    return all.filter((q) => completed.has(q[0])).length + " / " + all.length;
+  };
+  function startRound(daily = false) {
     const [id] = selected;
     const questions = questionsForCourse(selected, course.id);
     const historyKey = course.id + ":" + id;
     const recent = memory.history[historyKey] ?? memory.history[id];
-    const { round: next, history, review } = nextRound(questions, completedExercises(), Array.isArray(recent) ? recent : []);
+    const {
+      round: next,
+      history,
+      review,
+    } = nextRound(
+      questions,
+      completedExercises(),
+      Array.isArray(recent) ? recent : [],
+    );
     reviewRound = review;
-    round = next.map((question) => {
+    const pool = bank();
+    const today = pool[dia() % pool.length];
+    if (daily)
+      selected = subjects.find((s) => s[4].some((q) => q[0] === today[0]));
+    round = (daily ? [today] : next).map((question) => {
       const [key, prompt, answer, options, reason, level] = question;
       const isChoice = Array.isArray(options) && !Array.isArray(options[0]);
       return {
-        key, prompt, answer, options: isChoice ? shuffle([answer, ...options]) : options,
-        reason, level, format: isChoice ? "choice" : options === "number" ? "number" : "order",
+        key,
+        prompt,
+        answer,
+        options: isChoice ? shuffle([answer, ...options]) : options,
+        reason,
+        level,
+        format: isChoice ? "choice" : options === "number" ? "number" : "order",
       };
     });
-    memory.history[historyKey] = history;
+    if (!daily) memory.history[historyKey] = history;
     saveMemory();
     number = 0;
     view = "ejercicio";
   }
 
-
   function controls() {
     return `<div class="aula-controls">
       <button type="button" data-view="materias" aria-pressed="${view === "materias"}">Asignaturas</button>
       <button type="button" data-view="titulos" aria-pressed="${view === "titulos"}">Colección de títulos</button>
+      ${Object.entries({
+        jardin: "Jardín virtual",
+        ranking: "Ranking",
+        dia: "Pregunta del día",
+        retos: "Retos semanales",
+        historia: "Historial",
+      })
+        .map(
+          ([id, label]) =>
+            `<button type="button" data-view="${id}" aria-pressed="${view === id}">${label}</button>`,
+        )
+        .join("")}
     </div>`;
   }
   function render(focus = false) {
     if (!active()) return;
     root.innerHTML = `<div class="aula-summary">
       <div>${titleBadge(state.titulo)}<small>Título activo</small></div>
-      <div><strong>${state.saldo}</strong><small>Créditos</small></div>
-      <div><strong>${state.resueltos.length} / ${total}</strong><small>Ejercicios acreditados</small></div>
+      <div>${moneda}<strong>${state.saldo}</strong><small>Puntos Viva</small></div>
+      <div><strong>${progress()}</strong><small>Ejercicios acreditados</small></div>
       <div class="aula-lives"><strong>${remaining(state)} / 3</strong><small>Vidas disponibles</small></div>
     </div>
-    <p class="aula-note">${ref
-      ? (available ? "Cada ejercicio correcto suma 5 créditos la primera vez." : "No pudimos cargar tu progreso. Puedes practicar y recargar la página para reintentar.")
-      : "Practica libremente. Inicia sesión con una cuenta de Google verificada para guardar tu progreso y ganar créditos."}</p>
+    <p class="aula-note">${
+      ref
+        ? available
+          ? "Cada ejercicio correcto suma 5 Puntos Viva la primera vez."
+          : "No pudimos cargar tu progreso. Puedes practicar y recargar la página para reintentar."
+        : "Explora las asignaturas. Inicia sesión para responder, guardar tu progreso y ganar Puntos Viva."
+    }</p>
     <div class="aula-course">
-      ${fixedCourse ? `<span>Curso</span><strong>${course.name}</strong>` : `<label for="aulaCourse">Curso de práctica</label>
-      <select id="aulaCourse">${schoolCourses.map(({ id, name }) =>
-        `<option value="${id}" ${id === course.id ? "selected" : ""}>${name}</option>`).join("")}</select>`}
+      ${
+        fixedCourse
+          ? `<span>Curso</span><strong>${course.name}</strong>`
+          : `<label for="aulaCourse">Curso de práctica</label>
+      <select id="aulaCourse">${schoolCourses
+        .map(
+          ({ id, name }) =>
+            `<option value="${id}" ${id === course.id ? "selected" : ""}>${name}</option>`,
+        )
+        .join("")}</select>`
+      }
     </div>
     ${controls()}<p id="aulaPause" role="status"></p><p id="aulaNotice" role="status"></p><div id="aulaView"></div>`;
     byId("aulaNotice").textContent = message;
@@ -143,42 +212,121 @@ export async function renderAula(root, user, active, registeredCourse) {
       panel.innerHTML = `<h2 tabindex="-1">Elige una asignatura</h2>
         <p>Practica en rondas de hasta tres ejercicios. Al acertar tres ejercicios distintos de un nivel, pasas al siguiente.</p>
         <div class="aula-subjects">
-        ${subjects.map((subject, index) => {
-          const [id, name, , color] = subject;
-          const questions = questionsForCourse(subject, course.id);
-          const completed = questions.filter(([key]) => completedIds.has(key)).length;
-          return `<button type="button" data-subject="${id}" style="--accent:${color}">
+        ${subjects
+          .map((subject, index) => {
+            const [id, name, , color] = subject;
+            const questions = questionsForCourse(subject, course.id);
+            const completed = questions.filter(([key]) =>
+              completedIds.has(key),
+            ).length;
+            return `<button type="button" data-subject="${id}" style="--accent:${color}">
             <span>${subjectIcon(index)}</span><strong>${name}</strong>
             <small>${difficulty[roundLevel(questions, completedIds)]} · ${completed} de ${questions.length} completados</small>
             ${id === "matematicas" ? `<small>${course.math}</small>` : ""}
             <progress aria-label="Progreso en ${name}" value="${completed}" max="${questions.length}"></progress>
           </button>`;
-        }).join("")}</div>`;
+          })
+          .join("")}</div>`;
     } else if (view === "titulos") renderTitles(panel);
-    else renderQuestion(panel);
+    else if (view === "jardin")
+      void garden(panel, state, available ? user : null, async (key) => {
+        const ok = await change((prev) => {
+          const owned = prev.compras || [];
+          if (owned.includes(key) || prev.saldo < precios[key]) return prev;
+          return {
+            ...prev,
+            saldo: prev.saldo - precios[key],
+            compras: [...owned, key],
+          };
+        });
+        message =
+          ok && state.compras?.includes(key)
+            ? "Compra guardada."
+            : "No se realizó la compra. Comprueba el saldo y tu conexión.";
+        if (view === "jardin") render();
+      });
+    else if (view === "ranking") void ranking(panel, available ? user : null);
+    else if (view === "historia") {
+      panel.innerHTML =
+        '<h2 tabindex="-1">Historial de actividades</h2><p>Últimos ejercicios acreditados y primer repaso de cada día. Las actividades anteriores a esta actualización conservan sus puntos.</p>';
+      const names = new Map(
+        subjects.flatMap((s) => s[4].map((q) => [q[0], q[1]])),
+      );
+      for (const entry of [...(state.historial || [])].reverse()) {
+        const line = document.createElement("p");
+        line.textContent =
+          new Date(entry.dia * 86400000).toLocaleDateString("es-EC", {
+            timeZone: "UTC",
+          }) +
+          " · " +
+          names.get(entry.id);
+        panel.append(line);
+      }
+      if (!state.historial?.length)
+        panel.append("Aún no tienes actividades registradas.");
+    } else if (view === "retos") {
+      const week = lunes(dia()),
+        days = new Set(
+          (state.historial || [])
+            .filter((x) => x.dia >= week)
+            .map((x) => x.dia),
+        ).size;
+      const count = state.semana === week ? state.semanal / 5 : 0;
+      panel.innerHTML =
+        '<h2 tabindex="-1">Retos semanales</h2><p>De lunes a domingo · Ecuador continental</p>' +
+        [
+          [days, 3, "Practica en tres días distintos"],
+          [count, 5, "Completa cinco ejercicios nuevos"],
+          [count, 12, "Resuelve doce ejercicios nuevos"],
+        ]
+          .map(
+            ([n, max, label]) =>
+              `<section class="card"><h3>${label}</h3><progress value="${Math.min(n, max)}" max="${max}"></progress> ${n >= max ? "✓ Completado" : n + " / " + max}</section>`,
+          )
+          .join("");
+      if (!available) panel.append("Inicia sesión para guardar tus avances.");
+    } else renderQuestion(panel);
     updatePause();
     if (focus) panel.querySelector("h2")?.focus();
   }
 
   function renderTitles(panel) {
     const groups = [
-      ["Títulos básicos", 0, 5], ["Títulos de progreso", 5, 10],
-      ["Títulos legendarios", 10, 15], ["Título supremo · RGB", 15, 16],
+      ["Títulos básicos", 0, 5],
+      ["Títulos de progreso", 5, 10],
+      ["Títulos legendarios", 10, 15],
+      ["Título supremo · RGB", 15, 16],
     ];
     panel.innerHTML = `<h2 tabindex="-1">Colección de títulos</h2>
       <p>Desbloquea los títulos en orden y elige cuál llevar.</p>
-      ${groups.map(([label, start, end]) => `<h3 class="aula-tier">${label}</h3>
-        <div class="aula-titles">${titles.slice(start, end).map(({ cost }, position) => {
-          const index = start + position;
-          const owned = index <= state.rango;
-          const equipped = state.titulo === index;
-          const next = index === state.rango + 1;
-          const label = equipped ? "En uso" : owned ? "Usar título" : next ? "Canjear" : "Bloqueado";
-          const disabled = !available || equipped || (!owned && (!next || state.saldo < cost));
-          return `<article>${titleBadge(index)}
-            <p>${owned ? "En tu colección" : cost + " créditos"}</p>
+      ${groups
+        .map(
+          ([label, start, end]) => `<h3 class="aula-tier">${label}</h3>
+        <div class="aula-titles">${titles
+          .slice(start, end)
+          .map(({ cost }, position) => {
+            const index = start + position;
+            const owned = index <= state.rango;
+            const equipped = state.titulo === index;
+            const next = index === state.rango + 1;
+            const label = equipped
+              ? "En uso"
+              : owned
+                ? "Usar título"
+                : next
+                  ? "Canjear"
+                  : "Bloqueado";
+            const disabled =
+              !available ||
+              equipped ||
+              (!owned && (!next || state.saldo < cost));
+            return `<article>${titleBadge(index)}
+            <p>${owned ? "En tu colección" : cost + " Puntos Viva"}</p>
             <button type="button" class="btn" data-title="${index}" ${disabled ? "disabled" : ""}>${label}</button></article>`;
-        }).join("")}</div>`).join("")}`;
+          })
+          .join("")}</div>`,
+        )
+        .join("")}`;
   }
 
   function updatePause() {
@@ -187,21 +335,35 @@ export async function renderAula(root, user, active, registeredCourse) {
     const left = remaining(state);
     const lives = root.querySelector(".aula-lives strong");
     if (lives) lives.textContent = left + " / 3";
-    const minutes = Math.max(0, Math.ceil((pauseEnd(state) - Date.now()) / 60000));
-    const notice = left ? "" : `Pausa de práctica. Tus 3 vidas regresan en ${Math.floor(minutes / 60)} h ${minutes % 60} min.`;
+    const minutes = Math.max(
+      0,
+      Math.ceil((pauseEnd(state) - Date.now()) / 60000),
+    );
+    const notice = left
+      ? ""
+      : `Pausa de práctica. Tus 3 vidas regresan en ${Math.floor(minutes / 60)} h ${minutes % 60} min.`;
     if (output.textContent !== notice) output.textContent = notice;
     const submit = byId("aulaAnswer")?.querySelector("button[type=submit]");
-    if (submit && !busy) submit.disabled = !left || submit.dataset.solved === "yes";
+    if (submit && !busy)
+      submit.disabled = !left || submit.dataset.solved === "yes";
   }
 
   function renderQuestion(panel) {
     const [, name, , color] = selected;
-    const { key: id, prompt, answer: correct, options, reason: explanation, level, format } = round[number];
+    const {
+      key: id,
+      prompt,
+      answer: correct,
+      options,
+      reason: explanation,
+      level,
+      format,
+    } = round[number];
     const already = state.resueltos.includes(id);
     panel.innerHTML = `<article class="aula-exercise" data-exercise="${id}" style="--accent:${color}">
       <p class="aula-subject-label">${name} · ${course.name} · ${difficulty[level]}${reviewRound ? " · Repaso" : ""} · Ejercicio ${number + 1} de ${round.length}</p>
       <h2 tabindex="-1">${prompt}</h2>
-      ${already ? '<p>Créditos obtenidos. Puedes volver a practicar.</p>' : ""}
+      ${already ? "<p>Puntos Viva obtenidos. Puedes volver a practicar.</p>" : ""}
       <form id="aulaAnswer">
         <div id="aulaInputs"></div>
         <button type="submit" class="btn">Comprobar respuesta</button>
@@ -213,17 +375,33 @@ export async function renderAula(root, user, active, registeredCourse) {
         <button type="button" data-new-round>Nueva ronda</button>
       </div>
     </article>`;
+    if (!user) {
+      const prompt = byId("aulaAnswer");
+      prompt.innerHTML =
+        '<button class="btn" type="button">Inicia sesión para responder</button>';
+      prompt.firstChild.onclick = () =>
+        document.querySelector(".nav-login")?.click();
+      return;
+    }
     const inputs = byId("aulaInputs");
     if (format === "number") {
-      inputs.innerHTML = '<label>Respuesta numérica <input type="text" inputmode="decimal" name="answer" required autocomplete="off" maxlength="12"></label>';
+      inputs.innerHTML =
+        '<label>Respuesta numérica <input type="text" inputmode="decimal" name="answer" required autocomplete="off" maxlength="12"></label>';
     } else if (format === "order") {
-      inputs.innerHTML = options.map((_, index) => `<label>Frase ${index + 1}
+      inputs.innerHTML = options
+        .map(
+          (_, index) => `<label>Frase ${index + 1}
         <select name="answer" required><option value="">Elige una frase</option>
-        ${options.map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></label>`).join("");
+        ${options.map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></label>`,
+        )
+        .join("");
     } else {
-      inputs.innerHTML = `<fieldset><legend>Elige una respuesta</legend>${options.map((value) =>
-        `<label><input type="radio" name="answer" required value="${value}"> <span>${value}</span></label>`
-      ).join("")}</fieldset>`;
+      inputs.innerHTML = `<fieldset><legend>Elige una respuesta</legend>${options
+        .map(
+          (value) =>
+            `<label><input type="radio" name="answer" required value="${value}"> <span>${value}</span></label>`,
+        )
+        .join("")}</fieldset>`;
     }
     const form = byId("aulaAnswer");
     form.onsubmit = async (event) => {
@@ -231,30 +409,38 @@ export async function renderAula(root, user, active, registeredCourse) {
       if (busy || !active() || !remaining(state)) return;
       const feedback = byId("aulaFeedback");
       const responses = new FormData(form).getAll("answer");
-      const raw = format === "number" ? responses[0].trim().replace(",", ".") : responses.join("|");
-      const answer = format === "number" && /^-?\d+(?:\.\d+)?$/.test(raw) ? String(Number(raw)) : raw;
+      const raw =
+        format === "number"
+          ? responses[0].trim().replace(",", ".")
+          : responses.join("|");
+      const answer =
+        format === "number" && /^-?\d+(?:\.\d+)?$/.test(raw)
+          ? String(Number(raw))
+          : raw;
       if (answer !== correct) {
         const miss = (before, timestamp) => {
           const lives = remaining(before);
           if (!lives) return before;
           return {
-            ...before, vidas: lives - 1, pausaDesde: lives === 1 ? timestamp : null,
-            ejercicio: id, respuesta: answer,
+            ...before,
+            vidas: lives - 1,
+            pausaDesde: lives === 1 ? timestamp : null,
+            ejercicio: id,
+            respuesta: answer,
           };
         };
         let saved = true;
-        if (available) saved = await change((before) => miss(before, serverTimestamp()));
+        if (available)
+          saved = await change((before) => miss(before, serverTimestamp()));
         else {
-          state = miss(user ? state : guestProgress(), Date.now());
-          if (!user) {
-            try { localStorage.setItem(guestKey, JSON.stringify({ vidas: state.vidas, pausaDesde: state.pausaDesde })); }
-            catch { /* Keep the in-memory practice state. */ }
-          }
+          state = miss(state, Date.now());
         }
         if (!active()) return;
         feedback.className = "aula-feedback aula-try";
         feedback.textContent = saved
-          ? "Todavía no. Revisa tu respuesta. Vidas restantes: " + remaining(state) + "."
+          ? "Todavía no. Revisa tu respuesta. Vidas restantes: " +
+            remaining(state) +
+            "."
           : "No se pudo registrar el intento. Comprueba tu conexión.";
         updatePause();
         return;
@@ -269,30 +455,45 @@ export async function renderAula(root, user, active, registeredCourse) {
         memory.practiced = [...practice];
         saveMemory();
       }
-      if (available && !already) {
-        const saved = await change((before) => before.resueltos.includes(id) || !remaining(before) ? before : ({
-          ...before, saldo: before.saldo + creditsPerExercise,
-          resueltos: [...before.resueltos, id], ejercicio: id, respuesta: answer,
-        }));
+      if (available) {
+        const saved = await change(
+          (before) =>
+            remaining(before) ? actividad(before, id, answer) : before,
+          true,
+        );
         if (!active()) return;
         const credited = saved && state.resueltos.includes(id);
-        feedback.textContent += credited
-          ? ` Saldo actualizado: ${state.saldo} créditos.`
-          : " No pudimos guardar los créditos. Pulsa Comprobar respuesta para reintentar.";
+        feedback.textContent +=
+          already && saved
+            ? " Repaso completado."
+            : credited
+              ? ` Saldo actualizado: ${state.saldo} Puntos Viva.`
+              : " No pudimos guardar los Puntos Viva. Pulsa Comprobar respuesta para reintentar.";
         button.dataset.solved = credited ? "yes" : "no";
         updatePause();
       }
     };
   }
-  async function change(apply) {
+  async function change(apply, track = false) {
     if (!available || busy || !active()) return false;
     busy = true;
     try {
+      const rankingRef = doc(db, "rankingViva", user.uid);
       const result = await runTransaction(db, async (transaction) => {
         const current = (await transaction.get(ref)).data();
         if (!current) throw new Error("Progreso no inicializado");
         const next = apply(current);
-        if (next !== current) transaction.set(ref, next);
+        if (next !== current) {
+          if (track) {
+            const entry = await transaction.get(rankingRef);
+            if (entry.exists())
+              transaction.set(
+                rankingRef,
+                score(next, (await user.getIdTokenResult()).claims),
+              );
+          }
+          transaction.set(ref, next);
+        }
         return next;
       });
       if (!active()) return false;
@@ -300,8 +501,10 @@ export async function renderAula(root, user, active, registeredCourse) {
       if (state.vidas === 0 && state.pausaDesde && !state.pausaDesde.toMillis) {
         state = { ...state, pausaDesde: Date.now() };
       }
-      root.querySelector(".aula-summary div:nth-child(2) strong").textContent = state.saldo;
-      root.querySelector(".aula-summary div:nth-child(3) strong").textContent = `${state.resueltos.length} / ${total}`;
+      root.querySelector(".aula-summary div:nth-child(2) strong").textContent =
+        state.saldo;
+      root.querySelector(".aula-summary div:nth-child(3) strong").textContent =
+        `${progress()}`;
       return true;
     } catch {
       return false;
@@ -314,11 +517,13 @@ export async function renderAula(root, user, active, registeredCourse) {
     root.textContent = "Cargando tu progreso…";
     try {
       const data = (await getDocFromServer(ref)).data();
-      state = data ?? await runTransaction(db, async (transaction) => {
-        const existing = (await transaction.get(ref)).data();
-        if (!existing) transaction.set(ref, emptyProgress);
-        return existing ?? emptyProgress;
-      });
+      state =
+        data ??
+        (await runTransaction(db, async (transaction) => {
+          const existing = (await transaction.get(ref)).data();
+          if (!existing) transaction.set(ref, emptyProgress);
+          return existing ?? emptyProgress;
+        }));
       available = true;
     } catch {
       available = false;
@@ -331,7 +536,9 @@ export async function renderAula(root, user, active, registeredCourse) {
       event.target.value = course.id;
       return;
     }
-    const selectedCourse = schoolCourses.find(({ id }) => id === event.target.value);
+    const selectedCourse = schoolCourses.find(
+      ({ id }) => id === event.target.value,
+    );
     if (!selectedCourse || selectedCourse === course) return;
     course = selectedCourse;
     memory.course = course.id;
@@ -347,7 +554,15 @@ export async function renderAula(root, user, active, registeredCourse) {
     if (!button || button.disabled) return;
     const data = button.dataset;
     message = "";
-    if ("view" in data) view = data.view;
+    if (data.view === "dia") {
+      selected = subjects[0];
+      startRound(true);
+      message =
+        "Pregunta del día · " +
+        new Date().toLocaleDateString("es-EC", {
+          timeZone: "America/Guayaquil",
+        });
+    } else if ("view" in data) view = data.view;
     else if ("step" in data) number += Number(data.step);
     else if ("subject" in data) {
       selected = subjects.find(([id]) => id === data.subject);
@@ -359,12 +574,19 @@ export async function renderAula(root, user, active, registeredCourse) {
       button.disabled = true;
       const saved = await change((before) => {
         if (index <= before.rango) return { ...before, titulo: index };
-        if (index !== before.rango + 1 || before.saldo < titles[index].cost) return before;
-        return { ...before, saldo: before.saldo - titles[index].cost, rango: index, titulo: index };
+        if (index !== before.rango + 1 || before.saldo < titles[index].cost)
+          return before;
+        return {
+          ...before,
+          saldo: before.saldo - titles[index].cost,
+          rango: index,
+          titulo: index,
+        };
       });
-      message = saved && state.titulo === index
-        ? `Ahora llevas el título ${titles[index].name}.`
-        : "No se pudo activar el título. Comprueba tu saldo y vuelve a intentarlo.";
+      message =
+        saved && state.titulo === index
+          ? `Ahora llevas el título ${titles[index].name}.`
+          : "No se pudo activar el título. Comprueba tu saldo y vuelve a intentarlo.";
     } else return;
     render(true);
   };

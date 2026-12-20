@@ -1,3 +1,4 @@
+import { participacion } from "./comunidad.js";
 import { decorateNavigation, makeIcon } from "/js/icons.js?v=menu-editor1";
 import {
   attachPicker,
@@ -22,6 +23,7 @@ import {
 const nav = document.querySelector("#siteNav");
 const hamburger = document.querySelector("#hamb");
 const academicLinks = [
+  ["Valora tu vida · Vivi", "/bienestar.html"],
   ["Estilo personal", "/estilo.html"],
   ["Aportes de docentes", "/aportes"],
   ["Invierno", "/invierno.html"],
@@ -256,9 +258,10 @@ function restoreTopicVideo(main) {
 }
 
 function topicLayout(main) {
-  if (!main.contains(topicVideo)) return main.innerHTML;
+
   const draft = main.cloneNode(true);
-  draft.querySelector("[data-topic-media]")?.remove();
+  draft.querySelectorAll("[data-topic-media],[data-reflexion],.login-compromiso").forEach(el=>el.remove());
+  draft.querySelector("#vivi")?.replaceChildren();
   return draft.innerHTML;
 }
 
@@ -488,7 +491,7 @@ function setupTopics() {
     Escuela: ["valores", "uniforme", "estilo", "convivencia", "recursos"],
     Cultura: ["festividades", "navidad"],
     Ambiente: ["areas", "reciclaje", "invierno"],
-    Prevención: ["estilo", "embarazo", "pirotecnia", "invierno"],
+    Prevención: ["bienestar", "estilo", "embarazo", "pirotecnia", "invierno"],
   };
   const group = document.createElement("div");
   group.className = "topic-controls";
@@ -845,6 +848,8 @@ function applyGrapesCss(id, css) {
 
 watchSession(
   () => {
+    document.querySelector("[data-reflexion]")?.remove();
+    document.querySelector("#vivi")?.replaceChildren();
     const commitments = document.querySelector("#commitments");
     if (commitments) {
       commitments.querySelector("form").hidden = true;
@@ -886,6 +891,11 @@ watchSession(
     if (!active()) return;
     hydrateMedia();
     setupTopics();
+    void participacion(user,active);
+    if(document.querySelector("#vivi")) {
+      const {iniciar}=await import("./vivi.js");
+      if(active()) iniciar(user,active);
+    }
     const commitments = document.querySelector("#commitments");
     if (commitments) {
       const { showCommitments } = await import("/js/compromisos.js?v=siete-dias1");

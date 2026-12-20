@@ -1,0 +1,7 @@
+{
+  "emulators": { "firestore": { "port": 8822 }, "ui": { "enabled": false } },
+  "firestore": {
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

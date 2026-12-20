@@ -7,9 +7,69 @@
         ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
         ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
         ".validate": "newData.hasChildren(['nombre', 'actualizadoEn'])",
-        "nombre": { ".validate": "newData.isString() && newData.val().length <= 80" },
-        "actualizadoEn": { ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now" },
-        "$other": { ".validate": false }
+        "nombre": {
+          ".validate": "newData.isString() && newData.val().length <= 80"
+        },
+        "actualizadoEn": {
+          ".validate": "newData.isNumber() && newData.val() > 0 && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "viva": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+        "jardin": {
+          "$i": {
+            ".validate": "$i.matches(/^[0-8]$/) && newData.isString() && newData.val().matches(/^(surco|brote|girasol|manzano|naranjo|fuente|regado|flor|huerto)$/)"
+          }
+        },
+        "temas": {
+          "$tema": {
+            ".validate": "$tema.matches(/^[a-z]{3,18}$/) && newData.val() === true"
+          }
+        },
+        "respuestas": {
+          "$tema": {
+            ".validate": "$tema.matches(/^[a-z]{3,18}$/) && newData.isString() && newData.val().length <= 800"
+          }
+        },
+        "compromiso": {
+          ".validate": "newData.val() === true"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "estadoVivi": {
+      ".read": "auth != null"
+    },
+    "bonusVivi": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'"
+      }
+    },
+    "consultasVivi": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
+        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (!newData.exists() || (!data.exists() && newData.child('fecha').val() === now))",
+        ".validate": "newData.hasChildren(['fecha','id','consulta'])",
+        "id": {
+          ".validate": "newData.isString() && newData.val().length === 36"
+        },
+        "fecha": {
+          ".validate": "newData.isNumber()"
+        },
+        "consulta": {
+          ".validate": "newData.isString() && newData.val().length <= 13000"
+        },
+        "$other": {
+          ".validate": false
+        }
       }
     }
   }

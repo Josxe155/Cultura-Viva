@@ -3,7 +3,13 @@ import { watchPrivatePanel } from "/js/panel-privado.js?v=cursos1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
 import {
-  collection, getCountFromServer, query, where,
+  collection,
+  getCountFromServer,
+  query,
+  where,
+  getDocs,
+  orderBy,
+  limit,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const registry = document.querySelector("#registry");
@@ -21,6 +27,32 @@ const groups = [
 ];
 
 function openPanel(active) {
+  document.querySelector("#sugerenciasAdmin")?.remove();
+  const inbox = document.createElement("details");
+  inbox.id = "sugerenciasAdmin";
+  inbox.innerHTML = "<summary>Buzón de sugerencias</summary><div></div>";
+  registry.before(inbox);
+  inbox.ontoggle = async () => {
+    if (!inbox.open || !active()) return;
+    const box = inbox.lastChild;
+    box.textContent = "Consultando…";
+    try {
+      const rows = await getDocs(
+        query(collection(db, "buzon"), orderBy("fecha", "desc"), limit(50)),
+      );
+      if (!active()) return;
+      box.textContent = rows.size
+        ? "Últimas sugerencias"
+        : "Todavía no hay sugerencias.";
+      rows.forEach((row) => {
+        const line = document.createElement("p");
+        line.textContent = row.data().texto;
+        box.append(line);
+      });
+    } catch {
+      box.textContent = "No se pudo abrir el buzón.";
+    }
+  };
   let directoryVersion = 0;
   let summaryVersion = 0;
   let group = "";
@@ -31,7 +63,10 @@ function openPanel(active) {
     query(accounts, where("rol", "==", "estudiante")),
     query(accounts, where("rol", "==", "docente")),
     query(accounts, where("estado", "==", "pendiente")),
-    query(collection(db, "aportesEducativos"), where("estado", "==", "pendiente")),
+    query(
+      collection(db, "aportesEducativos"),
+      where("estado", "==", "pendiente"),
+    ),
   ];
   const counts = groups.map(([key, title, icon]) => {
     const button = document.createElement("button");
@@ -54,14 +89,21 @@ function openPanel(active) {
     const version = ++summaryVersion;
     refresh.disabled = true;
     status.textContent = "Actualizando recuentos…";
-    const results = await Promise.allSettled(queries.map((source) => getCountFromServer(source)));
+    const results = await Promise.allSettled(
+      queries.map((source) => getCountFromServer(source)),
+    );
     if (!active() || version !== summaryVersion) return;
     const targets = [...counts, resources];
     results.forEach((result, index) => {
-      targets[index].textContent = result.status === "fulfilled"
-        ? number.format(result.value.data().count) : "—";
+      targets[index].textContent =
+        result.status === "fulfilled"
+          ? number.format(result.value.data().count)
+          : "—";
     });
-    const time = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+    const time = new Date().toLocaleTimeString("es-EC", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
     status.textContent = results.some((result) => result.status === "rejected")
       ? "Faltan algunos recuentos. Pulsa Actualizar para reintentar."
       : "Una cuenta por registro escolar · Actualizado a las " + time;
@@ -71,10 +113,14 @@ function openPanel(active) {
   function directory() {
     const version = ++directoryVersion;
     for (const [index, [key]] of groups.entries()) {
-      totals.children[index].setAttribute("aria-pressed", String(group === key && !email));
+      totals.children[index].setAttribute(
+        "aria-pressed",
+        String(group === key && !email),
+      );
     }
     renderRegistry(registry, () => active() && version === directoryVersion, {
-      group, email,
+      group,
+      email,
       onReview() {
         if (!active()) return;
         void updateSummary();
@@ -102,7 +148,12 @@ function openPanel(active) {
 }
 
 watchPrivatePanel(openPanel, () => {
-  form.onsubmit = form.onreset = form.elements.group.onchange = refresh.onclick = null;
+  document.querySelector("#sugerenciasAdmin")?.remove();
+  form.onsubmit =
+    form.onreset =
+    form.elements.group.onchange =
+    refresh.onclick =
+      null;
   form.reset();
   resources.textContent = status.textContent = "";
   totals.replaceChildren();

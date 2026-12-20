@@ -15,8 +15,8 @@
 
 | Sección | Qué puedes hacer |
 | --- | --- |
-| 🌎 [Temas](https://cultura-viva-ec.web.app/#temas) | Filtra contenidos sobre escuela, cultura, ambiente y prevención. Cada tema incluye un video de YouTube y propuestas para la clase. |
-| 🎯 [Aula de práctica](https://cultura-viva-ec.web.app/aula) | Resuelve ejercicios por asignatura y dificultad, gana créditos y desbloquea títulos. |
+| 🌎 [Temas](https://cultura-viva-ec.web.app/#temas) | Filtra contenidos sobre escuela, cultura, ambiente y prevención. Hay videos de YouTube y reflexiones privadas. |
+| 🎯 [Aula de práctica](https://cultura-viva-ec.web.app/aula) | Resuelve ejercicios por asignatura y dificultad, gana Puntos Viva y desbloquea títulos. |
 | 💬 [Compromisos](https://cultura-viva-ec.web.app/compromiso) | Publica una acción durante siete días. Puedes firmarla con tu nombre y tu foto de Google si está disponible. |
 | 🧑‍🏫 [Aportes de docentes](public/aportes.html) | Comparte imágenes, textos, videos por enlace y otros recursos. Cada aporte pasa por revisión antes de publicarse con su autor. |
 | 🛠️ [Administración](https://cultura-viva-ec.web.app/admin) | Consulta las cuentas registradas, busca por correo, filtra solicitudes y revisa los aportes pendientes. |
@@ -41,6 +41,23 @@ El [calendario escolar](public/js/cursos-escolares.mjs) usa la hora de Ecuador c
 ### 🏅 Progreso en el Aula
 
 Cada acierto se acredita una vez por cuenta. Los errores consumen vidas y, al perder la tercera, comienza una pausa de 12 horas que Firestore comprueba con la hora del servidor. El navegador recuerda los ejercicios mostrados y el catálogo incluye respuestas para ofrecer retroalimentación inmediata.
+
+### 🌳 Jardín, rachas y ranking
+
+Ganas cinco Puntos Viva al resolver un ejercicio nuevo. El primer acierto de cada día, incluso en un repaso, mantiene la racha en horario de Ecuador continental. Si faltaste ayer y practicaste anteayer, puedes usar una de tus tres recuperaciones en el perfil. El historial conserva las últimas 400 entradas.
+
+- [Jardín virtual](https://cultura-viva-ec.web.app/aula) · Compra el terreno por 15 puntos y la azada por 5. Prepara una parcela, planta una semilla y riégala dos veces. Las compras son permanentes. Firestore valida los gastos y Realtime Database guarda las nueve parcelas por cuenta.
+- **Ranking voluntario** · Al participar compartes el nombre y la foto de Google con otros usuarios registrados. El ranking muestra hasta 30 participantes por puntos ganados. La semana comienza el lunes y las compras no reducen la clasificación.
+- **Perfil** · El progreso combina ejercicios del curso, temas marcados, reflexiones y publicación de un compromiso. Las respuestas son privadas. El buzón de Contacto permite guardar una sugerencia por cuenta y actualizarla.
+- **Docentes** · Si ya elegiste otro perfil, solicita verificación en Aportes de docentes. El equipo revisa estas solicitudes en Aportes → Revisión administrativa. Los registros docentes iniciales se aprueban desde Administración escolar.
+
+### 💚 Vivi y bienestar
+
+[Valora tu vida](https://cultura-viva-ec.web.app/bienestar) contiene ayuda humana y una guía local que funciona sin claves. Para activar la conversación generativa, el proceso de [Vivi](functions/vivi.cjs) debe estar en ejecución en un equipo de confianza. Firebase Hosting solo distribuye la interfaz.
+
+Usa Node.js 22 e instala las dependencias con `npm ci --prefix functions`. Configura las credenciales privadas de Firebase mediante Application Default Credentials con acceso a Realtime Database. Conserva las credenciales fuera del repositorio y de la carpeta pública. Define `GROQ_API_KEY` y `OPENROUTER_API_KEY` en el entorno privado y ejecuta `node functions/vivi.cjs`. Usa únicamente planes gratuitos. Para probar el cambio de proveedor sin consumir cuotas, ejecuta `node tests/vivi.cjs`.
+
+La IA requiere inicio de sesión y aceptación en el chat. La cola de Realtime Database transmite temporalmente el contexto reciente y se limpia al responder, al desconectar el cliente o al vencer la solicitud procesada. Si el equipo se apaga, la guía sigue disponible. Los proveedores externos aplican sus propias políticas de datos. Evita compartir información personal.
 
 ## 🔐 Administración y privacidad
 
@@ -68,7 +85,7 @@ Desde **Menú → Editar esta página** o [Edición del sitio](https://cultura-v
 
 ## 🧰 Desarrollo local
 
-El sitio usa Firebase Authentication, Cloud Firestore y Firebase Hosting con el plan Spark. Hosting sirve los archivos de [public](public/), incluidas las fuentes Nunito y Fraunces, GrapesJS y DOMPurify. La carpeta histórica `functions/` queda fuera del despliegue.
+El sitio usa Firebase Authentication, Cloud Firestore, Realtime Database y Firebase Hosting con el plan Spark. Hosting sirve los archivos de [public](public/), incluidas las fuentes Nunito y Fraunces, GrapesJS y DOMPurify. La carpeta `functions/` queda fuera del despliegue.
 
 Con Node.js 22 y npm, instala las dependencias y ejecuta las pruebas desde la raíz del repositorio.
 

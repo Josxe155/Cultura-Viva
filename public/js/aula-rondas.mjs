@@ -16,7 +16,9 @@ export function roundLevel(questions, completed) {
     const needed = Math.min(roundSize, atLevel.length);
     if (atLevel.filter(([id]) => completed.has(id)).length < needed) return level;
   }
-  return 2;
+  // Después del nivel avanzado, ofrece también las preguntas que quedaron pendientes.
+  if (questions.some(q=>q[5]===2&&!completed.has(q[0]))) return 2;
+  return questions.find(q=>!completed.has(q[0]))?.[5] ?? 2;
 }
 
 export function nextRound(questions, completed, recent) {

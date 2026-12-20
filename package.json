@@ -6,7 +6,7 @@
     "deploy": "firebase deploy --project cultura-viva-2026 --non-interactive --only hosting,firestore:rules,firestore:indexes,database",
     "deploy:hosting": "firebase deploy --project cultura-viva-2026 --non-interactive --only hosting",
     "deploy:rules": "firebase deploy --project cultura-viva-2026 --non-interactive --only firestore:rules,firestore:indexes,database",
-    "test": "node scripts/aula-rules.mjs --check && node tests/site.cjs all"
+    "test": "node scripts/aula-rules.mjs --check && node tests/avance.mjs && node tests/site.cjs all"
   },
   "devDependencies": {
     "firebase-tools": "^14.0.0",

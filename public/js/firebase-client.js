@@ -31,18 +31,6 @@ export const auth = initializeAuth(app, {
   popupRedirectResolver: browserPopupRedirectResolver,
 });
 export const db = getFirestore(app);
-let guestClient;
-export function guestCommitments() {
-  if (!guestClient) {
-    const guestApp = initializeApp(firebaseConfig, "compromisos-visitante");
-    guestClient = {
-      auth: initializeAuth(guestApp, { persistence: [browserLocalPersistence, indexedDBLocalPersistence] }),
-      db: getFirestore(guestApp),
-    };
-  }
-  return guestClient;
-}
-
 // Firebase can restore an older tab session without migrating it. Promote it
 // explicitly so the restored account survives closing and reopening the browser.
 function durablePersistence() {

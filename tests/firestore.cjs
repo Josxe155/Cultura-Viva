@@ -1,0 +1,233 @@
+if (!/^127[.]0[.]0[.]1:[0-9]+$/.test(process.env.FIRESTORE_EMULATOR_HOST))
+  throw Error("Solo emulador local");
+const assert = require("node:assert/strict");
+const project = "demo-cultura-viva";
+const base = "http://" + process.env.FIRESTORE_EMULATOR_HOST;
+const database = "projects/" + project + "/databases/(default)";
+const documents = base + "/v1/" + database + "/documents";
+const photo = "https://lh3.googleusercontent.com/test";
+const encoded = (data) =>
+  Buffer.from(JSON.stringify(data)).toString("base64url");
+function token(uid) {
+  const now = Math.floor(Date.now() / 1000);
+  return (
+    encoded({ alg: "none", typ: "JWT" }) +
+    "." +
+    encoded({
+      sub: uid,
+      user_id: uid,
+      aud: project,
+      iss: "https://securetoken.google.com/" + project,
+      iat: now,
+      exp: now + 3600,
+      auth_time: now,
+      email: uid + "@example.org",
+      email_verified: true,
+      name: "Test",
+      picture: photo,
+      firebase: { sign_in_provider: "google.com" },
+    }) +
+    "."
+  );
+}
+function value(v) {
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(value) } };
+  if (typeof v === "number") return { integerValue: String(v) };
+  if (typeof v === "object") return { mapValue: { fields: fields(v) } };
+  return { stringValue: v };
+}
+const fields = (data) =>
+  Object.fromEntries(Object.entries(data).map(([key, v]) => [key, value(v)]));
+async function request(method, path, auth, body, expected) {
+  const response = await fetch(documents + path, {
+    method,
+    headers: {
+      "content-type": "application/json",
+      ...(auth ? { authorization: "Bearer " + auth } : {}),
+    },
+    body: body && JSON.stringify(body),
+  });
+  const json = await response.json();
+  assert.equal(response.status, expected, JSON.stringify(json));
+  return json;
+}
+(async () => {
+  for (const [path, data] of Object.entries({
+    "adminConfig/admins": {
+      emails: ["admin@example.org", "second@example.org"],
+    },
+    "perfiles/teacher": { rol: "docente" },
+    "registroEscolar/teacher": {
+      rol: "docente",
+      estado: "aprobado",
+      nombre: "María Andrade",
+      funcion: "Biología",
+    },
+    "perfiles/student": { rol: "estudiante" },
+  }))
+    await request("PATCH", "/" + path, "owner", { fields: fields(data) }, 200);
+  const { actividad } = await import("../public/js/avance.mjs");
+  const { subjects } = await import("../public/js/aula-catalogo.mjs");
+  const user = token("student");
+  const save = async (p, code = 200) =>
+    request(
+      "PATCH",
+      "/progresoAula/student",
+      user,
+      { fields: fields(p) },
+      code,
+    );
+  let p = {
+    saldo: 0,
+    resueltos: [],
+    rango: 0,
+    titulo: 0,
+    ejercicio: "",
+    respuesta: "",
+  };
+  await save(p);
+  for (const [id, , answer] of subjects.flatMap((x) => x[4]).slice(0, 5)) {
+    p = actividad(p, id, answer);
+    await save(p);
+  }
+  await save({ ...p, saldo: 200 }, 403);
+  await request(
+    "PATCH",
+    "/rankingViva/student",
+    user,
+    {
+      fields: fields({
+        nombre: "Test",
+        foto: photo,
+        semana: p.semana,
+        semanal: p.semanal,
+        total: 25,
+      }),
+    },
+    200,
+  );
+  p = { ...p, saldo: 10, compras: ["terreno"] };
+  await save(p);
+  await save({ ...p, saldo: 5, compras: ["terreno", "azada"] });
+  const data = {
+    autorUid: "teacher",
+    nombre: "María Andrade",
+    funcion: "Biología",
+    foto: photo,
+    titulo: "Guía",
+    texto: "",
+    imagen: "data:image/webp;base64," + "A".repeat(400000),
+    imagenAlt: "Material del aula",
+    video: "https://www.youtube.com/watch?v=EiKEpstqGuw",
+    enlace: "",
+    estado: "pendiente",
+  };
+  async function create(id, auth, entry, expected) {
+    const name = database + "/documents/aportesEducativos/" + id;
+    return request(
+      "POST",
+      ":commit",
+      auth,
+      {
+        writes: [
+          {
+            update: { name, fields: fields(entry) },
+            currentDocument: { exists: false },
+            updateTransforms: [
+              { fieldPath: "creadoEn", setToServerValue: "REQUEST_TIME" },
+            ],
+          },
+        ],
+      },
+      expected,
+    );
+  }
+  await create(
+    "student",
+    token("student"),
+    { ...data, autorUid: "student" },
+    403,
+  );
+  await create(
+    "wrong-name",
+    token("teacher"),
+    { ...data, nombre: "Nombre distinto" },
+    403,
+  );
+  await create("wrong-photo", token("teacher"), { ...data, foto: "" }, 403);
+  await create(
+    "wrong-url",
+    token("teacher"),
+    { ...data, video: "javascript:alert(1)" },
+    403,
+  );
+  await create("valid", token("teacher"), data, 200);
+  const teacher = {
+    nombre: data.nombre,
+    funcion: data.funcion,
+    correo: "student@example.org",
+    estado: "pendiente",
+  };
+  await request(
+    "PATCH",
+    "/solicitudesDocentes/student",
+    user,
+    { fields: fields(teacher) },
+    200,
+  );
+  await request(
+    "PATCH",
+    "/solicitudesDocentes/student",
+    token("admin"),
+    { fields: fields({ ...teacher, estado: "aprobado" }) },
+    200,
+  );
+  await create("approved", user, { ...data, autorUid: "student" }, 200);
+  const path = "/aportesEducativos/valid";
+  await request("GET", path, null, null, 403);
+  await request(
+    "PATCH",
+    path + "?updateMask.fieldPaths=estado",
+    token("teacher"),
+    { fields: fields({ estado: "aprobado" }) },
+    403,
+  );
+  await request(
+    "PATCH",
+    path + "?updateMask.fieldPaths=estado",
+    token("admin"),
+    { fields: fields({ estado: "aprobado" }) },
+    200,
+  );
+  const published = await request(
+    "POST",
+    ":runQuery",
+    null,
+    {
+      structuredQuery: {
+        from: [{ collectionId: "aportesEducativos" }],
+        where: {
+          fieldFilter: {
+            field: { fieldPath: "estado" },
+            op: "EQUAL",
+            value: value("aprobado"),
+          },
+        },
+        orderBy: [
+          { field: { fieldPath: "creadoEn" }, direction: "DESCENDING" },
+        ],
+      },
+    },
+    200,
+  );
+  assert.equal(
+    published[0].document.fields.nombre.stringValue,
+    "María Andrade",
+  );
+  console.log(
+    "Firestore: envío, identidad, revisión y consulta pública verificados",
+  );
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});

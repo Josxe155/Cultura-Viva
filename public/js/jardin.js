@@ -1,0 +1,132 @@
+import { precios, moneda } from "./avance.mjs";
+import { leer, cambiar } from "./viva-db.js";
+const nombres = {
+  terreno: "Terreno",
+  azada: "Azada",
+  girasol: "Girasol",
+  manzano: "Manzano",
+  naranjo: "Naranjo",
+  fuente: "Fuente",
+  brote: "Plantar una semilla",
+  surco: "Preparar tierra",
+  agua: "Regar",
+  quitar: "Retirar",
+};
+const fruit = (x, y, color) =>
+  `<circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="#713c2538" stroke-width="2"/><circle cx="${x - 2}" cy="${y - 2}" r="1.8" fill="#fff8"/>`;
+function art(item) {
+  const tree = ["manzano", "naranjo", "huerto"].includes(item);
+  const flower = ["girasol", "flor"].includes(item);
+  const color = item === "manzano" ? "#fd5244" : "#ffad25";
+  let shape = "";
+  if (tree)
+    shape = `<path d="M44 80L48 37H55L59 80Z" fill="#7a412b"/><path d="M51 63L32 45M52 57L66 38" stroke="#89452e" stroke-width="6"/>
+ <g fill="#236647"><circle cx="33" cy="42" r="24"/><circle cx="68" cy="42" r="23"/><circle cx="51" cy="27" r="27"/></g>
+ <g fill="#66ab45"><circle cx="31" cy="34" r="20"/><circle cx="65" cy="34" r="21"/><circle cx="48" cy="23" r="22"/></g>
+ <ellipse cx="41" cy="15" rx="14" ry="8" fill="#a7d45b"/>${[
+   [27, 31],
+   [53, 42],
+   [71, 26],
+   [30, 52],
+   [48, 18],
+   [75, 48],
+ ]
+   .map(([x, y]) => fruit(x, y, color))
+   .join("")}`;
+  else if (flower || item === "brote" || item === "regado")
+    shape = `<g transform="translate(50 78) scale(${flower ? 1 : item === "brote" ? 0.45 : 0.7})"><path d="M0 0V-44" stroke="#185137" stroke-width="5"/><path d="M0-6Q-28-4-27-29Q-6-28 0-6M0-13Q2-37 26-36Q26-17 0-13" fill="#80c64e" stroke="#276d3c" stroke-width="2"/>${flower ? Array.from({ length: 10 }, (_, i) => `<ellipse rx="8" ry="14" cy="-67" transform="rotate(${i * 36} 0 -50)" fill="${item === "flor" ? "#ffc0cd" : "#ffcb2d"}"/>`).join("") + '<circle cy="-50" r="15" fill="#763920"/>' : ""}</g>`;
+  else if (item === "fuente")
+    shape =
+      '<ellipse cx="50" cy="68" rx="37" ry="17" fill="#abc0c4"/><ellipse cx="50" cy="64" rx="33" ry="12" fill="#60cdea"/><path d="M50 65V29M25 58Q25 20 50 42Q75 20 75 58M50 37Q33 16 35 9M50 38Q57 10 72 8" fill="none" stroke="#b6f7ff" stroke-width="6" stroke-linecap="round"/>';
+  else if (item === "azada")
+    shape =
+      '<path d="M22 83L72 18" stroke="#743c25" stroke-width="9" stroke-linecap="round"/><path d="M59 9L93 32L79 56L65 32Z" fill="#668591" stroke="#34545b" stroke-width="4"/>';
+  return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="79" rx="30" ry="8" fill="#48200630"/>${shape}</svg>`;
+}
+export async function garden(panel, state, user, buy) {
+  const owns = state.compras || [];
+  const cost = (key) => moneda + " " + precios[key];
+  if (!owns.includes("terreno")) {
+    panel.innerHTML = `<section class="campo cerrado"><div class="finca"><span aria-hidden="true">🔒</span><h2 tabindex="-1">Desbloquea tu jardín virtual</h2><p>Tu primera parcela cuesta lo que ganas con tres ejercicios nuevos.</p><button class="btn" ${!user || state.saldo < 15 ? "disabled" : ""}>Desbloquear por ${cost("terreno")}</button><p>${user ? (state.saldo < 15 ? "Te faltan " + (15 - state.saldo) + " Puntos Viva." : "") : "Inicia sesión para comprar y guardar tu jardín."}</p></div></section>`;
+    panel.querySelector("button").onclick = () => buy("terreno");
+    return;
+  }
+  panel.innerHTML =
+    '<h2 tabindex="-1">Mi jardín</h2><p role="status">Abriendo tu terreno…</p>';
+  let cells;
+  try {
+    cells = (await leer(user, "jardin")) || {};
+  } catch {
+    panel.lastChild.textContent =
+      "No se pudo leer tu jardín. Vuelve a abrir la pestaña para reintentar.";
+    return;
+  }
+  let tool = owns.includes("azada") ? "surco" : "";
+  const tools = {
+    surco: "Azada",
+    brote: "Semilla",
+    agua: "Agua",
+    quitar: "Retirar",
+  };
+  function draw(note = "") {
+    panel.innerHTML = `<h2 tabindex="-1">Mi jardín</h2><p>${owns.includes("azada") ? "Prepara la tierra con la azada, planta y riega dos veces para ver florecer tu semilla." : "Compra la azada en la tienda para preparar la tierra."}</p>
+   <div class="campo"><div class="parcelas">${Array.from({ length: 9 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""}" aria-label="Parcela ${i + 1}, ${nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}</button>`).join("")}</div></div>
+   <p role="status"></p><div class="utensilios">${owns.includes("azada") ? [...Object.keys(tools), ...owns.filter((k) => k !== "terreno" && k !== "azada")].map((k) => `<button data-tool="${k}" aria-pressed="${tool === k}">${tools[k] || nombres[k]}</button>`).join("") : ""}</div>
+   <h3>Tienda del jardín</h3><p>Compra cada artículo una sola vez y úsalo en todas tus parcelas.</p>
+   <div class="tienda">${Object.keys(precios)
+     .slice(1)
+     .map(
+       (k) =>
+         `<button data-buy="${k}" ${owns.includes(k) || state.saldo < precios[k] || (!owns.includes("azada") && k !== "azada") ? "disabled" : ""}>${art(k)}<b>${nombres[k]}</b><span>${owns.includes(k) ? "En tu jardín" : cost(k)}</span></button>`,
+     )
+     .join("")}</div>`;
+    const status = panel.querySelector("[role=status]");
+    status.textContent = note || "Elige una herramienta y luego una parcela.";
+    panel.querySelectorAll("[data-tool]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          tool = b.dataset.tool;
+          draw(b.textContent + " · Elige una parcela.");
+        }),
+    );
+    panel
+      .querySelectorAll("[data-buy]")
+      .forEach((b) => (b.onclick = () => buy(b.dataset.buy)));
+    panel.querySelectorAll("[data-cell]").forEach(
+      (b) =>
+        (b.onclick = async () => {
+          const i = b.dataset.cell,
+            old = cells[i] || null;
+          let next;
+          if (tool === "quitar" && old) next = null;
+          else if (tool === "surco" && !old) next = "surco";
+          else if (tool === "agua")
+            next = { brote: "regado", regado: "flor" }[old];
+          else if (old === "surco" && (tool === "brote" || owns.includes(tool)))
+            next = tool;
+          if (next === undefined) {
+            status.textContent =
+              "Usa la azada en tierra vacía. Planta en un surco y riega los brotes.";
+            return;
+          }
+          panel.inert = true;
+          try {
+            const result = await cambiar(user, "jardin/" + i, (v) =>
+              v === old || v === null ? next : undefined,
+            );
+            cells[i] = result.snapshot.val();
+            draw(
+              result.committed
+                ? "Jardín guardado."
+                : "La parcela cambió en otro dispositivo. Intenta de nuevo.",
+            );
+          } catch {
+            status.textContent = "No se guardó el cambio. Revisa tu conexión.";
+          } finally {
+            panel.inert = false;
+          }
+        }),
+    );
+  }
+  draw();
+}

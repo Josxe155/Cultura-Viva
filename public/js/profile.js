@@ -1,7 +1,16 @@
-import { canChooseCareer, currentGrade } from "/js/cursos-escolares.mjs?v=cursos1";
+import { resumen } from "./comunidad.js";
+import {
+  canChooseCareer,
+  currentGrade,
+} from "/js/cursos-escolares.mjs?v=cursos1";
 import { googleAvatar, googlePhoto } from "/js/google-photo.js?v=perfil-foto1";
-import { makeIcon } from "/js/icons.js?v=menu-editor1";
-import { specialties, readRegistration, registerSchool, saveRegistration, syncRegistrationPhoto } from "/js/registro.js?v=cursos1";
+import {
+  specialties,
+  readRegistration,
+  registerSchool,
+  saveRegistration,
+  syncRegistrationPhoto,
+} from "/js/registro.js?v=cursos1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
   doc,
@@ -86,13 +95,20 @@ export function guestEntry() {
       event.preventDefault();
       const role = new FormData(form).get("rol");
       if (!Object.hasOwn(roles, role)) return;
-      registerSchool(dialog, null, role, null, (fields) => {
-        draft = fields;
-        try {
-          sessionStorage.setItem(draftKey, JSON.stringify(fields));
-        } catch {}
-        destroy();
-      }, choose);
+      registerSchool(
+        dialog,
+        null,
+        role,
+        null,
+        (fields) => {
+          draft = fields;
+          try {
+            sessionStorage.setItem(draftKey, JSON.stringify(fields));
+          } catch {}
+          destroy();
+        },
+        choose,
+      );
       dialog.querySelector("input,select")?.focus();
       dialog.scrollTop = 0;
     };
@@ -163,28 +179,36 @@ export function profileSession(user, active, logout, onIdentityChange) {
     show();
   }
   function enrollment() {
-    registerSchool(dialog, user, role, registration, (record) => {
-      if (!active()) return;
-      if (record.edadRegistradaEn) {
-        location.reload();
-        return;
-      }
-      if (registration) {
-        registration = record;
-        details();
-      } else {
-        registration = record;
-        if (record.curso === "Bachillerato terminado") {
-          markRegistered();
-          resolve(true);
-          enrollment();
+    registerSchool(
+      dialog,
+      user,
+      role,
+      registration,
+      (record) => {
+        if (!active()) return;
+        if (record.edadRegistradaEn) {
+          location.reload();
           return;
         }
-        markRegistered();
-        dialog.close();
-        resolve(true);
-      }
-    }, registration ? details : logout, draft?.rol === role ? draft : null);
+        if (registration) {
+          registration = record;
+          details();
+        } else {
+          registration = record;
+          if (record.curso === "Bachillerato terminado") {
+            markRegistered();
+            resolve(true);
+            enrollment();
+            return;
+          }
+          markRegistered();
+          dialog.close();
+          resolve(true);
+        }
+      },
+      registration ? details : logout,
+      draft?.rol === role ? draft : null,
+    );
     show();
   }
   async function completeRegistration() {
@@ -202,7 +226,8 @@ export function profileSession(user, active, logout, onIdentityChange) {
         <button class="btn" type="button">Reintentar</button>
         <button class="cv-text" type="button">Cerrar sesión</button><p role="status"></p>`;
       dialog.querySelector(".btn").onclick = completeRegistration;
-      dialog.querySelector(".cv-text").onclick = () => logout(dialog.querySelector("[role=status]"));
+      dialog.querySelector(".cv-text").onclick = () =>
+        logout(dialog.querySelector("[role=status]"));
       show();
       return;
     }
@@ -212,9 +237,16 @@ export function profileSession(user, active, logout, onIdentityChange) {
       markRegistered();
       dialog.close();
       resolve(true);
-      if (registration.curso === "Bachillerato terminado" && !registration.edadRegistradaEn) {
+      if (
+        registration.curso === "Bachillerato terminado" &&
+        !registration.edadRegistradaEn
+      ) {
         enrollment();
-      } else if (canChooseCareer(registration) && !registration.carrera && !registration.especialidad) {
+      } else if (
+        canChooseCareer(registration) &&
+        !registration.carrera &&
+        !registration.especialidad
+      ) {
         let postponed = false;
         try {
           postponed = sessionStorage.getItem(careerKey) === "1";
@@ -223,41 +255,6 @@ export function profileSession(user, active, logout, onIdentityChange) {
       }
     } else enrollment();
   }
-  function settings() {
-    const controls = document.createElement("details");
-    controls.className = "profile-settings";
-    controls.innerHTML = `<summary>Mi cuenta de Google</summary>
-      <div class="profile-settings-body">
-        <button type="button" class="cv-text" data-refresh-google>Actualizar nombre y foto</button>
-        <a href="https://myaccount.google.com/" target="_blank" rel="noopener noreferrer">Gestionar cuenta ↗</a>
-        <p role="status"></p>
-      </div>`;
-    const status = controls.querySelector("[role=status]");
-    const refresh = controls.querySelector("[data-refresh-google]");
-    refresh.onclick = async () => {
-      refresh.disabled = true;
-      status.textContent = "Actualizando…";
-      try {
-        await user.reload();
-        await user.getIdToken(true);
-        if (!active() || !controls.isConnected) return;
-        dialog.querySelector(".cv-identity .cv-avatar").replaceWith(avatar(user));
-        dialog.querySelector("#profile-title").textContent = user.displayName || "Mi cuenta";
-        dialog.querySelector(".cv-email").textContent = user.email || "";
-        onIdentityChange?.();
-        await syncRegistrationPhoto(user, registration);
-        status.textContent = googlePhoto(user)
-          ? "Nombre y foto de Google actualizados."
-          : "Perfil actualizado. Google no tiene una foto disponible.";
-      } catch {
-        if (active()) status.textContent = "No se pudo completar la actualización. Inténtalo de nuevo.";
-      } finally {
-        refresh.disabled = false;
-      }
-    };
-    return controls;
-  }
-
   const careerKey = "cv-carrera-despues:" + user.uid;
   function chooseCareer() {
     const careers = specialties;
@@ -292,12 +289,15 @@ export function profileSession(user, active, logout, onIdentityChange) {
     carrera.onchange();
     dialog.onclose = () => {
       dialog.onclose = null;
-      try { sessionStorage.setItem(careerKey, "1"); } catch {}
+      try {
+        sessionStorage.setItem(careerKey, "1");
+      } catch {}
     };
     later.onclick = () => dialog.close();
     form.onsubmit = async (event) => {
       event.preventDefault();
-      const value = carrera.value === "otra" ? otra.value.trim() : carrera.value;
+      const value =
+        carrera.value === "otra" ? otra.value.trim() : carrera.value;
       if (!value) {
         status.textContent = "Escribe el nombre de tu carrera.";
         return;
@@ -305,7 +305,9 @@ export function profileSession(user, active, logout, onIdentityChange) {
       submit.disabled = later.disabled = true;
       status.textContent = "Guardando…";
       try {
-        await updateDoc(doc(db, "registroEscolar", user.uid), { carrera: value });
+        await updateDoc(doc(db, "registroEscolar", user.uid), {
+          carrera: value,
+        });
         if (!active()) return;
         registration.carrera = value;
         if (dialog.open && form.isConnected) {
@@ -313,7 +315,8 @@ export function profileSession(user, active, logout, onIdentityChange) {
           details();
         }
       } catch {
-        status.textContent = "No se pudo guardar la carrera. Inténtalo de nuevo.";
+        status.textContent =
+          "No se pudo guardar la carrera. Inténtalo de nuevo.";
         submit.disabled = later.disabled = false;
       }
     };
@@ -331,7 +334,7 @@ export function profileSession(user, active, logout, onIdentityChange) {
       </div>
       <div class="profile-body">
         <div class="profile-study"></div>
-        <div class="profile-shortcuts" role="navigation" aria-label="Mi actividad"></div>
+
       </div>`;
     const identity = dialog.querySelector(".cv-identity");
     identity.prepend(avatar(user));
@@ -341,11 +344,18 @@ export function profileSession(user, active, logout, onIdentityChange) {
     const student = role === "estudiante";
     const course = currentGrade(registration);
     identity.querySelector(".profile-role span").textContent = student
-      ? (course ? [course, registration.especialidad].filter(Boolean).join(" · ") : "")
+      ? course
+        ? [course, registration.especialidad].filter(Boolean).join(" · ")
+        : ""
       : registration.funcion;
     if (canChooseCareer(registration)) {
       const career = registration.carrera || registration.especialidad;
-      identity.querySelector(".profile-role span").textContent = [course, career].filter(Boolean).join(" · ");
+      identity.querySelector(".profile-role span").textContent = [
+        course,
+        career,
+      ]
+        .filter(Boolean)
+        .join(" · ");
       const edit = document.createElement("button");
       edit.className = "cv-text";
       edit.textContent = career ? "Cambiar carrera" : "Elegir carrera";
@@ -354,53 +364,45 @@ export function profileSession(user, active, logout, onIdentityChange) {
     }
     if (!student && registration.estado !== "aprobado") {
       const status = document.createElement("p");
-      status.textContent = registration.estado === "rechazado"
-        ? "Solicitud docente rechazada" : "Solicitud docente en revisión";
+      status.textContent =
+        registration.estado === "rechazado"
+          ? "Solicitud docente rechazada"
+          : "Solicitud docente en revisión";
       identity.append(status);
     }
     dialog.querySelector(".cv-dismiss").onclick = () => dialog.close();
-    if ((student && !registration.edadRegistradaEn) || registration.estado === "rechazado") {
+    if (
+      (student && !registration.edadRegistradaEn) ||
+      registration.estado === "rechazado"
+    ) {
       const edit = document.createElement("button");
       edit.className = "cv-text";
       edit.type = "button";
-      edit.textContent = student ? "Confirmar edad y curso" : "Enviar nueva solicitud";
+      edit.textContent = student
+        ? "Confirmar edad y curso"
+        : "Enviar nueva solicitud";
       edit.onclick = enrollment;
       identity.append(edit);
     }
-    if (course !== null) void showProgress(dialog.querySelector(".profile-study"));
-    const shortcuts = dialog.querySelector(".profile-shortcuts");
-    const destinations = [
-      ["/aula", "Aula de práctica", "aula"],
-      ["/compromiso", "Mis compromisos", "compromiso"],
-      ["/aportes", "Aportes docentes", "book-open"],
-    ];
-    for (const [href, label, symbol] of destinations) {
-      if (course === null && href === "/aula") continue;
-      const link = document.createElement("a");
-      link.href = href;
-      link.append(makeIcon(symbol), label);
-      shortcuts.append(link);
-    }
-    dialog.querySelector(".profile-body").append(settings());
+    if (course !== null)
+      void showProgress(dialog.querySelector(".profile-study"));
     show();
     dialog.querySelector(".cv-dismiss").focus();
   }
   async function showProgress(container) {
     try {
-      const [{ titleBadge }, progress] = await Promise.all([
+      const [catalog, progress] = await Promise.all([
         import("/js/aula-catalogo.mjs?v=menu-editor1"),
         getDocFromServer(doc(db, "progresoAula", user.uid)),
       ]);
       if (!active() || !container.isConnected) return;
-      const data = progress.data();
-      container.innerHTML = `<a href="/aula">${titleBadge(data?.titulo ?? 0)}</a>
-        <div class="profile-stats">
-          <span><strong></strong> Ejercicios resueltos</span>
-          <span><strong></strong> Créditos</span>
-        </div>`;
-      const [solved, credits] = container.querySelectorAll("strong");
-      solved.textContent = data?.resueltos?.length ?? 0;
-      credits.textContent = data?.saldo ?? 0;
+      await resumen(
+        container,
+        user,
+        currentGrade(registration),
+        progress.data() || {},
+        catalog,
+      );
     } catch {
       container.textContent = "No se pudo cargar el progreso del Aula.";
     }

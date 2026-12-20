@@ -24,6 +24,7 @@ const { chromium } = require("playwright"),
           body: `
 const admins=["first@example.org","second@example.org"];
 const testUser={uid:"test",displayName:"María Andrade",photoURL:"https://lh3.googleusercontent.com/mock-photo",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true,getIdTokenResult:async()=>({claims:{picture:"https://lh3.googleusercontent.com/mock-photo"}})};
+export const onValue=()=>{},onDisconnect=()=>{},remove=()=>{},getDatabase=()=>({}),ref=(db,path)=>path,get=async path=>({val:()=>JSON.parse(localStorage[path]||'null')}),set=async(path,v)=>localStorage[path]=JSON.stringify(v);
 export const initializeApp=()=>({}), initializeAuth=()=>({authStateReady:async()=>{},currentUser:location.search.includes("guest")?null:testUser}),
 browserLocalPersistence={},indexedDBLocalPersistence={},setPersistence=async()=>{},browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
 signInAnonymously=async()=>({user:{uid:"visitante"}}),GoogleAuthProvider=class {setCustomParameters(){}},signInWithPopup=()=>window.changeUser({...testUser,uid:"entry",email:"entry@example.org"}),signInWithRedirect=()=>{},getFirestore=()=>({}),
@@ -37,6 +38,7 @@ getDocFromServer=async path=>{
    const current=localStorage[path];
    return {data:()=>current?JSON.parse(current):location.search.includes("onboard")?undefined:{rol:"estudiante",estado:"activo",curso:"Octavo"}};
  }
+ if(path.startsWith("solicitudesDocentes/"))return {data:()=>localStorage[path]?JSON.parse(localStorage[path]):undefined};
  if(path.startsWith("credencialesDocentes/")) return {data:()=>undefined};
  if(path.startsWith("progresoAula/"))return {data:()=>JSON.parse(localStorage[path]||"null")};
  if(path!=="adminConfig/admins")throw Error(path);
@@ -48,7 +50,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
   const docs=Object.keys(localStorage).filter(key=>key.startsWith(q.name+"/")).map(ref=>({ref,data:()=>JSON.parse(localStorage[ref])}))
     .filter(item=>(q.filters||[]).every(filter=>!filter||item.data()[filter.field]===filter.value));
   return {docs,size:docs.length,forEach:fn=>docs.forEach(fn)};
-},getCountFromServer=async q=>({data:()=>({count:getDocs(q).size})}),collection=(db,name)=>({name}),query=({name},...filters)=>({name,filters}),where=(field,op,value)=>({field,value}),limit=()=>{},orderBy=()=>{},startAfter=()=>{},serverTimestamp=()=>Date.now(),deleteDoc=()=>{},updateDoc=async(k,x)=>{localStorage[k]=JSON.stringify({...JSON.parse(localStorage[k]),...x})},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},runTransaction=async (db, fn)=>fn({get:getDoc,set:setDoc}),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
+},getCountFromServer=async q=>({data:()=>({count:getDocs(q).size})}),collection=(db,name)=>({name}),query=({name},...filters)=>({name,filters}),where=(field,op,value)=>({field,value}),limit=()=>{},orderBy=()=>{},startAfter=()=>{},serverTimestamp=()=>Date.now(),deleteDoc=()=>{},updateDoc=async(k,x)=>{localStorage[k]=JSON.stringify({...JSON.parse(localStorage[k]),...x})},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},runTransaction=async (db, fn)=>typeof db==="string"?({committed:true,snapshot:{val:()=>fn(null)}}):fn({get:getDoc,set:setDoc}),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
       if (u.host === "lh3.googleusercontent.com")
         return r.fulfill({ path: "public/assets/logo.svg", contentType: "image/svg+xml" });
@@ -242,7 +244,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.locator(".cv-identity img").waitFor();
     await p.getByText("Docente", { exact: true }).waitFor();
     assert.equal(await p.getByText("Cambiar tipo de perfil").count(), 0);
-    await p.getByRole("link", { name: "Aportes docentes" }).waitFor();
+    assert.equal(await p.locator(".profile-shortcuts, .profile-settings").count(),0);
+    await p.locator(".racha").waitFor();
     await p.click(".cv-dismiss");
     await p.click("#hamb");
     await p.click(".cv-menu-actions .nav-login");
@@ -297,7 +300,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     for (const credits of [5, 10, 15]) {
       firstRound.push(await exerciseId());
       await answerExercise();
-      await p.getByText("Saldo actualizado: " + credits + " créditos.", { exact: false }).waitFor();
+      await p.getByText("Saldo actualizado: " + credits + " Puntos Viva.", { exact: false }).waitFor();
       if (credits !== 15) await p.getByRole("button", { name: "Siguiente" }).click();
     }
     assert.equal(new Set(firstRound).size, 3);
@@ -315,7 +318,11 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     const previousExercise = await exerciseId();
     await p.getByRole("button", { name: "Nueva ronda" }).click();
     assert.notEqual(await exerciseId(), previousExercise);
-    for (const lives of [2, 1, 0]) {
+    await p.getByText("Inicia sesión para responder",{exact:true}).waitFor();
+    assert.equal(await p.locator("#aulaInputs").count(),0);
+    await p.goto("https://localhost/aula");
+    await p.getByRole("button", { name: /Inglés/ }).click();
+    for (const lives of [1, 0]) {
       await answerExercise(false);
       await p.getByText("Vidas restantes: " + lives + ".", { exact: false }).waitFor();
     }
@@ -510,7 +517,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
       await p.evaluate(() => window.logout());
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
       assert.equal(await p.innerText(".nav-login"), "Iniciar sesión");
-      assert.equal(await p.locator(".site-card:visible").count(), 12);
+      assert.equal(await p.locator(".site-card:visible").count(), 13);
       assert.ok((await p.locator("main .icon-card use").count()) > 0);
       console.log(width, "OK");
     }
@@ -547,6 +554,43 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     assert.equal(await publication.locator("iframe").getAttribute("src"), "https://www.youtube-nocookie.com/embed/EiKEpstqGuw");
     assert.equal(await publication.getByRole("link", { name: "Abrir recurso en example.org" }).getAttribute("href"), "https://example.org/guia.pdf");
     assert.equal(await p.getByRole("button", { name: "Enviar a revisión" }).count(), 0);
+    await p.setViewportSize({width:360,height:800});
+    await p.goto("https://localhost/aula");
+    await p.locator(".aula-summary").waitFor();
+    await p.evaluate(()=>{localStorage["progresoAula/test"]=JSON.stringify({saldo:30,resueltos:[],rango:0,titulo:0,ejercicio:"",respuesta:""})});
+    await p.reload();
+    await p.click('[data-view="jardin"]');
+    await p.locator('.finca button').click();
+    await p.click('[data-buy="azada"]');
+    await p.click('[data-tool="surco"]');
+    await p.click('[data-cell="0"]');
+    await p.click('[data-tool="brote"]');
+    await p.click('[data-cell="0"]');
+    await p.click('[data-tool="agua"]');
+    await p.click('[data-cell="0"]');
+    await p.click('[data-cell="0"]');
+    await p.locator('[data-cell="0"][aria-label*="flor"]').waitFor();
+    await p.click('[data-buy="manzano"]');
+    await p.click('[data-tool="surco"]');await p.click('[data-cell="1"]');
+    await p.click('[data-tool="manzano"]');await p.click('[data-cell="1"]');
+    assert.equal(await p.locator('.aula-summary strong').first().innerText(),'0');
+    for(const view of ['historia','retos','ranking','dia'])await p.click('[data-view="'+view+'"]');
+    await p.click('#hamb');await p.click('.cv-config');
+    await p.getByLabel("Modo oscuro").check();await p.getByText("Listo",{exact:true}).click();
+    await p.click(".cv-avatar-link");await p.locator(".racha").waitFor();
+    assert.equal(await p.locator("html.noche").count(),1);
+    await p.goto('https://localhost/bienestar');
+    await p.locator('#vivi textarea').fill('¿Cómo gano puntos?');await p.click('#vivi button:text-is("Enviar")');
+    await p.locator('.charla strong').waitFor();
+    await p.goto("https://localhost/estilo");
+    await p.getByLabel("Mi respuesta").fill("Yo frenaría las burlas.");
+    await p.getByRole("button",{name:"Guardar respuesta"}).click();
+    await p.getByText("Respuesta guardada en tu cuenta.").waitFor();
+    await p.reload();
+    await p.waitForFunction(()=>document.querySelector("[data-reflexion] textarea")?.value==="Yo frenaría las burlas.");
+    await p.goto("https://localhost/compromiso?guest");
+    await p.getByText("Inicia sesión para publicar").waitFor();
+    assert.equal(await p.locator("#pledgeForm").isVisible(),false);
     assert.deepEqual(errors, []);
   } finally {
     await b.close();
