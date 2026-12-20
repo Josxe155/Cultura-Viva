@@ -1,5 +1,5 @@
-import { db } from "/js/firebase-client.js?v=edicion1";
-import { creditsPerExercise, subjects, titleBadge, titles } from "/js/aula-catalogo.mjs?v=edicion1";
+import { db } from "/js/firebase-client.js?v=menu-editor1";
+import { creditsPerExercise, subjects, titleBadge, titles } from "/js/aula-catalogo.mjs?v=menu-editor1";
 import {
   doc, getDocFromServer, runTransaction, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";

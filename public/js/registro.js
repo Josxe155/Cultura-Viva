@@ -1,5 +1,5 @@
-import { makeIcon } from "/js/icons.js?v=edicion1";
-import { db } from "/js/firebase-client.js?v=edicion1";
+import { makeIcon } from "/js/icons.js?v=menu-editor1";
+import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
   collection, doc, getDocFromServer, getDocs, limit, query, setDoc, startAfter, updateDoc, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";

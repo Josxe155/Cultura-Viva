@@ -136,7 +136,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.click(".cv-choice .btn");
     await p.getByLabel("Función en la institución").fill("Docente de Inglés");
     await p.getByRole("button", { name: "Enviar a revisión" }).click();
-    await p.waitForSelector(".visual-edit-toggle");
+    await p.waitForSelector(".edit-page", { state: "attached" });
     await p.reload();
     await p.waitForSelector(".cv-avatar-link");
     assert.equal(await p.locator("dialog[open]").count(), 0);
@@ -255,7 +255,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
         if (path === "/admin") {
           await p.waitForSelector("#adminPanel");
         } else {
-          await p.waitForSelector(".visual-edit-toggle");
+          await p.waitForSelector(".edit-page", { state: "attached" });
           await p.click("#hamb");
           await p.click(".edit-page");
           await p.frameLocator(".gjs-frame").locator("h1").waitFor();
@@ -297,19 +297,14 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.frameLocator(".gjs-frame").locator("h1").waitFor();
     await p.click(".gjs-close");
     await p.goto("https://localhost/compromiso");
-    const pencil = p.locator(".visual-edit-toggle");
-    await pencil.waitFor();
-    const box = await pencil.boundingBox();
-    await p.mouse.move(box.x + 20, box.y + 20);
-    await p.mouse.down();
-    await p.mouse.move(400, 240, { steps: 5 });
-    await p.mouse.up();
+    await p.waitForSelector(".edit-page", { state: "attached" });
+    assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
     assert.equal(await p.locator(".gjs-shell").isVisible(), false);
-    await pencil.press("Enter");
+    await p.click("#hamb");
+    await p.locator(".edit-page").press("Enter");
     const editable = p.frameLocator(".gjs-frame");
     await editable.locator("h1").waitFor();
     await p.click("[data-side-tab=brand]");
-    await p.click(".reset-pencil");
     await p.click("[data-side-tab=blocks]");
     await p.locator(".gjs-block").first().click();
     await editable.getByText("Nuevo título").waitFor();
@@ -320,6 +315,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.click("[data-gjs-save]");
     await p.getByText("Diseño guardado.").waitFor();
     await p.click(".gjs-close");
+    assert.equal(await p.locator("#hamb").evaluate((button) => button === document.activeElement), true);
     await p.reload();
     await p.locator("main").getByText("Nuevo título").waitFor();
     assert.equal(await p.locator("#pledgeForm").count(), 1);
@@ -337,7 +333,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.click("#savePage");
     await p.waitForFunction(() => localStorage["paginas/mi-pagina"]);
     await p.goto("https://localhost/pagina?slug=mi-pagina");
-    await p.waitForSelector(".visual-edit-toggle");
+    await p.waitForSelector(".edit-page", { state: "attached" });
     assert.equal(await p.textContent("main h1"), "Mi página");
     await p.waitForFunction(() =>
       document
@@ -356,14 +352,15 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     for (const width of [1280, 360]) {
       await p.setViewportSize({ width, height: 800 });
       await p.goto("https://localhost/");
-      await p.waitForSelector(".visual-edit-toggle");
+      await p.waitForSelector(".edit-page", { state: "attached" });
       assert.ok((await p.locator("main section").count()) >= 3);
       await p.click("#hamb");
       await p.waitForSelector("#siteNav.open");
       await p.click("#hamb");
       await p.click(".topic-controls button:text-is('Cultura')");
       assert.equal(await p.locator(".site-card:visible").count(), 2);
-      await p.click(".visual-edit-toggle");
+      await p.click("#hamb");
+      await p.click(".edit-page");
       const frame = p.frameLocator(".gjs-frame");
       await frame.locator("h1").first().waitFor();
       await p.click('[data-device="Mobile portrait"]');
@@ -387,7 +384,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
       await p.getByText("Diseño guardado.").waitFor();
       await p.click(".gjs-close");
       await p.reload();
-      await p.waitForSelector(".visual-edit-toggle");
+      await p.waitForSelector(".edit-page", { state: "attached" });
       assert.equal(
         await p.getByText("Nuevo título").count(),
         width === 1280 ? 1 : 2,

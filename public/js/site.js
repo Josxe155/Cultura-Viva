@@ -1,13 +1,13 @@
-import { decorateNavigation, makeIcon } from "/js/icons.js?v=edicion1";
+import { decorateNavigation, makeIcon } from "/js/icons.js?v=menu-editor1";
 import {
   attachPicker,
   picker,
   hydrateMedia,
   layoutSource,
-} from "/js/media.js?v=edicion1";
+} from "/js/media.js?v=menu-editor1";
 import purify from "/vendor/purify.js";
-import { db } from "/js/firebase-client.js?v=edicion1";
-import { watchSession } from "/js/session.js?v=edicion1";
+import { db } from "/js/firebase-client.js?v=menu-editor1";
+import { watchSession } from "/js/session.js?v=menu-editor1";
 import {
   collection,
   writeBatch,
@@ -507,13 +507,6 @@ function buildEditor(designReady, active) {
     ? document.querySelector(".page-hero .wrap")
     : document.querySelector("main");
   if (!main || main.querySelector("form")) return;
-  const launcher = document.createElement("button");
-  launcher.type = "button";
-  launcher.className = "visual-edit-toggle";
-  launcher.appendChild(makeIcon("pencil", "editor-fab-icon"));
-  launcher.title = "Abrir editor visual";
-  launcher.setAttribute("aria-label", "Abrir editor visual");
-  document.body.appendChild(launcher);
   const editLink = document.createElement("button");
   editLink.type = "button";
   editLink.className = "edit-page";
@@ -529,7 +522,7 @@ function buildEditor(designReady, active) {
   shell.setAttribute("role", "dialog");
   shell.setAttribute("aria-modal", "true");
   shell.setAttribute("aria-label", "Editor visual GrapesJS");
-  shell.innerHTML = `<header class="cv-toolbar"><button type="button" class="gjs-close" aria-label="Cerrar editor"><svg><use href="/assets/icons.svg?v=edicion1#close"></use></svg></button><strong>Editor visual</strong><button type="button" data-undo aria-label="Deshacer" title="Deshacer">↶</button><button type="button" data-redo aria-label="Rehacer" title="Rehacer">↷</button><div class="gjs-devices"><button type="button" data-device="Desktop">Escritorio</button><button type="button" data-device="Tablet">Tablet</button><button type="button" data-device="Mobile portrait">Móvil</button></div><button type="button" class="btn" data-gjs-save>Guardar</button></header><div class="gjs-workspace"><aside class="gjs-sidebar"><div class="editor-tabs"><button type="button" class="active" data-side-tab="blocks">Insertar</button><button type="button" data-side-tab="styles">Estilo</button><button type="button" data-side-tab="brand">Marca</button></div><div class="gjs-sidebar-section" data-side-panel="blocks"><div id="gjs-blocks"></div></div><div class="gjs-sidebar-section" data-side-panel="styles" hidden><div id="gjs-styles"></div></div><div class="gjs-sidebar-section" data-side-panel="brand" hidden><label>URL HTTPS del logo<input type="url" data-brand-logo placeholder="https://..." inputmode="url"></label><label>URL HTTPS del favicon<input type="url" data-brand-favicon placeholder="https://..." inputmode="url"></label><p class="gjs-hint">Puedes elegir un archivo o usar una dirección HTTPS.</p></div><p class="gjs-hint">Doble clic en un texto para editarlo. Toca un bloque para añadirlo o arrástralo al lienzo. Para cambiar una imagen, selecciónala antes de subir otra.</p></aside><div id="gjs-canvas"></div></div><p class="gjs-status" data-gjs-status role="status"></p>`;
+  shell.innerHTML = `<header class="cv-toolbar"><button type="button" class="gjs-close" aria-label="Cerrar editor"><svg><use href="/assets/icons.svg?v=menu-editor1#close"></use></svg></button><strong>Editor visual</strong><button type="button" data-undo aria-label="Deshacer" title="Deshacer">↶</button><button type="button" data-redo aria-label="Rehacer" title="Rehacer">↷</button><div class="gjs-devices"><button type="button" data-device="Desktop">Escritorio</button><button type="button" data-device="Tablet">Tablet</button><button type="button" data-device="Mobile portrait">Móvil</button></div><button type="button" class="btn" data-gjs-save>Guardar</button></header><div class="gjs-workspace"><aside class="gjs-sidebar"><div class="editor-tabs"><button type="button" class="active" data-side-tab="blocks">Insertar</button><button type="button" data-side-tab="styles">Estilo</button><button type="button" data-side-tab="brand">Marca</button></div><div class="gjs-sidebar-section" data-side-panel="blocks"><div id="gjs-blocks"></div></div><div class="gjs-sidebar-section" data-side-panel="styles" hidden><div id="gjs-styles"></div></div><div class="gjs-sidebar-section" data-side-panel="brand" hidden><label>URL HTTPS del logo<input type="url" data-brand-logo placeholder="https://..." inputmode="url"></label><label>URL HTTPS del favicon<input type="url" data-brand-favicon placeholder="https://..." inputmode="url"></label><p class="gjs-hint">Puedes elegir un archivo o usar una dirección HTTPS.</p></div><p class="gjs-hint">Doble clic en un texto para editarlo. Toca un bloque para añadirlo o arrástralo al lienzo. Para cambiar una imagen, selecciónala antes de subir otra.</p></aside><div id="gjs-canvas"></div></div><p class="gjs-status" data-gjs-status role="status"></p>`;
   document.body.appendChild(shell);
   let editor = null;
   attachPicker(shell.querySelector("[data-brand-logo]"), "Subir logo");
@@ -552,16 +545,14 @@ function buildEditor(designReady, active) {
   function isolateEditor(open) {
     document
       .querySelectorAll(
-        "body>header,body>main,body>footer,.visual-edit-toggle",
+        "body>header,body>main,body>footer",
       )
       .forEach((node) => (node.inert = open));
   }
   disposeEditor = () => {
     isolateEditor(false);
-    window.removeEventListener("resize", fitLauncher);
     editor?.destroy();
     shell.remove();
-    launcher.remove();
     editLink.remove();
     document.body.classList.remove("gjs-open");
   };
@@ -573,83 +564,6 @@ function buildEditor(designReady, active) {
   shell.addEventListener("keydown", (event) => {
     if (event.key === "Escape") shell.querySelector(".gjs-close").click();
   });
-  let drag = null,
-    suppressClick = false;
-  function fitLauncher() {
-    if (!launcher.style.left) return;
-    launcher.style.left =
-      Math.min(parseFloat(launcher.style.left), Math.max(0, innerWidth - 56)) +
-      "px";
-    launcher.style.top =
-      Math.min(parseFloat(launcher.style.top), Math.max(0, innerHeight - 56)) +
-      "px";
-  }
-  window.addEventListener("resize", fitLauncher);
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem("cultura-viva-editor-position") || "null",
-    );
-    if (saved && Number.isFinite(saved.x) && Number.isFinite(saved.y)) {
-      launcher.style.left = `${Math.max(0, Math.min(innerWidth - 56, saved.x))}px`;
-      launcher.style.top = `${Math.max(0, Math.min(innerHeight - 56, saved.y))}px`;
-      launcher.style.right = "auto";
-      launcher.style.bottom = "auto";
-    }
-  } catch {}
-  launcher.addEventListener("pointerdown", (event) => {
-    if (!event.isPrimary || event.button !== 0) return;
-    suppressClick = false;
-    drag = {
-      x: event.clientX,
-      y: event.clientY,
-      left: launcher.getBoundingClientRect().left,
-      top: launcher.getBoundingClientRect().top,
-      moved: false,
-    };
-    launcher.setPointerCapture(event.pointerId);
-  });
-  launcher.addEventListener("pointermove", (event) => {
-    if (!drag) return;
-    const dx = event.clientX - drag.x,
-      dy = event.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) < 7) return;
-    drag.moved = true;
-    const x = Math.max(
-        0,
-        Math.min(innerWidth - launcher.offsetWidth, drag.left + dx),
-      ),
-      y = Math.max(
-        0,
-        Math.min(innerHeight - launcher.offsetHeight, drag.top + dy),
-      );
-    launcher.style.left = `${x}px`;
-    launcher.style.top = `${y}px`;
-    launcher.style.right = "auto";
-    launcher.style.bottom = "auto";
-  });
-  launcher.addEventListener("pointerup", () => {
-    if (!drag) return;
-    if (drag.moved) {
-      try {
-        localStorage.setItem(
-          "cultura-viva-editor-position",
-          JSON.stringify({
-            x: parseFloat(launcher.style.left),
-            y: parseFloat(launcher.style.top),
-          }),
-        );
-      } catch {}
-      suppressClick = true;
-    }
-    drag = null;
-  });
-  launcher.addEventListener("pointercancel", () => {
-    drag = null;
-  });
-  launcher.addEventListener("click", (event) => {
-    if (!suppressClick || event.detail === 0) openEditor();
-    suppressClick = false;
-  });
   const close = shell.querySelector(".gjs-close");
   shell.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
@@ -657,17 +571,6 @@ function buildEditor(designReady, active) {
       save.click();
     }
   });
-  const positionReset = document.createElement("button");
-  positionReset.type = "button";
-  positionReset.className = "reset-pencil";
-  positionReset.textContent = "Restablecer posición del lápiz";
-  positionReset.onclick = () => {
-    launcher.removeAttribute("style");
-    try {
-      localStorage.removeItem("cultura-viva-editor-position");
-    } catch {}
-  };
-  shell.querySelector('[data-side-panel="brand"]').append(positionReset);
   async function openEditor() {
     if (!shell.hidden || !shell.isConnected || !active()) return;
     shell.hidden = false;
@@ -709,7 +612,7 @@ function buildEditor(designReady, active) {
           cssIcons: "",
           style: saved.gjsCss || "",
           canvas: {
-            styles: ["/css/styles.css?v=edicion1", "/css/theme.css?v=edicion1"],
+            styles: ["/css/styles.css?v=menu-editor1", "/css/theme.css?v=menu-editor1"],
           },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
@@ -802,7 +705,7 @@ function buildEditor(designReady, active) {
     shell.hidden = true;
     document.body.classList.remove("gjs-open");
     isolateEditor(false);
-    launcher.focus();
+    hamburger?.focus();
   });
   shell.querySelector("[data-undo]").onclick = () => editor?.UndoManager.undo();
   shell.querySelector("[data-redo]").onclick = () => editor?.UndoManager.redo();
@@ -975,17 +878,17 @@ watchSession(
     setupTopics();
     const commitments = document.querySelector("#commitments");
     if (commitments) {
-      const { showCommitments } = await import("/js/compromisos.js?v=edicion1");
+      const { showCommitments } = await import("/js/compromisos.js?v=menu-editor1");
       if (active()) await showCommitments(commitments, user, admin, active);
     }
     const aula = document.querySelector("#aulaApp");
     if (aula) {
-      const { renderAula } = await import("/js/aula.js?v=edicion1");
+      const { renderAula } = await import("/js/aula.js?v=menu-editor1");
       if (active()) await renderAula(aula, user, active);
     }
     const contributions = document.querySelector("#aporteContenido");
     if (contributions) {
-      const { renderAportes } = await import("/js/aportes.js?v=edicion1");
+      const { renderAportes } = await import("/js/aportes.js?v=menu-editor1");
       if (active()) await renderAportes(contributions, user, admin, active);
     }
   },

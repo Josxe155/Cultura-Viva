@@ -26,9 +26,9 @@ Solo una cuenta administradora puede crear y eliminar imágenes. La lectura indi
 
 Al entrar como visitante, js/profile.js pide elegir Docente o Estudiante y completar la ficha escolar. La ficha queda en la pestaña hasta iniciar sesión con Google. La elección queda vinculada de forma definitiva al perfil nuevo al iniciar sesión. El registro escolar indica curso y especialidad para estudiantes, y nombre y función en la Unidad Educativa Marcabelí para docentes. Los administradores pueden consultar el registro y verificar a los docentes antes de que envíen aportes. Solo la persona titular puede consultar su documento perfiles/{uid} en Firestore, que guarda únicamente el campo rol. La foto, el nombre, el correo y las fechas se leen de Firebase Authentication. La elección educativa no concede permisos de edición.
 
-El menú y el panel comparten js/session.js. Firebase mantiene la sesión de Google en el navegador y comprueba la identidad antes de habilitar el cierre de sesión. Las páginas públicas muestran el lápiz únicamente después de verificar el rol. La página de compromiso limita la edición al encabezado para conservar el formulario. El panel escolar y la página de edición comparten la comprobación de acceso con las dos cuentas administradoras autorizadas.
+El menú y el panel comparten js/session.js. Firebase mantiene la sesión de Google en el navegador y comprueba la identidad antes de habilitar el cierre de sesión. Las páginas públicas ofrecen «Editar esta página» en el menú después de verificar el permiso de administración. La página de compromiso limita la edición al encabezado para conservar el formulario. El panel escolar y la página de edición comparten la comprobación de acceso con las dos cuentas administradoras autorizadas.
 
-La portada filtra temas en el navegador. Los botones de filtrado y las tarjetas ocultas temporalmente se normalizan antes de editar. En la pestaña Marca del editor se puede restablecer la posición del lápiz. El botón Guardar y Ctrl/Cmd + S guardan el contenido. Cerrar el editor conserva el trabajo en la página actual hasta recargar o salir.
+La portada filtra temas en el navegador. Los botones de filtrado y las tarjetas ocultas temporalmente se normalizan antes de editar. El botón Guardar y Ctrl/Cmd + S guardan el contenido. Cerrar el editor conserva el trabajo en la página actual hasta recargar o salir.
 
 El tema compartido está en public/css/theme.css. Nunito y Fraunces se sirven con sus licencias desde public/fonts. La ilustración original de la portada está en public/assets/comunidad.webp.
 
@@ -51,7 +51,7 @@ Crea ese documento desde Firebase Console con las dos cuentas autorizadas que pr
 1. Activa Google en Firebase Authentication y añade `cultura-viva-ec.web.app` como dominio autorizado.
 2. Crea `adminConfig/admins` antes de desplegar la nueva autenticación, con el campo `emails` como array de exactamente dos correos verificados.
 3. Inicia sesión con una de las dos cuentas administradoras.
-4. Usa «Temas → Editar esta página» o arrastra el botón de lápiz a una posición cómoda y ábrelo para editar la página con bloques GrapesJS, controles de estilo y vista de escritorio/tablet/móvil. Guarda el diseño en Firestore.
+4. Usa «Menú → Editar esta página» o abre una sección desde «Edición del sitio» para editarla con bloques GrapesJS, controles de estilo y vista de escritorio/tablet/móvil. Guarda el diseño en Firestore.
 5. En “Páginas” crea vistas, añade bloques de texto e imagen, cambia el orden y publica u oculta cada vista.
 
 Las páginas se guardan en la colección `paginas` y usan la plantilla `public/pagina.html`. Los proyectos GrapesJS se guardan en `ediciones`; las URLs globales de logo y favicon en `siteConfig/global`. Las visitas cuentan cuentas que iniciaron sesión con Google, no visitantes anónimos ni cada recarga.

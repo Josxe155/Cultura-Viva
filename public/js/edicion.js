@@ -1,6 +1,6 @@
-import { attachPicker } from "/js/media.js?v=edicion1";
-import { db } from "/js/firebase-client.js?v=edicion1";
-import { watchPrivatePanel } from "/js/panel-privado.js?v=edicion1";
+import { attachPicker } from "/js/media.js?v=menu-editor1";
+import { db } from "/js/firebase-client.js?v=menu-editor1";
+import { watchPrivatePanel } from "/js/panel-privado.js?v=menu-editor1";
 import {
   doc,
   getDoc,
