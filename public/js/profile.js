@@ -1,5 +1,5 @@
-import { readRegistration, registerSchool, saveRegistration } from "/js/registro.js?v=sesion2";
-import { db } from "/js/firebase-client.js?v=sesion2";
+import { readRegistration, registerSchool, saveRegistration } from "/js/registro.js?v=compromisos1";
+import { db } from "/js/firebase-client.js?v=compromisos1";
 import {
   doc,
   getDocFromServer,
@@ -275,7 +275,7 @@ export function profileSession(user, active, logout) {
   async function showTitle(container) {
     try {
       const [{ titleBadge }, progress] = await Promise.all([
-        import("/js/aula-catalogo.mjs?v=sesion2"),
+        import("/js/aula-catalogo.mjs?v=compromisos1"),
         getDocFromServer(doc(db, "progresoAula", user.uid)),
       ]);
       if (active() && container.isConnected) {
@@ -290,15 +290,11 @@ export function profileSession(user, active, logout) {
   }
   async function read() {
     dialog.innerHTML =
-      '<h2 id="profile-title">Cargando tu perfil…</h2><p role="status"></p><button class="cv-text">Cerrar sesión</button>';
+      '<h2 id="profile-title">Mi perfil</h2><p role="status"></p><button class="cv-text">Cerrar sesión</button>';
     dialog.querySelector("button").onclick = () =>
       logout(dialog.querySelector("[role=status]"));
-    const loading = setTimeout(() => {
-      if (active()) show();
-    }, 400);
     try {
       const snapshot = await getDocFromServer(ref);
-      clearTimeout(loading);
       if (!active()) return;
       const saved = snapshot.data()?.rol;
       if (Object.hasOwn(roles, saved)) {
@@ -312,7 +308,6 @@ export function profileSession(user, active, logout) {
         await completeRegistration();
       } else chooser();
     } catch {
-      clearTimeout(loading);
       if (!active()) return;
       show();
       dialog.querySelector("h2").textContent = "No pudimos leer tu perfil";

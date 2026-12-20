@@ -3,10 +3,10 @@ import {
   picker,
   hydrateMedia,
   layoutSource,
-} from "/js/media.js?v=sesion2";
+} from "/js/media.js?v=compromisos1";
 import purify from "/vendor/purify.js";
-import { db } from "/js/firebase-client.js?v=sesion2";
-import { watchSession } from "/js/session.js?v=sesion2";
+import { db } from "/js/firebase-client.js?v=compromisos1";
+import { watchSession } from "/js/session.js?v=compromisos1";
 import {
   collection,
   writeBatch,
@@ -753,7 +753,7 @@ function buildEditor(designReady, active) {
           cssIcons: "",
           style: saved.gjsCss || "",
           canvas: {
-            styles: ["/css/styles.css?v=sesion2", "/css/theme.css?v=sesion2"],
+            styles: ["/css/styles.css?v=compromisos1", "/css/theme.css?v=compromisos1"],
           },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
@@ -977,6 +977,8 @@ watchSession(
       commitments.querySelector("form").hidden = true;
       commitments.querySelector("#commitmentList").replaceChildren();
       commitments.querySelector("#moreCommitments").hidden = true;
+      commitments.querySelector("#previousCommitments").hidden = true;
+      commitments.querySelector("#privateCommitmentList").replaceChildren();
     }
     const aula = document.querySelector("#aulaApp");
     if (aula) {
@@ -1017,17 +1019,17 @@ watchSession(
     setupTopics();
     const commitments = document.querySelector("#commitments");
     if (commitments) {
-      const { showCommitments } = await import("/js/compromisos.js?v=sesion2");
-      if (active()) await showCommitments(commitments, user, active);
+      const { showCommitments } = await import("/js/compromisos.js?v=compromisos1");
+      if (active()) await showCommitments(commitments, user, admin, active);
     }
     const aula = document.querySelector("#aulaApp");
     if (aula) {
-      const { renderAula } = await import("/js/aula.js?v=sesion2");
+      const { renderAula } = await import("/js/aula.js?v=compromisos1");
       if (active()) await renderAula(aula, user, active);
     }
     const contributions = document.querySelector("#aporteContenido");
     if (contributions) {
-      const { renderAportes } = await import("/js/aportes.js?v=sesion2");
+      const { renderAportes } = await import("/js/aportes.js?v=compromisos1");
       if (active()) await renderAportes(contributions, user, admin, active);
     }
   },

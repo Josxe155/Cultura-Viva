@@ -24,9 +24,9 @@ const { chromium } = require("playwright"),
           body: `
 const admins=["first@example.org","second@example.org"];
 const testUser={uid:"test",displayName:"María Andrade",photoURL:location.origin+"/assets/logo.svg",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true};
-export const initializeApp=()=>({}), initializeAuth=()=>({currentUser:location.search.includes("guest")?null:testUser}),
+export const initializeApp=()=>({}), initializeAuth=()=>({authStateReady:async()=>{},currentUser:location.search.includes("guest")?null:testUser}),
 browserLocalPersistence={},indexedDBLocalPersistence={},setPersistence=async()=>{},browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
-GoogleAuthProvider=class {setCustomParameters(){}},signInWithPopup=()=>window.changeUser({...testUser,uid:"entry",email:"entry@example.org"}),signInWithRedirect=()=>{},getFirestore=()=>({}),
+signInAnonymously=async()=>({user:{uid:"visitante"}}),GoogleAuthProvider=class {setCustomParameters(){}},signInWithPopup=()=>window.changeUser({...testUser,uid:"entry",email:"entry@example.org"}),signInWithRedirect=()=>{},getFirestore=()=>({}),
 getDocFromServer=async path=>{
  if(path.startsWith("perfiles/")){
    if(window.pendingProfileRead)await window.pendingProfileRead;

@@ -98,6 +98,54 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
     }
 
+    function commitmentAccount() {
+      return googleVerified() || (signedIn() && request.auth.token.firebase.sign_in_provider == 'anonymous');
+    }
+
+    match /compromisosPublicos/{id} {
+      function validName(name) {
+        return name == '' || (textField(name, 120)
+          && (!googleVerified() || name == request.auth.token.get('name', '')));
+      }
+      allow read: if true;
+      allow create: if commitmentAccount()
+        && request.resource.data.keys().hasOnly(['texto', 'nombre', 'creadoEn'])
+        && textField(request.resource.data.texto, 500)
+        && validName(request.resource.data.nombre)
+        && request.resource.data.creadoEn == request.time
+        && getAfter(/databases/$(database)/documents/compromisosAutores/$(id)).data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/compromisosAutores/$(id)).data.creadoEn == request.time
+        && getAfter(/databases/$(database)/documents/compromisosEnvios/$(request.auth.uid)).data.id == id
+        && getAfter(/databases/$(database)/documents/compromisosEnvios/$(request.auth.uid)).data.fecha == request.time;
+      allow delete: if isAdmin() || (commitmentAccount()
+        && get(/databases/$(database)/documents/compromisosAutores/$(id)).data.uid == request.auth.uid);
+    }
+
+    match /compromisosAutores/{id} {
+      allow read: if isAdmin() || isOwner(resource.data.uid);
+      allow create: if commitmentAccount()
+        && request.resource.data.keys().hasOnly(['uid', 'creadoEn'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.creadoEn == request.time
+        && !exists(/databases/$(database)/documents/compromisosPublicos/$(id))
+        && existsAfter(/databases/$(database)/documents/compromisosPublicos/$(id));
+      allow delete: if (isAdmin() || isOwner(resource.data.uid))
+        && !existsAfter(/databases/$(database)/documents/compromisosPublicos/$(id));
+    }
+
+    match /compromisosEnvios/{uid} {
+      function validSubmission() {
+        return isOwner(uid) && commitmentAccount()
+          && request.resource.data.keys().hasOnly(['id', 'fecha'])
+          && request.resource.data.id is string
+          && request.resource.data.id.matches('^[a-zA-Z0-9]{20}$')
+          && request.resource.data.fecha == request.time;
+      }
+      allow get: if isOwner(uid);
+      allow create: if validSubmission();
+      allow update: if validSubmission() && request.time >= resource.data.fecha + duration.value(30, 's');
+    }
+
     match /aportesEducativos/{id} {
       allow read: if resource.data.estado == 'aprobado'
         || isOwner(resource.data.autorUid) || isAdmin();

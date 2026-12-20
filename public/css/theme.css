@@ -497,3 +497,14 @@ body:has(.cv-profile[open]){overflow:hidden}
 @media (prefers-reduced-motion: reduce) {
   .aula-badge svg, .aula-rgb { animation: none; }
 }
+
+.commitment-checkbox {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  cursor: pointer;
+}
+.form .commitment-checkbox input { width: auto; accent-color: var(--green); }
+#commitmentList { margin-block: 1rem; }
+#previousCommitments { margin-top: 1.5rem; }
+#previousCommitments summary { cursor: pointer; font-weight: 800; }

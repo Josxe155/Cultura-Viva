@@ -1,4 +1,4 @@
-import { guestEntry, profileSession } from "/js/profile.js?v=sesion2";
+import { guestEntry, profileSession } from "/js/profile.js?v=compromisos1";
 import {
   auth,
   authErrorMessage,
@@ -6,7 +6,7 @@ import {
   persistentSession,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js?v=sesion2";
+} from "/js/firebase-client.js?v=compromisos1";
 import {
   onAuthStateChanged,
   signOut,
