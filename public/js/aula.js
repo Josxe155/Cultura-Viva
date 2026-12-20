@@ -322,7 +322,11 @@ export async function renderAula(root, user, active, registeredCourse) {
   }
   if (!active()) return;
   root.onchange = (event) => {
-    if (busy || !active() || fixedCourse || event.target.id !== "aulaCourse") return;
+    if (!active() || fixedCourse || event.target.id !== "aulaCourse") return;
+    if (busy) {
+      event.target.value = course.id;
+      return;
+    }
     const selectedCourse = schoolCourses.find(({ id }) => id === event.target.value);
     if (!selectedCourse || selectedCourse === course) return;
     course = selectedCourse;
