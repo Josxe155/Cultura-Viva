@@ -443,7 +443,10 @@ body:has(.cv-profile[open]){overflow:hidden}
 .school-form label { display: grid; gap: 4px; text-align: left; margin-block: 12px; font-weight: 800; }
 .school-form label[hidden] { display: none; }
 .school-form input, .school-form select { width: 100%; min-width: 0; }
-#registry { display: grid; gap: 22px; }
+#registry { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 18px; }
+@media (max-width: 740px) {
+  #registry { grid-template-columns: minmax(0, 1fr); }
+}
 .school-section {
   --school-ink: #175d48;
   --school-tint: #e2f2e8;
