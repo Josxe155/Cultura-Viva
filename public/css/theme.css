@@ -71,11 +71,10 @@ body>header .nav-auth{display:flex;width:auto;border:0;margin:0;padding:0}
 .site-card:has(a):hover{border-color:var(--accent);transform:translateY(-3px);box-shadow:0 10px 28px #123f3310}
 .page-hero{padding:60px 0 55px;background:radial-gradient(circle at 92% 0%,#f9cf70 0 8%,transparent 8.1%),radial-gradient(ellipse 45% 120% at 98% 115%,#8cc5a8 0 48%,transparent 48.2%),radial-gradient(ellipse 50% 100% at 85% 132%,#c4e2ce 0 60%,transparent 60.2%),#f4f6e9}
 .page-hero h1{font-size:clamp(2.25rem,4.2vw,4rem);max-width:80%}
-.page-hero .wrap p:not(.eyebrow){max-width:min(70%,730px);margin:0}.callout,footer{background:#103f36}
+.page-hero .wrap p:not(.eyebrow){max-width:min(70%,730px);margin:0}.callout{background:#103f36}
 .callout{padding:clamp(25px,4vw,55px)}
 .callout h2,.callout p,.callout .eyebrow{color:#fff}
 .notice{border-radius:14px;background:#fff2d5;color:#644310;border-left:4px solid #eaae40}
-footer{padding:38px var(--edge) 90px;gap:24px}
 .form input,.form textarea,.page-block-list input,.page-block-list textarea{font-family:inherit;border:1px solid #c8d8cf;border-radius:12px;background:white;color:#153b32}
 .form input:focus,.form textarea:focus{outline-color:var(--green)}
 .form:not(#pageForm){max-width:730px;margin:auto;padding:clamp(18px,4vw,40px);background:white;border:1px solid var(--line);border-radius:24px}
@@ -572,3 +571,109 @@ body:has(.cv-profile[open]){overflow:hidden}
   font-weight: 800;
 }
 .editor-page-links a:hover { background: #e7f4eb; }
+
+/* Pie de página */
+.cv-footer {
+  color: #eff6ee;
+  background: radial-gradient(ellipse at 0 0, #185748, transparent 63%), #102f2a;
+  border-top: 3px solid #d5aa51;
+}
+.cv-footer-inner {
+  width: min(90%, 1216px);
+  margin-inline: auto;
+}
+.cv-footer-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, .85fr);
+  gap: 24px 36px;
+  padding: 42px 0 32px;
+}
+.cv-footer-brand {
+  display: inline-flex;
+  min-width: 0;
+  gap: 14px;
+  align-items: center;
+  max-width: 100%;
+}
+.cv-footer-brand img {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  border-radius: 15px;
+  background: #fbfaf0;
+  padding: 4px;
+  object-fit: contain;
+}
+.cv-footer-brand strong {
+  color: #fffdf3;
+  font-size: clamp(1.55rem, 2.8vw, 2rem);
+  white-space: normal;
+}
+.cv-footer-brand small {
+  display: block;
+  margin-top: 5px;
+  color: #c8dfd5;
+  font-size: .88rem;
+  line-height: 1.35;
+}
+.cv-footer-brand:is(:hover, :focus-visible, :active) strong { color: #ffe09a; }
+.cv-footer .cv-footer-nav {
+  display: block;
+  position: static;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.cv-footer-nav h2 {
+  color: #fffdf3;
+  font: 750 .94rem/1.35 Nunito, sans-serif;
+  margin: 0 0 9px;
+}
+.cv-footer-nav ul { list-style: none; padding: 0; margin: 0; }
+.cv-footer-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 33px;
+  color: #cfe5dc;
+  font-size: .92rem;
+  line-height: 1.35;
+  font-weight: 650;
+}
+.cv-footer-nav a:hover { color: #fffdf3; text-decoration: underline; text-underline-offset: 4px; }
+.cv-footer-bottom {
+  border-top: 1px solid #ffffff2c;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  min-height: 66px;
+  padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+}
+.cv-footer-bottom p { margin: 0; color: #b9d1c8; font-size: .83rem; }
+.cv-footer-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border: 1px solid #ffffff36;
+  color: #eff6ee;
+  font-size: .83rem;
+  font-weight: 800;
+  line-height: 1.4;
+  border-radius: 999px;
+  text-decoration: none;
+}
+.cv-footer-top:hover { background: #ffffff15; color: #ffe09a; }
+.cv-footer :focus-visible { outline: 2px solid #ffe09a; outline-offset: 3px; }
+@media (max-width: 700px) {
+  .cv-footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 28px 0 20px;
+    gap: 22px 15px;
+  }
+  .cv-footer-identity { grid-column: 1 / -1; }
+  .cv-footer-brand img { width: 49px; height: 49px; }
+  .cv-footer-nav a { min-height: 38px; }
+}
+body#inicio:focus { outline: none; }

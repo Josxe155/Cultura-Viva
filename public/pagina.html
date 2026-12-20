@@ -7,9 +7,9 @@
   <meta name="description" content="Página educativa de Cultura Viva.">
   <title>Cultura Viva</title>
   <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=menu-editor1"><link rel="stylesheet" href="/css/theme.css?v=menu-editor1">
+  <link rel="stylesheet" href="/css/styles.css?v=pie1"><link rel="stylesheet" href="/css/theme.css?v=pie1">
 </head>
-<body>
+<body id="inicio" tabindex="-1">
   <a class="skip" href="#main">Saltar al contenido</a>
   <header>
     <a class="brand" href="/"><img src="/assets/logo.svg?v=2" alt=""><span><strong>Cultura Viva</strong><small>Unidad Educativa Marcabelí</small></span></a>
@@ -18,11 +18,37 @@
     <div class="header-actions"></div>
   </header>
   <main id="main" data-managed-page></main>
-  <footer>
-    <a class="brand" href="/"><img src="/assets/logo.svg?v=2" alt=""><span><strong>Cultura Viva</strong><small>Porque la cultura también se aprende.</small></span></a>
-    <div class="footlinks"><a href="/valores.html">Valores</a><a href="/recursos.html">Recursos</a><a href="/contacto.html">Contacto</a></div>
-    <p>© <span data-year></span> Cultura Viva · Proyecto educativo</p>
-  </footer>
+  <footer class="cv-footer">
+  <div class="cv-footer-inner">
+    <div class="cv-footer-main">
+      <div class="cv-footer-identity">
+        <a class="brand cv-footer-brand" href="/" aria-label="Cultura Viva, inicio">
+          <img src="/assets/logo.svg?v=2" alt="" width="58" height="58" loading="lazy">
+          <span><strong>Cultura Viva</strong><small>Unidad Educativa Marcabelí</small></span>
+        </a>
+      </div>
+      <nav class="cv-footer-nav" aria-labelledby="footer-aprender">
+        <h2 id="footer-aprender">Aprender</h2>
+        <ul>
+          <li><a href="/#temas">Explorar los temas</a></li>
+          <li><a href="/aula">Aula de práctica</a></li>
+          <li><a href="/recursos">Recursos educativos</a></li>
+        </ul>
+      </nav>
+      <nav class="cv-footer-nav" aria-labelledby="footer-comunidad">
+        <h2 id="footer-comunidad">Comunidad</h2>
+        <ul>
+          <li><a href="/compromiso">Compromisos</a></li>
+          <li><a href="/contacto">Contacto</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="cv-footer-bottom">
+      <p>© <span data-year>2026</span> Cultura Viva</p>
+      <a class="cv-footer-top" href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+</footer>
   <script type="module" src="/js/site.js?v=menu-editor1"></script>
 </body>
 </html>
