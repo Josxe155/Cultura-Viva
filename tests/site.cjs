@@ -178,38 +178,49 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
       { rol: "estudiante" },
     );
     assert.equal(await p.evaluate(() => JSON.parse(localStorage["registroEscolar/another"]).especialidad), "Informática");
+    const { subjects: catalog } = await import("../public/js/aula-catalogo.mjs");
+    const exercises = new Map(catalog.flatMap((subject) => subject[4]).map((item) => [item[0], item]));
+    const exerciseId = () => p.locator(".aula-exercise").getAttribute("data-exercise");
+    async function answerExercise(right = true) {
+      const [,, solution, options] = exercises.get(await exerciseId());
+      if (options === "number") {
+        await p.getByLabel("Respuesta numérica").fill(right ? solution : "-999");
+      } else if (Array.isArray(options[0])) {
+        const order = right ? solution.split("|") : options.map(([value]) => value).fill(options[0][0]);
+        for (const [index, value] of order.entries()) await p.getByLabel("Frase " + (index + 1)).selectOption(value);
+      } else {
+        await p.getByRole("radio", { name: right ? solution : options[0], exact: true }).check();
+      }
+      await p.getByRole("button", { name: "Comprobar respuesta" }).click();
+    }
     await p.goto("https://localhost/aula");
     await p.getByRole("button", { name: /Inglés/ }).click();
-    await p.getByRole("radio", { name: "I have 15 years." }).check();
-    await p.getByRole("button", { name: "Comprobar respuesta" }).click();
+    const firstRound = [];
+    await answerExercise(false);
     await p.getByText("Todavía no.", { exact: false }).waitFor();
-    await p.getByRole("radio", { name: "I’m 15 years old." }).check();
-    await p.getByRole("button", { name: "Comprobar respuesta" }).click();
-    await p.getByText("Saldo actualizado: 5 créditos.", { exact: false }).waitFor();
-    await p.getByRole("button", { name: "Siguiente" }).click();
-    await p.getByRole("radio", { name: "in", exact: true }).check();
-    await p.getByRole("button", { name: "Comprobar respuesta" }).click();
-    await p.getByText("Saldo actualizado: 10 créditos.", { exact: false }).waitFor();
-    await p.getByRole("button", { name: "Siguiente" }).click();
-    for (const [index, value] of ["Hola", "Me llamo", "Edad", "Ciudad"].entries()) {
-      await p.getByLabel("Frase " + (index + 1)).selectOption(value);
+    for (const credits of [5, 10, 15]) {
+      firstRound.push(await exerciseId());
+      await answerExercise();
+      await p.getByText("Saldo actualizado: " + credits + " créditos.", { exact: false }).waitFor();
+      if (credits !== 15) await p.getByRole("button", { name: "Siguiente" }).click();
     }
-    await p.getByRole("button", { name: "Comprobar respuesta" }).click();
-    await p.getByText("Saldo actualizado: 15 créditos.", { exact: false }).waitFor();
+    assert.equal(new Set(firstRound).size, 3);
     await p.getByRole("button", { name: "Colección de títulos" }).click();
     await p.getByRole("button", { name: "Canjear", exact: true }).click();
     await p.getByText("Ahora llevas el título Explorador.").waitFor();
     await p.reload();
     await p.locator(".aula-summary").getByText("Explorador").waitFor();
-    await p.getByRole("button", { name: /Inglés/ }).click();
-    await p.getByRole("radio", { name: "I’m 15 years old." }).check();
-    await p.getByRole("button", { name: "Comprobar respuesta" }).click();
     assert.equal(await p.locator(".aula-summary strong").first().innerText(), "10");
+    await p.getByRole("button", { name: /Inglés/ }).click();
+    assert.match(await p.locator(".aula-subject-label").innerText(), /Intermedio/);
+    assert.equal(firstRound.includes(await exerciseId()), false);
     await p.goto("https://localhost/aula?guest");
     await p.getByRole("button", { name: /Inglés/ }).click();
-    await p.getByRole("radio", { name: "I have 15 years." }).check();
+    const previousExercise = await exerciseId();
+    await p.getByRole("button", { name: "Nueva ronda" }).click();
+    assert.notEqual(await exerciseId(), previousExercise);
     for (const lives of [2, 1, 0]) {
-      await p.getByRole("button", { name: "Comprobar respuesta" }).click();
+      await answerExercise(false);
       await p.getByText("Vidas restantes: " + lives + ".", { exact: false }).waitFor();
     }
     await p.getByText("Pausa de práctica.", { exact: false }).waitFor();

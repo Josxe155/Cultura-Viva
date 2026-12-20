@@ -1,5 +1,6 @@
+import { difficulty, nextRound, roundLevel, shuffle } from "/js/aula-rondas.mjs?v=rondas1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
-import { creditsPerExercise, subjects, titleBadge, titles } from "/js/aula-catalogo.mjs?v=menu-editor1";
+import { creditsPerExercise, subjects, titleBadge, titles } from "/js/aula-catalogo.mjs?v=rondas1";
 import {
   doc, getDocFromServer, runTransaction, serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
@@ -12,7 +13,6 @@ const byId = (id) => document.getElementById(id);
 
 const pauseMs = 12 * 60 * 60 * 1000;
 const guestKey = "cv-aula-vidas";
-const difficulty = ["Inicial", "Intermedio", "Avanzado"];
 const subjectPaths = [
   "M4 7h6M7 4v6m7-3h6M4 16l5 5m0-5-5 5m10-4h6m-6 3h6",
   "M3 18 8 6l5 12m-8-4h6m5-1h5m-5 5h5m-4-9h3",
@@ -55,12 +55,54 @@ export async function renderAula(root, user, active) {
   let state = user ? emptyProgress : guestProgress();
   let view = "materias";
   let selected;
+  let round = [];
+  let reviewRound = false;
   let number = 0;
   let busy = false;
   let message = "";
   let available = false;
   const ref = user?.emailVerified ? doc(db, "progresoAula", user.uid) : null;
-  const practice = new Set();
+  const memoryKey = "cv-aula-rondas:" + (user?.uid || "visitante");
+  function loadMemory() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(memoryKey));
+      if (saved && Array.isArray(saved.practiced) && saved.history) return saved;
+    } catch {
+      // Practice still works with browser storage disabled.
+    }
+    return { history: {}, practiced: [] };
+  }
+
+  const memory = loadMemory();
+  const practice = new Set(memory.practiced);
+  function saveMemory() {
+    try {
+      localStorage.setItem(memoryKey, JSON.stringify(memory));
+    } catch {
+      // Keep the current round available in memory.
+    }
+  }
+  const completedExercises = () => new Set(available ? state.resueltos : practice);
+
+  function startRound() {
+    const [id, , , , questions] = selected;
+    const recent = memory.history[id];
+    const { round: next, history, review } = nextRound(questions, completedExercises(), Array.isArray(recent) ? recent : []);
+    reviewRound = review;
+    round = next.map((question) => {
+      const [key, prompt, answer, options, reason, level] = question;
+      const isChoice = Array.isArray(options) && !Array.isArray(options[0]);
+      return {
+        key, prompt, answer, options: isChoice ? shuffle([answer, ...options]) : options,
+        reason, level, format: isChoice ? "choice" : options === "number" ? "number" : "order",
+      };
+    });
+    memory.history[id] = history;
+    saveMemory();
+    number = 0;
+    view = "ejercicio";
+  }
+
 
   function controls() {
     return `<div class="aula-controls">
@@ -83,12 +125,15 @@ export async function renderAula(root, user, active) {
     byId("aulaNotice").textContent = message;
     const panel = byId("aulaView");
     if (view === "materias") {
-      panel.innerHTML = `<h2 tabindex="-1">Elige una asignatura</h2><div class="aula-subjects">
+      const completedIds = completedExercises();
+      panel.innerHTML = `<h2 tabindex="-1">Elige una asignatura</h2>
+        <p>Practica en rondas de hasta tres ejercicios. Al acertar tres ejercicios distintos de un nivel, pasas al siguiente.</p>
+        <div class="aula-subjects">
         ${subjects.map(([id, name, , color, questions], index) => {
-          const completed = questions.filter(([key]) => state.resueltos.includes(key) || practice.has(key)).length;
+          const completed = questions.filter(([key]) => completedIds.has(key)).length;
           return `<button type="button" data-subject="${id}" style="--accent:${color}">
             <span>${subjectIcon(index)}</span><strong>${name}</strong>
-            <small>${completed} de ${questions.length} ejercicios completados</small>
+            <small>${difficulty[roundLevel(questions, completedIds)]} · ${completed} de ${questions.length} completados</small>
             <progress aria-label="Progreso en ${name}" value="${completed}" max="${questions.length}"></progress>
           </button>`;
         }).join("")}</div>`;
@@ -133,12 +178,11 @@ export async function renderAula(root, user, active) {
   }
 
   function renderQuestion(panel) {
-    const [, name, , color, questions] = selected;
-    const [id, prompt, correct, options, explanation] = questions[number];
+    const [, name, , color] = selected;
+    const { key: id, prompt, answer: correct, options, reason: explanation, level, format } = round[number];
     const already = state.resueltos.includes(id);
-    const order = Array.isArray(options) && Array.isArray(options[0]);
-    panel.innerHTML = `<article class="aula-exercise" style="--accent:${color}">
-      <p class="aula-subject-label">${name} · ${difficulty[Math.floor(3 * number / questions.length)]} · ${number + 1} de ${questions.length}</p>
+    panel.innerHTML = `<article class="aula-exercise" data-exercise="${id}" style="--accent:${color}">
+      <p class="aula-subject-label">${name} · ${difficulty[level]}${reviewRound ? " · Repaso" : ""} · Ejercicio ${number + 1} de ${round.length}</p>
       <h2 tabindex="-1">${prompt}</h2>
       ${already ? '<p>Créditos obtenidos. Puedes volver a practicar.</p>' : ""}
       <form id="aulaAnswer">
@@ -148,21 +192,19 @@ export async function renderAula(root, user, active) {
       <p class="aula-feedback" id="aulaFeedback" role="status"></p>
       <div class="aula-nav">
         <button type="button" data-step="-1" ${number === 0 ? "disabled" : ""}>Anterior</button>
-        ${number + 1 < questions.length ? '<button type="button" data-step="1">Siguiente</button>' : '<button type="button" data-view="materias">Ver asignaturas</button>'}
+        ${number + 1 < round.length ? '<button type="button" data-step="1">Siguiente</button>' : ""}
+        <button type="button" data-new-round>Nueva ronda</button>
       </div>
     </article>`;
     const inputs = byId("aulaInputs");
-    if (options === "number") {
+    if (format === "number") {
       inputs.innerHTML = '<label>Respuesta numérica <input type="text" inputmode="decimal" name="answer" required autocomplete="off" maxlength="12"></label>';
-    } else if (order) {
+    } else if (format === "order") {
       inputs.innerHTML = options.map((_, index) => `<label>Frase ${index + 1}
         <select name="answer" required><option value="">Elige una frase</option>
         ${options.map(([value, label]) => `<option value="${value}">${label}</option>`).join("")}</select></label>`).join("");
     } else {
-      const choices = [correct, ...options];
-      const offset = (id.length + number) % choices.length;
-      const shuffled = choices.slice(offset).concat(choices.slice(0, offset));
-      inputs.innerHTML = `<fieldset><legend>Elige una respuesta</legend>${shuffled.map((value) =>
+      inputs.innerHTML = `<fieldset><legend>Elige una respuesta</legend>${options.map((value) =>
         `<label><input type="radio" name="answer" required value="${value}"> <span>${value}</span></label>`
       ).join("")}</fieldset>`;
     }
@@ -172,8 +214,8 @@ export async function renderAula(root, user, active) {
       if (busy || !active() || !remaining(state)) return;
       const feedback = byId("aulaFeedback");
       const responses = new FormData(form).getAll("answer");
-      const raw = options === "number" ? responses[0].trim().replace(",", ".") : responses.join("|");
-      const answer = options === "number" && /^-?\d+(?:\.\d+)?$/.test(raw) ? String(Number(raw)) : raw;
+      const raw = format === "number" ? responses[0].trim().replace(",", ".") : responses.join("|");
+      const answer = format === "number" && /^-?\d+(?:\.\d+)?$/.test(raw) ? String(Number(raw)) : raw;
       if (answer !== correct) {
         const miss = (before, timestamp) => {
           const lives = remaining(before);
@@ -205,7 +247,11 @@ export async function renderAula(root, user, active) {
       button.dataset.solved = "yes";
       feedback.className = "aula-feedback aula-correct";
       feedback.textContent = "¡Correcto! " + explanation;
-      practice.add(id);
+      if (!available && !practice.has(id)) {
+        practice.add(id);
+        memory.practiced = [...practice];
+        saveMemory();
+      }
       if (available && !already) {
         const saved = await change((before) => before.resueltos.includes(id) || !remaining(before) ? before : ({
           ...before, saldo: before.saldo + creditsPerExercise,
@@ -272,8 +318,9 @@ export async function renderAula(root, user, active) {
     else if ("step" in data) number += Number(data.step);
     else if ("subject" in data) {
       selected = subjects.find(([id]) => id === data.subject);
-      number = 0;
-      view = "ejercicio";
+      startRound();
+    } else if ("newRound" in data) {
+      startRound();
     } else if ("title" in data) {
       const index = Number(data.title);
       button.disabled = true;

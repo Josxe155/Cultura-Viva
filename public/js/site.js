@@ -883,7 +883,7 @@ watchSession(
     }
     const aula = document.querySelector("#aulaApp");
     if (aula) {
-      const { renderAula } = await import("/js/aula.js?v=menu-editor1");
+      const { renderAula } = await import("/js/aula.js?v=rondas1");
       if (active()) await renderAula(aula, user, active);
     }
     const contributions = document.querySelector("#aporteContenido");

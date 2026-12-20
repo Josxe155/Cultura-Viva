@@ -1,5 +1,7 @@
+import { extraExercises } from "./aula-retos.mjs?v=rondas1";
+
 // Keep exercise IDs and correct answers stable once published.
-// Format: [id, prompt, correct answer, alternatives or input type, explanation].
+// Format: [id, prompt, correct answer, alternatives or input type, explanation, optional level].
 export const subjects = [
   ["matematicas", "Matemáticas", "∑", "#265ac3", [
     ["mat-fraccion", "¿Cuánto es ¾ + ¼?", "1", ["½", "¾", "2"], "Un cuarto más tres cuartos son cuatro cuartos, que forman una unidad."],
@@ -183,4 +185,12 @@ const advanced = [
     ["emp-compara", "Dos proveedores cuestan lo mismo por unidad. ¿Qué conviene revisar antes de elegir?", "Plazos, calidad, fiabilidad y condiciones de compra", ["Solo el color de su logotipo", "El orden alfabético", "Qué proveedor tiene el nombre más largo"], "El precio unitario es solo una de las condiciones que afectan una compra."],
   ],
 ];
-subjects.forEach((subject, index) => subject[4].push(...advanced[index]));
+subjects.forEach(([id, , , , questions], index) => {
+  questions.forEach((question, position) => {
+    question[5] = Math.min(1, Math.floor(2 * position / questions.length));
+  });
+  const extension = advanced[index].map((question, position, group) => [
+    ...question, position < group.length - 1 ? 1 : 2,
+  ]);
+  questions.push(...extension, ...extraExercises[id]);
+});

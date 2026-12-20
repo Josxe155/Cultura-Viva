@@ -34,7 +34,7 @@ El tema compartido está en public/css/theme.css. Nunito y Fraunces se sirven co
 
 ## Aula de práctica
 
-El catálogo de asignaturas, los ejercicios y los títulos están en public/js/aula-catalogo.mjs. Tras añadir ejercicios, ejecuta `node scripts/aula-rules.mjs` para actualizar la validación de aciertos en Firestore. Conserva los IDs y las respuestas de ejercicios ya publicados. El progreso es privado por cuenta y cada acierto se acredita una vez. Los errores consumen una vida. Tras el tercer error, Firestore comprueba la pausa de 12 horas usando tiempo del servidor. Las respuestas se incluyen en el catálogo público para dar retroalimentación inmediata.
+El catálogo y los títulos están en public/js/aula-catalogo.mjs, y los ejercicios adicionales en public/js/aula-retos.mjs. El aula selecciona rondas por nivel y recuerda en el navegador qué ejercicios ya mostró. Tras añadir ejercicios, ejecuta `node scripts/aula-rules.mjs` para actualizar la validación de aciertos en Firestore. Conserva los IDs y las respuestas de ejercicios ya publicados. El progreso es privado por cuenta y cada acierto se acredita una vez. Los errores consumen una vida. Tras el tercer error, Firestore comprueba la pausa de 12 horas usando tiempo del servidor. Las respuestas se incluyen en el catálogo público para dar retroalimentación inmediata.
 
 ## Administradores
 
