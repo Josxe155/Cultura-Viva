@@ -1,5 +1,5 @@
-import { readRegistration, registerSchool, saveRegistration } from "/js/registro.js?v=compromisos1";
-import { db } from "/js/firebase-client.js?v=compromisos1";
+import { readRegistration, registerSchool, saveRegistration } from "/js/registro.js?v=temas1";
+import { db } from "/js/firebase-client.js?v=temas1";
 import {
   doc,
   getDocFromServer,
@@ -275,7 +275,7 @@ export function profileSession(user, active, logout) {
   async function showTitle(container) {
     try {
       const [{ titleBadge }, progress] = await Promise.all([
-        import("/js/aula-catalogo.mjs?v=compromisos1"),
+        import("/js/aula-catalogo.mjs?v=temas1"),
         getDocFromServer(doc(db, "progresoAula", user.uid)),
       ]);
       if (active() && container.isConnected) {

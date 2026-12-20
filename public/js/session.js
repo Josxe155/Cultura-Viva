@@ -1,4 +1,5 @@
-import { guestEntry, profileSession } from "/js/profile.js?v=compromisos1";
+import { decorateNavigation } from "/js/icons.js?v=temas1";
+import { guestEntry, profileSession } from "/js/profile.js?v=temas1";
 import {
   auth,
   authErrorMessage,
@@ -6,7 +7,7 @@ import {
   persistentSession,
   redirectResult,
   signInWithGoogle,
-} from "/js/firebase-client.js?v=compromisos1";
+} from "/js/firebase-client.js?v=temas1";
 import {
   onAuthStateChanged,
   signOut,
@@ -26,7 +27,7 @@ export function watchSession(reset, ready) {
   header.append(links, toggle, account);
   toggle.setAttribute("aria-controls", "siteNav");
   toggle.innerHTML =
-    '<span class="cv-lines" aria-hidden="true"><i></i><i></i><i></i></span><span class="cv-menu-name">Menú</span>';
+    '<svg class="cv-lines" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6h15"/><path d="M4.5 12h11"/><path d="M4.5 18h15"/></svg><span class="cv-menu-name">Menú</span>';
   const profileButton = document.createElement("button");
   profileButton.type = "button";
   profileButton.className = "cv-profile-link";
@@ -55,6 +56,7 @@ export function watchSession(reset, ready) {
       menu.append(a);
     }
   }
+  decorateNavigation(menu);
   for (const a of header.querySelectorAll("a:not(.brand)")) {
     if (
       a.pathname.replace(/\.html$/, "") ===
@@ -179,6 +181,7 @@ export function watchSession(reset, ready) {
       a.textContent = "Administrar";
       a.dataset.adminLink = "";
       menu.prepend(a);
+      decorateNavigation(menu);
     }
     await ready(user, admin, active);
   });

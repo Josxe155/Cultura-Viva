@@ -1,4 +1,4 @@
-import { db } from "/js/firebase-client.js?v=compromisos1";
+import { db } from "/js/firebase-client.js?v=temas1";
 import {
   collection, doc, getDocFromServer, getDocs, limit, query, setDoc, updateDoc, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";

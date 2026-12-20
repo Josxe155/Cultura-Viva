@@ -1,7 +1,7 @@
-import { attachPicker } from "/js/media.js?v=compromisos1";
-import { db } from "/js/firebase-client.js?v=compromisos1";
-import { renderRegistry } from "/js/registro.js?v=compromisos1";
-import { watchSession } from "/js/session.js?v=compromisos1";
+import { attachPicker } from "/js/media.js?v=temas1";
+import { db } from "/js/firebase-client.js?v=temas1";
+import { renderRegistry } from "/js/registro.js?v=temas1";
+import { watchSession } from "/js/session.js?v=temas1";
 import {
   doc,
   getDoc,
@@ -13,7 +13,6 @@ const panel = document.querySelector("#adminPanel");
 const denied = document.querySelector("#adminDenied");
 const navigation = document.querySelector("#siteNav");
 const hamburger = document.querySelector("#hamb");
-const hamburgerUse = hamburger?.querySelector("use");
 let editingSlug = "";
 let manualSlug = false;
 document
@@ -37,30 +36,10 @@ document.querySelector("#openPage").onclick = async () => {
 
 const blockList = document.querySelector("#pageBlocks");
 
-const iconNames = { "/": "home", "/admin.html": "settings" };
-navigation?.querySelectorAll("a").forEach((link) => {
-  const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  icon.classList.add("nav-icon");
-  icon.setAttribute("viewBox", "0 0 24 24");
-  icon.setAttribute("aria-hidden", "true");
-  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-  use.setAttribute(
-    "href",
-    `/assets/icons.svg#${iconNames[new URL(link.href, location.href).pathname] || "book-open"}`,
-  );
-  icon.appendChild(use);
-  const label = link.textContent.trim();
-  link.replaceChildren(icon, document.createTextNode(label));
-});
-
 function setNavigationOpen(open) {
   navigation?.classList.toggle("open", open);
   hamburger?.setAttribute("aria-expanded", String(open));
   hamburger?.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
-  hamburgerUse?.setAttribute(
-    "href",
-    `/assets/icons.svg#${open ? "close" : "menu"}`,
-  );
 }
 
 if (hamburger && navigation)
