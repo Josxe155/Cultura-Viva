@@ -1,3 +1,4 @@
+import { schoolCourses } from "/js/cursos-escolares.mjs?v=cursos1";
 import { googlePhoto, supportedPhoto } from "/js/google-photo.js?v=perfil-foto1";
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
@@ -6,7 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const school = "Unidad Educativa Marcabelí";
-const grades = ["Octavo", "Noveno", "Décimo", "Primero de Bachillerato", "Segundo de Bachillerato", "Tercero de Bachillerato"];
+const grades = schoolCourses.map(({ name }) => name);
 const specialties = ["Informática", "Mecánica", "Química", "Agropecuaria", "Contabilidad"];
 
 const gradeIcons = {

@@ -7,7 +7,7 @@ import {
 } from "/js/media.js?v=menu-editor1";
 import purify from "/vendor/purify.js";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
-import { watchSession } from "/js/session.js?v=perfil-foto1";
+import { watchSession } from "/js/session.js?v=cursos1";
 import {
   collection,
   writeBatch,
@@ -612,7 +612,7 @@ function buildEditor(designReady, active) {
           cssIcons: "",
           style: saved.gjsCss || "",
           canvas: {
-            styles: ["/css/styles.css?v=menu-editor1", "/css/theme.css?v=perfil-foto1"],
+            styles: ["/css/styles.css?v=menu-editor1", "/css/theme.css?v=cursos1"],
           },
           blockManager: { appendTo: "#gjs-blocks" },
           styleManager: { appendTo: "#gjs-styles" },
@@ -849,7 +849,7 @@ watchSession(
     disposeEditor = null;
     if (isDynamicPage) document.querySelector("main").replaceChildren();
   },
-  async (user, admin, active) => {
+  async (user, admin, active, course) => {
     if (user)
       recordVisit(user).catch((error) =>
         console.warn("No se pudo registrar la visita:", error),
@@ -883,8 +883,8 @@ watchSession(
     }
     const aula = document.querySelector("#aulaApp");
     if (aula) {
-      const { renderAula } = await import("/js/aula.js?v=rondas1");
-      if (active()) await renderAula(aula, user, active);
+      const { renderAula } = await import("/js/aula.js?v=cursos1");
+      if (active()) await renderAula(aula, user, active, course);
     }
     const contributions = document.querySelector("#aporteContenido");
     if (contributions) {

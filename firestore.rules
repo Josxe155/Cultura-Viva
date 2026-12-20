@@ -258,7 +258,7 @@ service cloud.firestore {
           && data.get('vidas', 3) is int && data.get('vidas', 3) >= 0 && data.get('vidas', 3) <= 3
           && (data.get('pausaDesde', null) == null || data.pausaDesde is timestamp);
       }
-      function answerIs(data, correct) {
+      function answers0(data, correct) {
         let answers = {
           "mat-fraccion": "1",
           "mat-descuento": "30",
@@ -286,6 +286,119 @@ service cloud.firestore {
           "mat-receta-v10": "1615",
           "mat-receta-v11": "1800",
           "mat-receta-v12": "1995",
+          "mat-octavo-0-1": "2",
+          "mat-octavo-0-2": "3",
+          "mat-octavo-0-3": "4",
+          "mat-octavo-0-4": "5",
+          "mat-octavo-0-5": "6",
+          "mat-octavo-0-6": "7",
+          "mat-octavo-1-1": "21",
+          "mat-octavo-1-2": "24",
+          "mat-octavo-1-3": "27",
+          "mat-octavo-1-4": "30",
+          "mat-octavo-1-5": "33",
+          "mat-octavo-1-6": "36",
+          "mat-octavo-2-1": "33.75",
+          "mat-octavo-2-2": "45",
+          "mat-octavo-2-3": "57.75",
+          "mat-octavo-2-4": "72",
+          "mat-octavo-2-5": "87.75",
+          "mat-octavo-2-6": "105",
+          "mat-noveno-0-1": "32",
+          "mat-noveno-0-2": "40",
+          "mat-noveno-0-3": "48",
+          "mat-noveno-0-4": "56",
+          "mat-noveno-0-5": "64",
+          "mat-noveno-0-6": "72",
+          "mat-noveno-1-1": "68",
+          "mat-noveno-1-2": "85",
+          "mat-noveno-1-3": "102",
+          "mat-noveno-1-4": "119",
+          "mat-noveno-1-5": "136",
+          "mat-noveno-1-6": "153",
+          "mat-noveno-2-1": "6",
+          "mat-noveno-2-2": "7",
+          "mat-noveno-2-3": "8",
+          "mat-noveno-2-4": "9",
+          "mat-noveno-2-5": "10",
+          "mat-noveno-2-6": "11",
+          "mat-decimo-0-1": "5",
+          "mat-decimo-0-2": "10",
+          "mat-decimo-0-3": "15",
+          "mat-decimo-0-4": "20",
+          "mat-decimo-0-5": "25",
+          "mat-decimo-0-6": "30",
+          "mat-decimo-1-1": "7",
+          "mat-decimo-1-2": "9",
+          "mat-decimo-1-3": "11",
+          "mat-decimo-1-4": "13",
+          "mat-decimo-1-5": "15",
+          "mat-decimo-1-6": "17",
+          "mat-decimo-2-1": "3",
+          "mat-decimo-2-2": "4",
+          "mat-decimo-2-3": "5",
+          "mat-decimo-2-4": "6",
+          "mat-decimo-2-5": "7",
+          "mat-decimo-2-6": "8",
+          "mat-primero-bgu-0-1": "9",
+          "mat-primero-bgu-0-2": "11",
+          "mat-primero-bgu-0-3": "13",
+          "mat-primero-bgu-0-4": "15",
+          "mat-primero-bgu-0-5": "17",
+          "mat-primero-bgu-0-6": "19",
+          "mat-primero-bgu-1-1": "25",
+          "mat-primero-bgu-1-2": "37",
+          "mat-primero-bgu-1-3": "49",
+          "mat-primero-bgu-1-4": "61",
+          "mat-primero-bgu-1-5": "73",
+          "mat-primero-bgu-1-6": "85",
+          "mat-primero-bgu-2-1": "10",
+          "mat-primero-bgu-2-2": "17",
+          "mat-primero-bgu-2-3": "26",
+          "mat-primero-bgu-2-4": "37",
+          "mat-primero-bgu-2-5": "50",
+          "mat-primero-bgu-2-6": "65",
+          "mat-segundo-bgu-0-1": "0.6",
+          "mat-segundo-bgu-0-2": "0.8",
+          "mat-segundo-bgu-0-3": "0.6",
+          "mat-segundo-bgu-0-4": "0.8",
+          "mat-segundo-bgu-0-5": "0.6",
+          "mat-segundo-bgu-0-6": "0.8",
+          "mat-segundo-bgu-1-1": "4",
+          "mat-segundo-bgu-1-2": "6",
+          "mat-segundo-bgu-1-3": "8",
+          "mat-segundo-bgu-1-4": "10",
+          "mat-segundo-bgu-1-5": "12",
+          "mat-segundo-bgu-1-6": "14",
+          "mat-segundo-bgu-2-1": "14.3",
+          "mat-segundo-bgu-2-2": "11.1",
+          "mat-segundo-bgu-2-3": "9.1",
+          "mat-segundo-bgu-2-4": "7.7",
+          "mat-segundo-bgu-2-5": "6.7",
+          "mat-segundo-bgu-2-6": "5.9",
+          "mat-tercero-bgu-0-1": "22",
+          "mat-tercero-bgu-0-2": "34",
+          "mat-tercero-bgu-0-3": "46",
+          "mat-tercero-bgu-0-4": "58",
+          "mat-tercero-bgu-0-5": "70",
+          "mat-tercero-bgu-0-6": "82",
+          "mat-tercero-bgu-1-1": "36",
+          "mat-tercero-bgu-1-2": "49",
+          "mat-tercero-bgu-1-3": "64",
+          "mat-tercero-bgu-1-4": "81",
+          "mat-tercero-bgu-1-5": "100",
+          "mat-tercero-bgu-1-6": "121",
+          "mat-tercero-bgu-2-1": "9.1",
+          "mat-tercero-bgu-2-2": "10.3",
+          "mat-tercero-bgu-2-3": "11.1",
+          "mat-tercero-bgu-2-4": "11.6",
+          "mat-tercero-bgu-2-5": "12",
+          "mat-tercero-bgu-2-6": "12.3"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers1(data, correct) {
+        let answers = {
           "eng-age": "I’m 15 years old.",
           "eng-city": "in",
           "eng-intro": "Hola|Me llamo|Edad|Ciudad",
@@ -297,7 +410,23 @@ service cloud.firestore {
           "eng-invite": "Yes, I’d love to.",
           "eng-transit": "Q|W|L",
           "eng-condition": "will play",
-          "eng-inference": "Ana thought it might rain.",
+          "eng-inference": "Ana thought it might rain."
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers2(data, correct) {
+        let answers = {
+          "ingles-octavo-aplica": "am",
+          "ingles-noveno-aplica": "walks",
+          "ingles-decimo-aplica": "finished",
+          "ingles-primero-bgu-aplica": "since",
+          "ingles-segundo-bgu-aplica": "would try",
+          "ingles-tercero-bgu-aplica": "Ana said she would finish the next day."
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers3(data, correct) {
+        let answers = {
           "len-sujeto": "Las estudiantes",
           "len-tildes": "Música",
           "len-metafora": "Metáfora",
@@ -309,7 +438,23 @@ service cloud.firestore {
           "len-orden": "T|R|E",
           "len-resumen": "Los hechos principales",
           "len-fuente": "La fuente, el periodo medido y las cifras de ambos periodos",
-          "len-implicito": "El gesto pidió atención",
+          "len-implicito": "El gesto pidió atención"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers4(data, correct) {
+        let answers = {
+          "lengua-octavo-aplica": "árboles",
+          "lengua-noveno-aplica": "Por lo tanto",
+          "lengua-decimo-aplica": "Personificación",
+          "lengua-primero-bgu-aplica": "Registros de ocupación y encuestas a sus usuarios",
+          "lengua-segundo-bgu-aplica": "Presenta razones que cuestionan la tesis",
+          "lengua-tercero-bgu-aplica": "Distingues hechos y valoraciones y analizas el lenguaje y las fuentes"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers5(data, correct) {
+        let answers = {
           "nat-plantas": "Fotosíntesis",
           "nat-ciclo": "Condensación",
           "nat-alimento": "Pasto",
@@ -320,7 +465,23 @@ service cloud.firestore {
           "nat-cadena": "H|C|Z",
           "nat-datos": "La cantidad de agua",
           "nat-contaminacion": "Medir agua y peces en varios puntos y repetir en distintas fechas",
-          "nat-sostenible": "Litros de agua por kilogramo cosechado antes y después",
+          "nat-sostenible": "Litros de agua por kilogramo cosechado antes y después"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers6(data, correct) {
+        let answers = {
+          "naturales-octavo-aplica": "Luz, agua y dióxido de carbono",
+          "naturales-noveno-aplica": "Condensación",
+          "naturales-decimo-aplica": "Menor disponibilidad de alimento",
+          "naturales-primero-bgu-aplica": "Peso antes y después en periodos semejantes",
+          "naturales-segundo-bgu-aplica": "La luz, el sustrato y el tipo de planta",
+          "naturales-tercero-bgu-aplica": "Variar la vegetación en lugares comparables con controles y repeticiones"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers7(data, correct) {
+        let answers = {
           "soc-fuente": "Su diario personal",
           "soc-crono": "P|C|R",
           "soc-municipio": "El municipio",
@@ -331,7 +492,23 @@ service cloud.firestore {
           "soc-censo": "Datos de población y vivienda",
           "soc-participa": "P|A|S",
           "soc-barrios": "Habitantes y distancia a las bibliotecas de cada barrio",
-          "soc-encuesta": "Sus resultados no representan necesariamente a todo el cantón",
+          "soc-encuesta": "Sus resultados no representan necesariamente a todo el cantón"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers8(data, correct) {
+        let answers = {
+          "sociales-octavo-aplica": "El municipio",
+          "sociales-noveno-aplica": "Una celebración comunitaria transmitida entre generaciones",
+          "sociales-decimo-aplica": "La cantidad de habitantes en edad escolar por zona",
+          "sociales-primero-bgu-aplica": "Calculas servicios por habitante y observas su distribución",
+          "sociales-segundo-bgu-aplica": "Quedar fuera quienes no tienen acceso a internet",
+          "sociales-tercero-bgu-aplica": "Comparas periodos y grupos parecidos y buscas otras posibles causas"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers9(data, correct) {
+        let answers = {
           "his-ecuador": "1830",
           "his-siglo": "XV",
           "his-contraste": "Comparar su contexto y otras fuentes",
@@ -342,7 +519,23 @@ service cloud.firestore {
           "his-linea": "A|B|C",
           "his-dato": "Su fecha, autoría y contexto",
           "his-voces": "Comparas ese informe con testimonios y otras fuentes de la época",
-          "his-cambio": "Comparas la misma práctica en ambos periodos y documentas qué se mantiene y qué cambia",
+          "his-cambio": "Comparas la misma práctica en ambos periodos y documentas qué se mantiene y qué cambia"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers10(data, correct) {
+        let answers = {
+          "historia-octavo-aplica": "Precolombino",
+          "historia-noveno-aplica": "1830",
+          "historia-decimo-aplica": "Para comparar el orden y la distancia temporal entre hechos",
+          "historia-primero-bgu-aplica": "Es un testimonio o registro de la época estudiada",
+          "historia-segundo-bgu-aplica": "Sus públicos, sus autores y el propósito de cada publicación",
+          "historia-tercero-bgu-aplica": "Contrastas evidencia para esa causa y examinas otros factores y su relación"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers11(data, correct) {
+        let answers = {
           "geo-region": "Sierra",
           "geo-escala": "8",
           "geo-paralelo": "0°",
@@ -353,7 +546,23 @@ service cloud.firestore {
           "geo-distancia": "35",
           "geo-relieve": "Una pendiente pronunciada",
           "geo-escala-area": "72",
-          "geo-acceso": "Un mapa de zonas inundables, rutas y refugios",
+          "geo-acceso": "Un mapa de zonas inundables, rutas y refugios"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers12(data, correct) {
+        let answers = {
+          "geografia-octavo-aplica": "Sur",
+          "geografia-noveno-aplica": "10 km",
+          "geografia-decimo-aplica": "Una pendiente marcada",
+          "geografia-primero-bgu-aplica": "Habitantes por unidad de área",
+          "geografia-segundo-bgu-aplica": "Zonas inundables y viviendas",
+          "geografia-tercero-bgu-aplica": "Drenaje, relieve, ocupación del suelo y exposición de la población"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers13(data, correct) {
+        let answers = {
           "bio-celula": "Membrana plasmática",
           "bio-adn": "ADN",
           "bio-poliniza": "Polen",
@@ -364,7 +573,23 @@ service cloud.firestore {
           "bio-tejido": "C|T|O",
           "bio-energia": "Mitocondria",
           "bio-diversidad-pobl": "Diferencias que ayudan a algunos individuos ante cambios del ambiente",
-          "bio-control": "La especie de semilla, la luz y la cantidad de agua",
+          "bio-control": "La especie de semilla, la luz y la cantidad de agua"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers14(data, correct) {
+        let answers = {
+          "biologia-octavo-aplica": "Célula",
+          "biologia-noveno-aplica": "Circulatorio",
+          "biologia-decimo-aplica": "Membrana plasmática",
+          "biologia-primero-bgu-aplica": "Pierde agua por ósmosis",
+          "biologia-segundo-bgu-aplica": "El rasgo heredado se relaciona con información genética transmisible",
+          "biologia-tercero-bgu-aplica": "Los rasgos heredables que favorecen sobrevivir al frío se vuelven más frecuentes"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers15(data, correct) {
+        let answers = {
           "qui-agua": "2",
           "qui-mezcla": "Agua con sal disuelta",
           "qui-fisico": "Derretir hielo",
@@ -375,7 +600,23 @@ service cloud.firestore {
           "qui-concentracion": "4",
           "qui-filtra": "Filtración",
           "qui-diluye": "6",
-          "qui-masa": "42",
+          "qui-masa": "42"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers16(data, correct) {
+        let answers = {
+          "quimica-octavo-aplica": "Oxígeno",
+          "quimica-noveno-aplica": "Azúcar",
+          "quimica-decimo-aplica": "4 g/L",
+          "quimica-primero-bgu-aplica": "2",
+          "quimica-segundo-bgu-aplica": "3 g/L",
+          "quimica-tercero-bgu-aplica": "4,8 g/L"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers17(data, correct) {
+        let answers = {
           "fis-rapidez": "5",
           "fis-fuerza": "Newton",
           "fis-energia": "Cinética",
@@ -398,7 +639,29 @@ service cloud.firestore {
           "fis-pausa-v9": "8.25",
           "fis-pausa-v10": "9",
           "fis-pausa-v11": "9.75",
-          "fis-pausa-v12": "10.5",
+          "fis-pausa-v12": "10.5"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers18(data, correct) {
+        let answers = {
+          "fisica-octavo-aplica": "Longitud",
+          "fisica-noveno-aplica": "4 m/s",
+          "fisica-decimo-aplica": "2 m/s²",
+          "fisica-primero-bgu-aplica": "140 J",
+          "fisica-segundo-bgu-aplica": "Se duplica",
+          "fisica-tercero-bgu-aplica": "90 W",
+          "fisica-ed-octavo-aplica": "Calentar progresivamente",
+          "fisica-ed-noveno-aplica": "Equilibrio",
+          "fisica-ed-decimo-aplica": "Bajar la intensidad de forma gradual",
+          "fisica-ed-primero-bgu-aplica": "Acordar una regla que reparta las oportunidades",
+          "fisica-ed-segundo-bgu-aplica": "La distancia y el esfuerzo en una actividad equivalente",
+          "fisica-ed-tercero-bgu-aplica": "Observar tiempos y participación de todos y pedir retroalimentación"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers19(data, correct) {
+        let answers = {
           "art-color": "Verde",
           "art-pulso": "Pulso",
           "art-paisaje": "Paisaje",
@@ -409,7 +672,23 @@ service cloud.firestore {
           "art-enfasis": "Con un contraste visible entre la figura y el fondo",
           "art-ritmo": "Repetir formas con variaciones",
           "art-cartel": "Destacar el título y agrupar fechas y lugar con estilos coherentes",
-          "art-guion": "L|E|P",
+          "art-guion": "L|E|P"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers20(data, correct) {
+        let answers = {
+          "arte-octavo-aplica": "Textura",
+          "arte-noveno-aplica": "Paisaje",
+          "arte-decimo-aplica": "Con contraste de color o tamaño",
+          "arte-primero-bgu-aplica": "Para facilitar la lectura y reflejar su relación",
+          "arte-segundo-bgu-aplica": "Usar alto contraste y formas sencillas",
+          "arte-tercero-bgu-aplica": "Mostrar ambos en condiciones similares y medir qué información entiende el público"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers21(data, correct) {
+        let answers = {
           "edf-calienta": "Calentar de forma progresiva",
           "edf-equipo": "Reconocer una falta propia",
           "edf-cualidad": "Resistencia",
@@ -420,7 +699,12 @@ service cloud.firestore {
           "edf-ronda": "C|A|V",
           "edf-equilibrio": "Equilibrio",
           "edf-inclusion-ronda": "Acordar turnos y una regla de pases entre distintos integrantes",
-          "edf-meta": "Repetir la misma actividad en condiciones similares y registrar el esfuerzo",
+          "edf-meta": "Repetir la misma actividad en condiciones similares y registrar el esfuerzo"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers22(data, correct) {
+        let answers = {
           "tec-algoritmo": "Una secuencia de pasos para resolver una tarea",
           "tec-datos": "=A1+A2",
           "tec-fuentes": "La fuente, la fecha y otras publicaciones fiables",
@@ -431,7 +715,23 @@ service cloud.firestore {
           "tec-filtro": "Para mostrar solo filas que cumplen una condición",
           "tec-prueba": "L|P|C",
           "tec-condicion-doble": "No cumple, porque falla la asistencia",
-          "tec-datos-faltan": "Porque cero es un valor medido y puede sesgar el promedio",
+          "tec-datos-faltan": "Porque cero es un valor medido y puede sesgar el promedio"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers23(data, correct) {
+        let answers = {
+          "tecnologia-octavo-aplica": "Guardar una copia de seguridad",
+          "tecnologia-noveno-aplica": ".jpg",
+          "tecnologia-decimo-aplica": "Muestra las filas que cumplen una condición",
+          "tecnologia-primero-bgu-aplica": "14",
+          "tecnologia-segundo-bgu-aplica": "No cumple la asistencia",
+          "tecnologia-tercero-bgu-aplica": "6,9; 7; 7,1"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers24(data, correct) {
+        let answers = {
           "ciu-dialogo": "Escuchar a ambos y acordar turnos",
           "ciu-servicio": "Proponer mejoras al consejo estudiantil",
           "ciu-derecho": "Acceder a la educación",
@@ -442,7 +742,23 @@ service cloud.firestore {
           "ciu-acuerdo": "E|P|A",
           "ciu-voto": "Para que cada persona pueda decidir sin presión",
           "ciu-acceso": "Buscar con el grupo una opción accesible y revisar el acuerdo",
-          "ciu-evalua": "Cantidades de residuos antes y después en periodos equivalentes",
+          "ciu-evalua": "Cantidades de residuos antes y después en periodos equivalentes"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers25(data, correct) {
+        let answers = {
+          "ciudadania-octavo-aplica": "Escuchar a quien habla",
+          "ciudadania-noveno-aplica": "Cuidar las instalaciones",
+          "ciudadania-decimo-aplica": "Para que cada persona vote sin presiones",
+          "ciudadania-primero-bgu-aplica": "Buscar junto al grupo una alternativa accesible",
+          "ciudadania-segundo-bgu-aplica": "Peso de residuos antes y después durante periodos comparables",
+          "ciudadania-tercero-bgu-aplica": "Publicar criterios, comparar necesidades y explicar la decisión"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers26(data, correct) {
+        let answers = {
           "fil-premisa": "Una razón que apoya una conclusión",
           "fil-etica": "¿Qué deberíamos hacer cuando dos deberes entran en conflicto?",
           "fil-ejemplo": "Un pingüino",
@@ -453,7 +769,23 @@ service cloud.firestore {
           "fil-conclusion": "Luis asistió",
           "fil-contraej": "Encontrar un libro de ciencias en esa mesa",
           "fil-condicion": "No, también podría ser otro cuadrilátero",
-          "fil-evidencia": "Razones y evidencias relacionadas con la idea",
+          "fil-evidencia": "Razones y evidencias relacionadas con la idea"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers27(data, correct) {
+        let answers = {
+          "filosofia-octavo-aplica": "¿Qué hace justo un acuerdo?",
+          "filosofia-noveno-aplica": "Apoyar una conclusión",
+          "filosofia-decimo-aplica": "Un libro de ciencias situado en esa mesa",
+          "filosofia-primero-bgu-aplica": "Ana asistió",
+          "filosofia-segundo-bgu-aplica": "No, el enunciado solo establece una condición suficiente",
+          "filosofia-tercero-bgu-aplica": "Comparar obligaciones, consecuencias y alternativas pertinentes"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers28(data, correct) {
+        let answers = {
           "emp-costos": "2",
           "emp-plan": "Ingresos y gastos previstos",
           "emp-cliente": "Mostrar un prototipo y pedir opiniones",
@@ -467,6 +799,49 @@ service cloud.firestore {
           "emp-descuento": "3"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answers29(data, correct) {
+        let answers = {
+          "emprendimiento-octavo-aplica": "$6",
+          "emprendimiento-noveno-aplica": "Un plan de ingresos y gastos",
+          "emprendimiento-decimo-aplica": "$3",
+          "emprendimiento-primero-bgu-aplica": "20",
+          "emprendimiento-segundo-bgu-aplica": "$7",
+          "emprendimiento-tercero-bgu-aplica": "A, por $30"
+        };
+        return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
+      }
+      function answerIs(data, correct) {
+        return (data.ejercicio.matches('mat-.*') && answers0(data, correct))
+          || (data.ejercicio.matches('eng-.*') && answers1(data, correct))
+          || (data.ejercicio.matches('ingles-.*') && answers2(data, correct))
+          || (data.ejercicio.matches('len-.*') && answers3(data, correct))
+          || (data.ejercicio.matches('lengua-.*') && answers4(data, correct))
+          || (data.ejercicio.matches('nat-.*') && answers5(data, correct))
+          || (data.ejercicio.matches('naturales-.*') && answers6(data, correct))
+          || (data.ejercicio.matches('soc-.*') && answers7(data, correct))
+          || (data.ejercicio.matches('sociales-.*') && answers8(data, correct))
+          || (data.ejercicio.matches('his-.*') && answers9(data, correct))
+          || (data.ejercicio.matches('historia-.*') && answers10(data, correct))
+          || (data.ejercicio.matches('geo-.*') && answers11(data, correct))
+          || (data.ejercicio.matches('geografia-.*') && answers12(data, correct))
+          || (data.ejercicio.matches('bio-.*') && answers13(data, correct))
+          || (data.ejercicio.matches('biologia-.*') && answers14(data, correct))
+          || (data.ejercicio.matches('qui-.*') && answers15(data, correct))
+          || (data.ejercicio.matches('quimica-.*') && answers16(data, correct))
+          || (data.ejercicio.matches('fis-.*') && answers17(data, correct))
+          || (data.ejercicio.matches('fisica-.*') && answers18(data, correct))
+          || (data.ejercicio.matches('art-.*') && answers19(data, correct))
+          || (data.ejercicio.matches('arte-.*') && answers20(data, correct))
+          || (data.ejercicio.matches('edf-.*') && answers21(data, correct))
+          || (data.ejercicio.matches('tec-.*') && answers22(data, correct))
+          || (data.ejercicio.matches('tecnologia-.*') && answers23(data, correct))
+          || (data.ejercicio.matches('ciu-.*') && answers24(data, correct))
+          || (data.ejercicio.matches('ciudadania-.*') && answers25(data, correct))
+          || (data.ejercicio.matches('fil-.*') && answers26(data, correct))
+          || (data.ejercicio.matches('filosofia-.*') && answers27(data, correct))
+          || (data.ejercicio.matches('emp-.*') && answers28(data, correct))
+          || (data.ejercicio.matches('emprendimiento-.*') && answers29(data, correct));
       }
       function pauseExpired(data) {
         return data.get('pausaDesde', null) is timestamp

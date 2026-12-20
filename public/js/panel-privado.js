@@ -1,4 +1,4 @@
-import { watchSession } from "/js/session.js?v=perfil-foto1";
+import { watchSession } from "/js/session.js?v=cursos1";
 
 const panel = document.querySelector("[data-panel-content]");
 const heading = document.querySelector("[data-panel-heading]");

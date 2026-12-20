@@ -30,6 +30,10 @@ export function nextRound(questions, completed, recent) {
     || Number(completed.has(a[0])) - Number(completed.has(b[0])));
   const unseen = candidates.filter(([id]) => !positions.has(id));
   const round = (unseen.length ? unseen : candidates).slice(0, roundSize);
+  if (!unseen.length && round.length > 1) {
+    const lastFirst = recent.filter((id) => candidates.some(item => item[0] === id)).at(-round.length);
+    if (round[0][0] === lastFirst) round.push(round.shift());
+  }
   const assigned = new Set(round.map(([id]) => id));
   const known = new Set(questions.map(([id]) => id));
   const history = recent.filter((id) => known.has(id) && !assigned.has(id));

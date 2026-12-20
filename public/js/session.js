@@ -1,5 +1,5 @@
 import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
-import { guestEntry, profileSession } from "/js/profile.js?v=perfil-foto1";
+import { guestCourse, guestEntry, profileSession } from "/js/profile.js?v=cursos1";
 import {
   auth,
   authErrorMessage,
@@ -187,7 +187,7 @@ export function watchSession(reset, ready) {
       }
       decorateNavigation(menu);
     }
-    await ready(user, admin, active);
+    await ready(user, admin, active, user ? profile?.course() : guestCourse());
   });
   persistentSession.catch(() => {
     report("Este navegador no permitió conservar la sesión al cerrarlo.");

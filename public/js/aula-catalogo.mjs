@@ -1,3 +1,6 @@
+import { courseMath } from "./aula-cursos.mjs?v=cursos1";
+import { schoolCourses } from "./cursos-escolares.mjs?v=cursos1";
+import { courseChallenges } from "./aula-curso-retos.mjs?v=cursos1";
 import { extraExercises } from "./aula-retos.mjs?v=rondas1";
 
 // Keep exercise IDs and correct answers stable once published.
@@ -193,4 +196,21 @@ subjects.forEach(([id, , , , questions], index) => {
     ...question, position < group.length - 1 ? 1 : 2,
   ]);
   questions.push(...extension, ...extraExercises[id]);
+  questions.push(...(id === "matematicas" ? courseMath : courseChallenges[id]));
 });
+
+
+// General-bank questions stay eligible for credit and are reused as supporting
+// practice, with later courses starting further into the difficulty sequence.
+export function questionsForCourse(subject, course) {
+  const [id, , , , questions] = subject;
+  const index = schoolCourses.findIndex(({ id }) => id === course);
+  const own = questions.filter((item) => item[6] === course);
+  const shared = questions.filter((item) => !item[6]).sort((a, b) => a[5] - b[5]);
+  if (id === "matematicas") return [...own, ...shared.filter((item) => item[5] === index)];
+  const bankSize = 9;
+  const start = Math.round(index * Math.max(0, shared.length - bankSize) / (schoolCourses.length - 1));
+  return [...own, ...shared.slice(start, start + bankSize).map((item, offset) => [
+    ...item.slice(0, 5), offset < 4 ? 0 : offset < 7 ? 1 : 2,
+  ])];
+}

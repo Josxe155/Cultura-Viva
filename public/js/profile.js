@@ -1,6 +1,6 @@
 import { googleAvatar, googlePhoto } from "/js/google-photo.js?v=perfil-foto1";
 import { commitmentPreferences, saveCommitmentPreferences } from "/js/profile-preferences.js?v=perfil-foto1";
-import { readRegistration, registerSchool, saveRegistration, syncRegistrationPhoto } from "/js/registro.js?v=perfil-foto1";
+import { readRegistration, registerSchool, saveRegistration, syncRegistrationPhoto } from "/js/registro.js?v=cursos1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
   doc,
@@ -63,6 +63,10 @@ function markRegistered() {
     localStorage.setItem(seenKey, "1");
     sessionStorage.removeItem(draftKey);
   } catch {}
+}
+
+export function guestCourse() {
+  return draft?.rol === "estudiante" ? draft.curso : undefined;
 }
 
 export function guestEntry() {
@@ -378,6 +382,7 @@ export function profileSession(user, active, logout, onIdentityChange) {
   read();
   return {
     completed,
+    course: () => role === "estudiante" ? registration?.curso : undefined,
     avatar: () => avatar(user),
     open: details,
     setAdmin(value) {
