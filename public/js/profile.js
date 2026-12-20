@@ -1,11 +1,13 @@
+import { canChooseCareer, currentGrade } from "/js/cursos-escolares.mjs?v=cursos1";
 import { googleAvatar, googlePhoto } from "/js/google-photo.js?v=perfil-foto1";
-import { commitmentPreferences, saveCommitmentPreferences } from "/js/profile-preferences.js?v=perfil-foto1";
-import { readRegistration, registerSchool, saveRegistration, syncRegistrationPhoto } from "/js/registro.js?v=cursos1";
+import { makeIcon } from "/js/icons.js?v=menu-editor1";
+import { specialties, readRegistration, registerSchool, saveRegistration, syncRegistrationPhoto } from "/js/registro.js?v=cursos1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
   doc,
   getDocFromServer,
   setDoc,
+  updateDoc,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const roles = { docente: "Docente", estudiante: "Estudiante" };
@@ -15,14 +17,6 @@ const person =
   '<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2Z"/>';
 const icon = (path) =>
   '<svg viewBox="0 0 24 24" aria-hidden="true">' + path + "</svg>";
-const date = (value) =>
-  value && Number.isFinite(Date.parse(value))
-    ? new Date(value).toLocaleDateString("es-EC", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-      })
-    : "Sin fecha";
 function avatar(user) {
   return googleAvatar(user.displayName || user.email, googlePhoto(user));
 }
@@ -66,7 +60,7 @@ function markRegistered() {
 }
 
 export function guestCourse() {
-  return draft?.rol === "estudiante" ? draft.curso : undefined;
+  return currentGrade(draft);
 }
 
 export function guestEntry() {
@@ -115,9 +109,7 @@ export function profileSession(user, active, logout, onIdentityChange) {
   dialog.className = "cv-profile";
   dialog.setAttribute("aria-labelledby", "profile-title");
   document.body.append(dialog);
-  let role, registration,
-    resolve,
-    access = "Verificando…";
+  let role, registration, resolve;
   const completed = new Promise((done) => (resolve = done));
   dialog.addEventListener("cancel", (event) => {
     if (!registration) event.preventDefault();
@@ -173,11 +165,21 @@ export function profileSession(user, active, logout, onIdentityChange) {
   function enrollment() {
     registerSchool(dialog, user, role, registration, (record) => {
       if (!active()) return;
+      if (record.edadRegistradaEn) {
+        location.reload();
+        return;
+      }
       if (registration) {
         registration = record;
         details();
       } else {
         registration = record;
+        if (record.curso === "Bachillerato terminado") {
+          markRegistered();
+          resolve(true);
+          enrollment();
+          return;
+        }
         markRegistered();
         dialog.close();
         resolve(true);
@@ -210,47 +212,28 @@ export function profileSession(user, active, logout, onIdentityChange) {
       markRegistered();
       dialog.close();
       resolve(true);
+      if (registration.curso === "Bachillerato terminado" && !registration.edadRegistradaEn) {
+        enrollment();
+      } else if (canChooseCareer(registration) && !registration.carrera && !registration.especialidad) {
+        let postponed = false;
+        try {
+          postponed = sessionStorage.getItem(careerKey) === "1";
+        } catch {}
+        if (!postponed) chooseCareer();
+      }
     } else enrollment();
   }
   function settings() {
     const controls = document.createElement("details");
     controls.className = "profile-settings";
-    controls.innerHTML = `<summary>Configuración del perfil</summary>
+    controls.innerHTML = `<summary>Mi cuenta de Google</summary>
       <div class="profile-settings-body">
-        <button type="button" class="auth-button" data-refresh-google>Actualizar perfil de Google</button>
-        <a href="https://myaccount.google.com/" target="_blank" rel="noopener noreferrer">Gestionar mi cuenta de Google</a>
-        <fieldset>
-          <legend>Preferencias para compromisos</legend>
-          <p>Se aplican al abrir el formulario en este navegador. Puedes cambiarlas antes de publicar.</p>
-          <label><input type="checkbox" name="commitmentName"> Mostrar mi nombre</label>
-          <label><input type="checkbox" name="commitmentPhoto"> Mostrar mi foto junto al nombre</label>
-          <button type="button" class="auth-button" data-reset-preferences>Restablecer preferencias</button>
-        </fieldset>
+        <button type="button" class="cv-text" data-refresh-google>Actualizar nombre y foto</button>
+        <a href="https://myaccount.google.com/" target="_blank" rel="noopener noreferrer">Gestionar cuenta ↗</a>
         <p role="status"></p>
       </div>`;
-    const name = controls.querySelector("[name=commitmentName]");
-    const photo = controls.querySelector("[name=commitmentPhoto]");
     const status = controls.querySelector("[role=status]");
     const refresh = controls.querySelector("[data-refresh-google]");
-    function updateOptions() {
-      const preferences = commitmentPreferences(user.uid);
-      name.disabled = !user.displayName || user.displayName.length > 120;
-      name.checked = !name.disabled && preferences.name;
-      photo.disabled = !name.checked || !googlePhoto(user);
-      photo.checked = !photo.disabled && preferences.photo;
-    }
-    function savePreferences(showName, showPhoto, message) {
-      try {
-        saveCommitmentPreferences(user.uid, showName, showPhoto);
-        status.textContent = message;
-      } catch {
-        status.textContent = "El navegador no pudo guardar las preferencias.";
-      }
-      updateOptions();
-    }
-    name.onchange = photo.onchange = () => savePreferences(name.checked, photo.checked, "Preferencias guardadas.");
-    controls.querySelector("[data-reset-preferences]").onclick = () =>
-      savePreferences(false, false, "Preferencias restablecidas.");
     refresh.onclick = async () => {
       refresh.disabled = true;
       status.textContent = "Actualizando…";
@@ -262,7 +245,6 @@ export function profileSession(user, active, logout, onIdentityChange) {
         dialog.querySelector("#profile-title").textContent = user.displayName || "Mi cuenta";
         dialog.querySelector(".cv-email").textContent = user.email || "";
         onIdentityChange?.();
-        updateOptions();
         await syncRegistrationPhoto(user, registration);
         status.textContent = googlePhoto(user)
           ? "Nombre y foto de Google actualizados."
@@ -273,78 +255,154 @@ export function profileSession(user, active, logout, onIdentityChange) {
         refresh.disabled = false;
       }
     };
-    updateOptions();
     return controls;
+  }
+
+  const careerKey = "cv-carrera-despues:" + user.uid;
+  function chooseCareer() {
+    const careers = specialties;
+    const previous = registration.carrera || registration.especialidad;
+    dialog.innerHTML = `<h2 id="profile-title">Elige tu carrera</h2>
+      <p>Selecciona tu carrera de bachillerato. Puedes cambiarla desde tu perfil.</p>
+      <form class="school-form">
+        <label>Carrera<select aria-label="Carrera" name="carrera" required>
+          <option value="">Selecciona una carrera</option>
+          ${careers.map((name) => `<option>${name}</option>`).join("")}
+          <option value="otra">Otra carrera</option>
+        </select></label>
+        <label hidden>Nombre de la carrera<input name="otra" maxlength="100"></label>
+        <p role="status"></p>
+        <button class="btn">Guardar carrera</button>
+        <button class="cv-text" type="button">Elegir más adelante</button>
+      </form>`;
+    const form = dialog.querySelector("form");
+    const { carrera, otra } = form.elements;
+    const status = form.querySelector("[role=status]");
+    const later = form.querySelector(".cv-text");
+    const submit = form.querySelector(".btn");
+    if (previous) {
+      carrera.value = careers.includes(previous) ? previous : "otra";
+      if (carrera.value === "otra") otra.value = previous;
+      later.textContent = "Cancelar";
+    }
+    carrera.onchange = () => {
+      otra.required = carrera.value === "otra";
+      otra.parentElement.hidden = !otra.required;
+    };
+    carrera.onchange();
+    dialog.onclose = () => {
+      dialog.onclose = null;
+      try { sessionStorage.setItem(careerKey, "1"); } catch {}
+    };
+    later.onclick = () => dialog.close();
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const value = carrera.value === "otra" ? otra.value.trim() : carrera.value;
+      if (!value) {
+        status.textContent = "Escribe el nombre de tu carrera.";
+        return;
+      }
+      submit.disabled = later.disabled = true;
+      status.textContent = "Guardando…";
+      try {
+        await updateDoc(doc(db, "registroEscolar", user.uid), { carrera: value });
+        if (!active()) return;
+        registration.carrera = value;
+        if (dialog.open && form.isConnected) {
+          dialog.onclose = null;
+          details();
+        }
+      } catch {
+        status.textContent = "No se pudo guardar la carrera. Inténtalo de nuevo.";
+        submit.disabled = later.disabled = false;
+      }
+    };
+    show();
+    carrera.focus();
   }
 
   function details() {
     if (!role || !active()) return;
     dialog.innerHTML = `<button class="cv-dismiss" type="button" aria-label="Cerrar perfil">×</button>
-      <div class="cv-identity"><p class="cv-kicker">Mi perfil</p><h2 id="profile-title"></h2><p class="cv-email"></p></div>
-      <dl></dl>`;
-    dialog.querySelector(".cv-identity").prepend(avatar(user));
-    dialog.querySelector("h2").textContent = user.displayName || "Mi cuenta";
-    dialog.querySelector(".cv-email").textContent = user.email || "";
-    for (const [name, value] of [
-      ["Perfil educativo", roles[role]],
-      ...(role === "estudiante"
-        ? [["Curso", [registration?.curso, registration?.especialidad].filter(Boolean).join(" · ")]]
-        : [["Función", registration?.funcion || "Por registrar"], ["Verificación", {
-          pendiente: "En revisión", aprobado: "Docente verificado", rechazado: "Rechazada",
-        }[registration?.estado] || "Pendiente"]]),
-      ["Acceso", access],
-      ["Cuenta de Google", user.emailVerified ? "Verificada" : "Sin verificar"],
-      ["Miembro desde", date(user.metadata?.creationTime)],
-      ["Último inicio de sesión", date(user.metadata?.lastSignInTime)],
-    ]) {
-      const dt = document.createElement("dt"),
-        dd = document.createElement("dd");
-      dt.textContent = name;
-      if (name === "Acceso") dd.dataset.access = "";
-      dd.textContent = value;
-      dialog.querySelector("dl").append(dt, dd);
+      <div class="cv-identity">
+        <h2 id="profile-title"></h2>
+        <p class="cv-email"></p>
+        <p class="profile-role"><strong></strong><span></span></p>
+      </div>
+      <div class="profile-body">
+        <div class="profile-study"></div>
+        <div class="profile-shortcuts" role="navigation" aria-label="Mi actividad"></div>
+      </div>`;
+    const identity = dialog.querySelector(".cv-identity");
+    identity.prepend(avatar(user));
+    identity.querySelector("h2").textContent = user.displayName || "Mi cuenta";
+    identity.querySelector(".cv-email").textContent = user.email || "";
+    identity.querySelector("strong").textContent = roles[role];
+    const student = role === "estudiante";
+    const course = currentGrade(registration);
+    identity.querySelector(".profile-role span").textContent = student
+      ? (course ? [course, registration.especialidad].filter(Boolean).join(" · ") : "")
+      : registration.funcion;
+    if (canChooseCareer(registration)) {
+      const career = registration.carrera || registration.especialidad;
+      identity.querySelector(".profile-role span").textContent = [course, career].filter(Boolean).join(" · ");
+      const edit = document.createElement("button");
+      edit.className = "cv-text";
+      edit.textContent = career ? "Cambiar carrera" : "Elegir carrera";
+      edit.onclick = chooseCareer;
+      identity.append(edit);
+    }
+    if (!student && registration.estado !== "aprobado") {
+      const status = document.createElement("p");
+      status.textContent = registration.estado === "rechazado"
+        ? "Solicitud docente rechazada" : "Solicitud docente en revisión";
+      identity.append(status);
     }
     dialog.querySelector(".cv-dismiss").onclick = () => dialog.close();
-    const badge = document.createElement("div");
-    badge.className = "aula-profile-badge";
-    dialog.append(badge);
-    void showTitle(badge);
-    if (role === "estudiante" || registration?.estado === "rechazado") {
+    if ((student && !registration.edadRegistradaEn) || registration.estado === "rechazado") {
       const edit = document.createElement("button");
       edit.className = "cv-text";
       edit.type = "button";
-      edit.textContent = role === "estudiante" ? "Actualizar curso" : "Enviar nueva solicitud";
+      edit.textContent = student ? "Confirmar edad y curso" : "Enviar nueva solicitud";
       edit.onclick = enrollment;
-      dialog.append(edit);
+      identity.append(edit);
     }
-    if (role === "docente") {
+    if (course !== null) void showProgress(dialog.querySelector(".profile-study"));
+    const shortcuts = dialog.querySelector(".profile-shortcuts");
+    const destinations = [
+      ["/aula", "Aula de práctica", "aula"],
+      ["/compromiso", "Mis compromisos", "compromiso"],
+      ["/aportes", "Aportes docentes", "book-open"],
+    ];
+    for (const [href, label, symbol] of destinations) {
+      if (course === null && href === "/aula") continue;
       const link = document.createElement("a");
-      link.className = "btn";
-      link.href = "/recursos#aportes";
-      link.textContent = "Aportes docentes";
-      dialog.append(link);
+      link.href = href;
+      link.append(makeIcon(symbol), label);
+      shortcuts.append(link);
     }
-    const shortcuts = document.createElement("div");
-    shortcuts.className = "profile-shortcuts";
-    shortcuts.innerHTML = '<a href="/aula">Aula de práctica</a><a href="/compromiso">Compromisos</a>';
-    dialog.append(shortcuts, settings());
+    dialog.querySelector(".profile-body").append(settings());
     show();
     dialog.querySelector(".cv-dismiss").focus();
   }
-  async function showTitle(container) {
+  async function showProgress(container) {
     try {
       const [{ titleBadge }, progress] = await Promise.all([
         import("/js/aula-catalogo.mjs?v=menu-editor1"),
         getDocFromServer(doc(db, "progresoAula", user.uid)),
       ]);
-      if (active() && container.isConnected) {
-        const link = document.createElement("a");
-        link.href = "/aula";
-        link.innerHTML = titleBadge(progress.data()?.titulo ?? 0);
-        container.append(link);
-      }
+      if (!active() || !container.isConnected) return;
+      const data = progress.data();
+      container.innerHTML = `<a href="/aula">${titleBadge(data?.titulo ?? 0)}</a>
+        <div class="profile-stats">
+          <span><strong></strong> Ejercicios resueltos</span>
+          <span><strong></strong> Créditos</span>
+        </div>`;
+      const [solved, credits] = container.querySelectorAll("strong");
+      solved.textContent = data?.resueltos?.length ?? 0;
+      credits.textContent = data?.saldo ?? 0;
     } catch {
-      // The account details remain usable if progress is unavailable.
+      container.textContent = "No se pudo cargar el progreso del Aula.";
     }
   }
   async function read() {
@@ -382,14 +440,9 @@ export function profileSession(user, active, logout, onIdentityChange) {
   read();
   return {
     completed,
-    course: () => role === "estudiante" ? registration?.curso : undefined,
+    course: () => currentGrade(registration),
     avatar: () => avatar(user),
     open: details,
-    setAdmin(value) {
-      access = value ? "Administrador" : "Miembro";
-      const row = dialog.querySelector("[data-access]");
-      if (row) row.textContent = access;
-    },
     destroy() {
       resolve(false);
       dialog.close();

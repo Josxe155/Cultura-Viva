@@ -16,13 +16,13 @@ import {
   getDocs,
   query,
   serverTimestamp,
-  setDoc,
   where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const nav = document.querySelector("#siteNav");
 const hamburger = document.querySelector("#hamb");
 const academicLinks = [
+  ["Aportes de docentes", "/aportes"],
   ["Invierno", "/invierno.html"],
   ["Prevención adolescente", "/embarazo.html"],
   ["Navidad", "/navidad.html"],
@@ -145,15 +145,6 @@ const cleanMarkup = (html) =>
 let pageOverrides = { textos: {}, imagenes: {}, estilos: {} };
 let globalOverrides = { textos: {}, imagenes: {}, estilos: {} };
 let editorKeys = [];
-
-async function recordVisit(user) {
-  const visitRef = doc(db, "visitas", user.uid);
-  const snapshot = await getDoc(visitRef);
-  const now = serverTimestamp();
-  if (snapshot.exists())
-    await setDoc(visitRef, { ultimaVisitaEn: now }, { merge: true });
-  else await setDoc(visitRef, { primeraVisitaEn: now, ultimaVisitaEn: now });
-}
 
 async function addManagedPages() {
   if (!nav) return;
@@ -872,10 +863,6 @@ watchSession(
     if (isDynamicPage) document.querySelector("main").replaceChildren();
   },
   async (user, admin, active, course) => {
-    if (user)
-      recordVisit(user).catch((error) =>
-        console.warn("No se pudo registrar la visita:", error),
-      );
     await renderDynamicPage(admin, active);
     if (!active()) return;
     const designReady = loadOverrides(active)
@@ -884,7 +871,7 @@ watchSession(
         console.warn("No se pudo leer el diseño", error);
         return false;
       });
-    if (admin && pageReady && !document.querySelector("#aulaApp")) {
+    if (admin && pageReady && !document.querySelector("#aulaApp, #aporteContenido")) {
       buildEditor(designReady, active);
       const url = new URL(location.href);
       if (url.searchParams.get("editar") === "1") {
@@ -910,7 +897,7 @@ watchSession(
     }
     const contributions = document.querySelector("#aporteContenido");
     if (contributions) {
-      const { renderAportes } = await import("/js/aportes.js?v=menu-editor1");
+      const { renderAportes } = await import("/js/aportes.js?v=aportes1");
       if (active()) await renderAportes(contributions, user, admin, active);
     }
   },

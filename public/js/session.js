@@ -174,7 +174,6 @@ export function watchSession(reset, ready) {
         })
       : false;
     if (!active()) return;
-    profile?.setAdmin(admin);
     if (admin) {
       const currentRoute = location.pathname.replace(/\.html$/, "").replace(/\/$/, "");
       for (const [href, label] of [["/edicion", "Edición del sitio"], ["/admin", "Administración escolar"]]) {

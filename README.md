@@ -24,7 +24,7 @@ Solo una cuenta administradora puede crear y eliminar imágenes. La lectura indi
 
 ## Acceso y diseño
 
-Al entrar como visitante, js/profile.js pide elegir Docente o Estudiante y completar la ficha escolar. La ficha queda en la pestaña hasta iniciar sesión con Google. La elección queda vinculada de forma definitiva al perfil nuevo al iniciar sesión. El registro escolar indica curso y especialidad para estudiantes, y nombre y función en la Unidad Educativa Marcabelí para docentes. Los administradores pueden consultar el registro y verificar a los docentes antes de que envíen aportes. Solo la persona titular puede consultar su documento perfiles/{uid} en Firestore, que guarda únicamente el campo rol. La foto, el nombre, el correo y las fechas se leen de Firebase Authentication. La elección educativa no concede permisos de edición.
+Al entrar como visitante, js/profile.js pide elegir Docente o Estudiante y completar la ficha escolar. La ficha queda en la pestaña hasta iniciar sesión con Google. La elección queda vinculada de forma definitiva al perfil nuevo al iniciar sesión. El registro escolar indica curso y especialidad para estudiantes, y nombre y función para docentes. Los administradores pueden consultar el registro y verificar a los docentes antes de que envíen aportes. Solo la persona titular puede consultar su documento perfiles/{uid} en Firestore, que guarda únicamente el campo rol. La foto, el nombre, el correo y las fechas se leen de Firebase Authentication. La elección educativa no concede permisos de edición.
 
 El menú y el panel comparten js/session.js. Firebase mantiene la sesión de Google en el navegador y comprueba la identidad antes de habilitar el cierre de sesión. Las páginas públicas ofrecen «Editar esta página» en el menú después de verificar el permiso de administración. La página de compromiso limita la edición al encabezado para conservar el formulario. El panel escolar y la página de edición comparten la comprobación de acceso con las dos cuentas administradoras autorizadas.
 
@@ -54,7 +54,7 @@ Crea ese documento desde Firebase Console con las dos cuentas autorizadas que pr
 4. Usa «Menú → Editar esta página» o abre una sección desde «Edición del sitio» para editarla con bloques GrapesJS, controles de estilo y vista de escritorio/tablet/móvil. Guarda el diseño en Firestore.
 5. En “Páginas” crea vistas, añade bloques de texto e imagen, cambia el orden y publica u oculta cada vista.
 
-Las páginas se guardan en la colección `paginas` y usan la plantilla `public/pagina.html`. Los proyectos GrapesJS se guardan en `ediciones`; las URLs globales de logo y favicon en `siteConfig/global`. Las visitas cuentan cuentas que iniciaron sesión con Google, no visitantes anónimos ni cada recarga.
+Las páginas se guardan en la colección `paginas` y usan la plantilla `public/pagina.html`. Los proyectos GrapesJS se guardan en `ediciones`; las URLs globales de logo y favicon en `siteConfig/global`. El panel cuenta una ficha por UID en registroEscolar mediante consultas de agregación de Firestore. El resumen se actualiza al abrir el panel, al pulsar Actualizar y al revisar solicitudes.
 
 ## Despliegue
 
@@ -65,7 +65,7 @@ firebase use cultura-viva-2026
 npm run deploy
 ```
 
-El despliegue publica el site ID `cultura-viva-ec`, Hosting y reglas de Firestore/Realtime Database. La configuración Firebase web es pública por diseño; las reglas protegen el acceso a los datos.
+El despliegue publica el site ID `cultura-viva-ec`, Hosting, el índice de Aportes de docentes y las reglas de Firestore y Realtime Database. La configuración Firebase web es pública por diseño; las reglas protegen el acceso a los datos.
 
 ## Repositorio y licencia
 

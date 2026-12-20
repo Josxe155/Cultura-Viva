@@ -23,7 +23,7 @@ const { chromium } = require("playwright"),
           headers: { "Access-Control-Allow-Origin": "*" },
           body: `
 const admins=["first@example.org","second@example.org"];
-const testUser={uid:"test",displayName:"María Andrade",photoURL:"https://lh3.googleusercontent.com/mock-photo",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true};
+const testUser={uid:"test",displayName:"María Andrade",photoURL:"https://lh3.googleusercontent.com/mock-photo",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true,getIdTokenResult:async()=>({claims:{picture:"https://lh3.googleusercontent.com/mock-photo"}})};
 export const initializeApp=()=>({}), initializeAuth=()=>({authStateReady:async()=>{},currentUser:location.search.includes("guest")?null:testUser}),
 browserLocalPersistence={},indexedDBLocalPersistence={},setPersistence=async()=>{},browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
 signInAnonymously=async()=>({user:{uid:"visitante"}}),GoogleAuthProvider=class {setCustomParameters(){}},signInWithPopup=()=>window.changeUser({...testUser,uid:"entry",email:"entry@example.org"}),signInWithRedirect=()=>{},getFirestore=()=>({}),
@@ -43,7 +43,12 @@ getDocFromServer=async path=>{
  return {data:()=>({emails:admins})};
 },
 onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
-signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=()=>[],collection=()=>{},query=()=>{},where=()=>{},limit=()=>{},orderBy=()=>{},startAfter=()=>{},serverTimestamp=()=>Date.now(),deleteDoc=()=>{},updateDoc=()=>{},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},runTransaction=async (db, fn)=>fn({get:getDoc,set:setDoc}),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
+signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=(q)=>{
+  if(!["aportesEducativos","registroEscolar"].includes(q?.name))return [];
+  const docs=Object.keys(localStorage).filter(key=>key.startsWith(q.name+"/")).map(ref=>({ref,data:()=>JSON.parse(localStorage[ref])}))
+    .filter(item=>(q.filters||[]).every(filter=>!filter||item.data()[filter.field]===filter.value));
+  return {docs,size:docs.length,forEach:fn=>docs.forEach(fn)};
+},getCountFromServer=async q=>({data:()=>({count:getDocs(q).size})}),collection=(db,name)=>({name}),query=({name},...filters)=>({name,filters}),where=(field,op,value)=>({field,value}),limit=()=>{},orderBy=()=>{},startAfter=()=>{},serverTimestamp=()=>Date.now(),deleteDoc=()=>{},updateDoc=async(k,x)=>{localStorage[k]=JSON.stringify({...JSON.parse(localStorage[k]),...x})},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},runTransaction=async (db, fn)=>fn({get:getDoc,set:setDoc}),writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
       if (u.host === "lh3.googleusercontent.com")
         return r.fulfill({ path: "public/assets/logo.svg", contentType: "image/svg+xml" });
@@ -61,10 +66,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.getByText("Estudiante", { exact: true }).click();
     await p.getByRole("button", { name: "Continuar", exact: true }).click();
     await p.getByLabel("Curso", { exact: true }).selectOption("Noveno");
-    assert.equal(await p.getByLabel("Especialidad", { exact: true }).isVisible(), false);
+    assert.equal(await p.getByLabel("Carrera de bachillerato", { exact: true }).isVisible(), false);
     await p.getByLabel("Curso", { exact: true }).selectOption("Primero de Bachillerato");
-    assert.equal(await p.getByLabel("Especialidad", { exact: true }).locator("option").count(), 6);
-    await p.getByLabel("Especialidad", { exact: true }).selectOption("Química");
+    assert.equal(await p.getByLabel("Carrera de bachillerato", { exact: true }).locator("option").count(), 6);
+    await p.getByLabel("Carrera de bachillerato", { exact: true }).selectOption("Química");
     await p.getByRole("button", { name: "Entrar a Cultura Viva" }).click();
     await p.getByRole("button", { name: "Iniciar sesión", exact: true }).waitFor();
     assert.equal(await p.evaluate(() => localStorage["registroEscolar/entry"]), undefined);
@@ -91,6 +96,93 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.evaluate(() => {
       sessionStorage.removeItem("cv-registro-entrada");
       localStorage.setItem("cv-registro-entrada-completa", "1");
+    });
+    await p.goto("https://localhost/compromiso");
+    await p.locator("#commitmentIdentity input[name=autor]").waitFor();
+    assert.equal(await p.locator("#commitmentIdentity input").count(), 1);
+    assert.equal(await p.locator("#commitmentIdentity input").isChecked(), false);
+    await p.getByRole("button", { name: "Abrir mi perfil" }).click();
+    await p.locator(".profile-stats").waitFor();
+    assert.match(await p.locator(".profile-role").innerText(), /Octavo/);
+    assert.equal(await p.locator(".cv-profile input[type=checkbox]").count(), 0);
+    await p.click(".cv-dismiss");
+    const { currentGrade, canChooseCareer } = await import("../public/js/cursos-escolares.mjs");
+    const base = { rol: "estudiante", curso: "Octavo", edadInicial: 13,
+      edadRegistradaEn: new Date("2025-06-10T15:00:00Z") };
+    const before = new Date("2026-05-04T04:59:59Z");
+    const after = new Date("2026-05-04T05:00:00Z");
+    assert.equal(currentGrade(base, before), "Octavo");
+    assert.equal(currentGrade(base, after), "Noveno");
+    assert.equal(currentGrade({ ...base, curso: "Séptimo", edadInicial: 12 }, before), null);
+    assert.equal(currentGrade({ ...base, curso: "Séptimo", edadInicial: 12 }, after), "Octavo");
+    assert.equal(currentGrade({ ...base, edadInicial: 12 }, before), null);
+    assert.equal(currentGrade({ ...base, edadInicial: 12 }, after), "Octavo");
+    const levels = ["Octavo", "Noveno", "Décimo", "Primero de Bachillerato",
+      "Segundo de Bachillerato", "Tercero de Bachillerato"];
+    levels.forEach((curso, index) => {
+      const record = { ...base, curso, edadInicial: 13 + index };
+      assert.equal(currentGrade(record, before), curso);
+      assert.equal(currentGrade({ ...record, edadInicial: 12 + index }, before), null);
+      assert.equal(currentGrade(base, new Date(Date.UTC(2025 + index, 7, 1))), curso);
+      assert.equal(canChooseCareer(record, before), index >= 3);
+      assert.equal(canChooseCareer(record, after), index >= 2);
+    });
+    assert.equal(currentGrade(base, new Date("2031-08-01")), null);
+    await p.click(".cv-avatar-link");
+    await p.getByText("Confirmar edad y curso").click();
+    await p.getByLabel("Curso", { exact: true }).selectOption("Séptimo");
+    await p.getByLabel("Edad actual en años").fill("12");
+    await p.getByLabel("Confirmo que mi edad y curso son correctos.").check();
+    await Promise.all([p.waitForEvent("load"), p.getByText("Guardar registro").click()]);
+    await p.click(".cv-avatar-link");
+    assert.equal(await p.locator(".profile-role").innerText(), "Estudiante");
+    assert.equal(await p.getByText("Confirmar edad y curso").count(), 0);
+    await p.goto("https://localhost/aula");
+    await p.getByText(/El Aula de práctica ofrece/).waitFor();
+    assert.equal(await p.locator("#aulaCourse").count(), 0);
+    await p.evaluate(() => {
+      const student = JSON.parse(localStorage["registroEscolar/test"]);
+      localStorage["registroEscolar/test"] = JSON.stringify({ ...student, edadInicial: 15, curso: "Décimo", edadRegistradaEn: Date.UTC(new Date().getUTCFullYear() - 1, 0, 2) });
+    });
+    await p.goto("https://localhost/");
+    await p.getByLabel("Carrera", { exact: true }).selectOption("otra");
+    await p.getByLabel("Nombre de la carrera").fill("Ingeniería Ambiental");
+    await p.getByText("Guardar carrera").click();
+    await p.locator(".profile-role").getByText("Ingeniería Ambiental").waitFor();
+    await p.reload();
+    await p.click(".cv-avatar-link");
+    await p.getByText("Cambiar carrera").click();
+    await p.getByLabel("Carrera", { exact: true }).selectOption("Informática");
+    await p.getByText("Guardar carrera").click();
+    await p.locator(".profile-role").getByText(/Bachillerato · Informática/).waitFor();
+    await p.evaluate(() => localStorage.removeItem("registroEscolar/test"));
+    await p.evaluate(() => {
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith("registroEscolar/")) localStorage.removeItem(key);
+      }
+      localStorage["registroEscolar/test"] = JSON.stringify({rol:"estudiante",estado:"activo",curso:"Octavo",nombreCuenta:"María Andrade",correo:"first@example.org"});
+      localStorage["registroEscolar/profesor"] = JSON.stringify({rol:"docente",estado:"pendiente",funcion:"Matemáticas",nombreCuenta:"Luis Torres",correo:"luis@example.org"});
+    });
+    await p.goto("https://localhost/admin");
+    const total = p.locator("#accountTotals strong").first();
+    await p.getByText(/Una cuenta por registro escolar/).waitFor();
+    assert.equal(await total.innerText(), "2");
+    await p.reload();
+    await p.getByText(/Una cuenta por registro escolar/).waitFor();
+    assert.equal(await total.innerText(), "2");
+    await p.getByRole("button", {name:/Solicitudes pendientes/}).click();
+    await p.getByRole("button", {name:"Verificar docente"}).click();
+    await p.getByText("No hay coincidencias.").waitFor();
+    assert.equal(await p.locator("#accountTotals strong").last().innerText(), "0");
+    await p.getByRole("button", {name:"Limpiar"}).click();
+    await p.getByLabel("Correo electrónico completo").fill("luis@example.org");
+    await p.getByRole("button", {name:"Buscar", exact:true}).click();
+    await p.getByText("Docente verificado").waitFor();
+    assert.equal(await p.locator(".school-account").count(), 1);
+    assert.equal(await total.innerText(), "2");
+    await p.evaluate(() => {
+      localStorage.removeItem("registroEscolar/test");
+      localStorage.removeItem("registroEscolar/profesor");
     });
     if (process.argv[2])
       for (let w of [360, 1280]) {
@@ -166,7 +258,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     await p.getByText("Estudiante", { exact: true }).click();
     await p.click(".cv-choice .btn");
     await p.getByLabel("Curso", { exact: true }).selectOption("Tercero de Bachillerato");
-    await p.getByLabel("Especialidad", { exact: true }).selectOption("Informática");
+    await p.getByLabel("Carrera de bachillerato", { exact: true }).selectOption("Informática");
     await p.getByRole("button", { name: "Guardar registro" }).click();
     await p.waitForSelector(".cv-avatar-link");
     assert.equal(
@@ -420,6 +512,36 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
       assert.ok((await p.locator("main .icon-card use").count()) > 0);
       console.log(width, "OK");
     }
+    await p.evaluate(() => {
+      localStorage["perfiles/test"] = JSON.stringify({ rol: "docente" });
+      localStorage["registroEscolar/test"] = JSON.stringify({
+        rol: "docente", estado: "aprobado", nombre: "María Andrade", funcion: "Biología",
+      });
+    });
+    await p.goto("https://localhost/aportes#revision");
+    await p.getByLabel("Título del aporte").fill("Guía de biodiversidad");
+    await p.getByLabel("Descripción o material escrito").fill("Observa las especies de tu comunidad.");
+    await p.locator('input[name="imagen"]').setInputFiles({
+      name: "especies.png", mimeType: "image/png", buffer: png,
+    });
+    await p.getByLabel("Descripción de la imagen").fill("Imagen del material");
+    await p.getByLabel("Enlace HTTPS del video").fill("https://example.org/biologia.mp4");
+    await p.getByLabel("Enlace HTTPS a un documento u otro recurso").fill("https://example.org/guia.pdf");
+    await p.getByRole("button", { name: "Enviar a revisión" }).click();
+    await p.getByText("Aporte enviado a revisión.").waitFor();
+    assert.equal(await p.locator(".cv-aporte-grid article").count(), 0);
+    await p.getByRole("button", { name: "Publicar aporte" }).click();
+    await p.getByText("Aporte publicado.").waitFor();
+    await p.goto("https://localhost/aportes?guest");
+    const publication = p.locator(".cv-aporte-grid article");
+    await publication.getByText("Guía de biodiversidad").waitFor();
+    assert.equal(await publication.locator(".cv-aporte-author strong").innerText(), "María Andrade");
+    assert.equal(await publication.locator(".cv-aporte-author div span").innerText(), "Biología");
+    assert.equal(await publication.locator(".cv-avatar img").getAttribute("src"), "https://lh3.googleusercontent.com/mock-photo");
+    assert.match(await publication.getByAltText("Imagen del material").getAttribute("src"), /^data:image\/webp;base64,/);
+    assert.equal(await publication.locator("video").getAttribute("src"), "https://example.org/biologia.mp4");
+    assert.equal(await publication.getByRole("link", { name: "Abrir recurso en example.org" }).getAttribute("href"), "https://example.org/guia.pdf");
+    assert.equal(await p.getByRole("button", { name: "Enviar a revisión" }).count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

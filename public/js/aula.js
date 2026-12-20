@@ -53,6 +53,10 @@ function guestProgress() {
 }
 
 export async function renderAula(root, user, active, registeredCourse) {
+  if (registeredCourse === null) {
+    root.textContent = "El Aula de práctica ofrece actividades desde octavo hasta tercero de bachillerato.";
+    return;
+  }
   let state = user ? emptyProgress : guestProgress();
   let view = "materias";
   let selected;

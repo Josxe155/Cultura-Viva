@@ -1,14 +1,14 @@
-import { schoolCourses } from "/js/cursos-escolares.mjs?v=cursos1";
+import { allGrades, canChooseCareer, currentGrade } from "/js/cursos-escolares.mjs?v=cursos1";
 import { googlePhoto, supportedPhoto } from "/js/google-photo.js?v=perfil-foto1";
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
-  collection, doc, getDocFromServer, getDocs, limit, query, setDoc, startAfter, updateDoc, where,
+  collection, doc, getDocFromServer, getDocs, limit, query, serverTimestamp, setDoc, startAfter, updateDoc, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const school = "Unidad Educativa Marcabelí";
-const grades = schoolCourses.map(({ name }) => name);
-const specialties = ["Informática", "Mecánica", "Química", "Agropecuaria", "Contabilidad"];
+const school = "Educación en valores y convivencia";
+
+export const specialties = ["Informática", "Mecánica", "Química", "Agropecuaria", "Contabilidad"];
 
 const gradeIcons = {
   Octavo: "grade-eight", Noveno: "grade-nine", Décimo: "grade-ten",
@@ -66,6 +66,9 @@ export async function saveRegistration(user, role, fields, previous) {
     nombreCuenta: user.displayName || user.email, correo: user.email,
     foto: photo, rol: role, estado, ...fields,
   };
+  if (role === "estudiante" && fields.edadInicial) {
+    record.edadRegistradaEn = serverTimestamp();
+  }
   await setDoc(doc(db, "registroEscolar", user.uid), record);
   return record;
 }
@@ -85,8 +88,8 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
     form.elements.funcion.value = fieldsFrom?.funcion || "";
   } else {
     form.innerHTML = `<label>Curso<select name="curso" aria-label="Curso" required><option value="">Elige tu curso</option>
-      ${grades.map((grade) => `<option>${grade}</option>`).join("")}</select></label>
-      <label hidden>Especialidad<select name="especialidad" aria-label="Especialidad"><option value="">Elige tu especialidad</option>
+      ${allGrades.map((grade) => `<option>${grade}</option>`).join("")}<option>Bachillerato terminado</option></select></label>
+      <label hidden>Carrera de bachillerato<select name="especialidad" aria-label="Carrera de bachillerato"><option value="">Elige tu carrera</option>
       ${specialties.map((name) => `<option>${name}</option>`).join("")}</select></label>`;
     const grade = form.elements.curso;
     const specialty = form.elements.especialidad;
@@ -98,6 +101,25 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
       specialty.required = bachillerato;
       if (!bachillerato) specialty.value = "";
     };
+    if (previous && !guest) {
+      const age = append(form, "label", "Edad actual en años");
+      const input = append(age, "input");
+      input.type = "number";
+      input.name = "edadInicial";
+      input.min = 5;
+      input.max = 110;
+      input.required = true;
+      append(form, "p", "Confirma tu edad y curso una sola vez. El curso avanzará al inicio de cada año lectivo de la Costa. La edad queda en tu ficha privada.");
+      const confirmation = append(form, "label");
+      confirmation.className = "grade-confirm";
+      const check = append(confirmation, "input");
+      check.type = "checkbox";
+      check.required = true;
+      confirmation.append("Confirmo que mi edad y curso son correctos.");
+      form.oninput = (event) => {
+        if (event.target !== check) check.checked = false;
+      };
+    }
     grade.onchange = updateGrade;
     updateGrade();
   }
@@ -112,6 +134,9 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
   form.onsubmit = async (event) => {
     event.preventDefault();
     const fields = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+    if (fields.edadInicial) {
+      fields.edadInicial = Number(fields.edadInicial);
+    }
     if (role === "docente" && (!fields.nombre || !fields.funcion)) {
       status.textContent = "Completa tu nombre y función.";
       return;
@@ -132,9 +157,10 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
   };
 }
 
-export function renderRegistry(root, active) {
+export function renderRegistry(root, active, { group, email, onReview }) {
   root.replaceChildren();
   for (const [role, title] of [["estudiante", "Estudiantes"], ["docente", "Docentes"]]) {
+    if (group && (group === "estudiante") !== (role === "estudiante")) continue;
     const section = append(root, "section");
     section.className = `school-section school-section--${role}`;
     const header = append(section, "div");
@@ -159,12 +185,17 @@ export function renderRegistry(root, active) {
       status.textContent = "Cargando cuentas…";
       try {
         const filters = [where("rol", "==", role), limit(pageSize)];
+        if (group && group !== role) filters.push(where("estado", "==", group));
+        if (email) filters.push(where("correo", "==", email));
         if (cursor) filters.push(startAfter(cursor));
         const accounts = await getDocs(query(collection(db, "registroEscolar"), ...filters));
         if (!active()) return;
-        status.textContent = accounts.size || cursor ? "" : "Aún no hay cuentas con registro escolar.";
+        status.textContent = accounts.size || cursor ? ""
+          : group || email ? "No hay coincidencias." : "Aún no hay cuentas con registro escolar.";
+        more.textContent = "Cargar más";
         accounts.forEach((item) => {
           const data = item.data();
+          const course = currentGrade(data);
           const card = append(list, "article");
           card.className = "school-account";
           const account = append(card, "div");
@@ -191,8 +222,9 @@ export function renderRegistry(root, active) {
           const details = append(card, "dl");
           details.className = "school-details";
           for (const [label, value, icon] of role === "estudiante"
-            ? [["Curso", data.curso, gradeIcons[data.curso] || "aula"],
-              ["Especialidad", data.especialidad, specialtyIcons[data.especialidad] || "book-open"]]
+            ? [["Curso", course, gradeIcons[course] || "aula"],
+              ["Carrera", canChooseCareer(data) && (data.carrera || data.especialidad),
+                specialtyIcons[data.carrera || data.especialidad] || "book-open"]]
             : [["Nombre declarado", data.nombre], ["Función", data.funcion, staffIcon(data.funcion)]]) {
             if (!value) continue;
             const row = append(details, "div");
@@ -224,6 +256,7 @@ export function renderRegistry(root, active) {
                 try {
                   await updateDoc(item.ref, { estado: decision });
                   if (active()) review(decision);
+                  onReview();
                 } catch {
                   if (active()) {
                     outcome.textContent = "No se pudo guardar. Inténtalo de nuevo.";

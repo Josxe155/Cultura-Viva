@@ -1,5 +1,4 @@
-import { googleAvatar, googlePhoto, supportedPhoto } from "/js/google-photo.js?v=perfil-foto1";
-import { commitmentPreferences } from "/js/profile-preferences.js?v=perfil-foto1";
+import { googleAvatar, supportedPhoto } from "/js/google-photo.js?v=perfil-foto1";
 import { db, guestCommitments } from "/js/firebase-client.js?v=menu-editor1";
 import { signInAnonymously } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {
@@ -123,30 +122,10 @@ export async function showCommitments(root, user, admin, active) {
   label.className = user ? "commitment-checkbox" : "";
   const field = document.createElement("input");
   field.name = "autor";
-  const photoLabel = document.createElement("label");
-  photoLabel.className = "commitment-checkbox";
-  const photoField = document.createElement("input");
-  photoField.type = "checkbox";
-  photoField.name = "foto";
-  photoLabel.append(photoField, " Mostrar también mi foto de Google");
-  const hasPhoto = !!(user && googlePhoto(user));
-  function syncPhotoOption() {
-    photoLabel.hidden = !hasPhoto || label.hidden || !field.checked;
-    photoField.disabled = photoLabel.hidden;
-    if (photoField.disabled) photoField.checked = false;
-  }
-  function applyPreferences() {
-    if (!user) return;
-    const preferences = commitmentPreferences(user.uid);
-    field.checked = !label.hidden && preferences.name;
-    photoField.checked = preferences.photo;
-    syncPhotoOption();
-  }
   if (user) {
     field.type = "checkbox";
-    label.append(field, " Mostrar mi nombre de Google");
+    label.append(field, " Mostrar mi nombre y mi foto de Google si está disponible");
     label.hidden = !user.displayName || user.displayName.length > 120;
-    field.onchange = syncPhotoOption;
   } else {
     field.type = "text";
     field.maxLength = 120;
@@ -154,10 +133,6 @@ export async function showCommitments(root, user, admin, active) {
     label.append("Nombre (opcional)", field);
   }
   identity.append(label);
-  if (user) {
-    identity.append(photoLabel);
-    applyPreferences();
-  }
   status.textContent = "";
   form.hidden = false;
   submit.disabled = false;
@@ -234,13 +209,7 @@ export async function showCommitments(root, user, admin, active) {
       if (user && !label.hidden && field.checked) {
         const { claims } = await user.getIdTokenResult();
         name = claims.name || "";
-        if (!photoField.disabled && photoField.checked) {
-          if (!supportedPhoto(claims.picture)) {
-            status.textContent = "Google no entregó una foto disponible. Puedes publicar solo con tu nombre.";
-            return;
-          }
-          photo = claims.picture;
-        }
+        if (supportedPhoto(claims.picture)) photo = claims.picture;
         if (!name || name.length > 120) {
           status.textContent = "Tu cuenta no tiene un nombre público disponible. Puedes publicar solo el texto.";
           return;
@@ -268,7 +237,6 @@ export async function showCommitments(root, user, admin, active) {
       card.dataset.id = ref.id;
       list.prepend(card);
       form.reset();
-      applyPreferences();
       status.textContent = "Compromiso publicado.";
     } catch (error) {
       if (!active()) return;

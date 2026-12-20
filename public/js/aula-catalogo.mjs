@@ -108,8 +108,8 @@ export const titles = [
   { name: "Aurora", cost: 20, color: "#5548a4", shape: "M2 17c4-12 16-12 20 0M4 20c4-9 12-9 16 0M12 2v4" },
   { name: "Centinela", cost: 25, color: "#396784", shape: "M4 22V7l4 2 4-6 4 6 4-2v15zm4-4v4m8-4v4" },
   { name: "Constelación", cost: 25, color: "#882d75", shape: "M3 13l6-8 7 5 5 10-10-3zm0 0h.01m6-8h.01m7 5h.01m5 10h.01" },
-  { name: "Espíritu Marcabelí", cost: 35, color: "#126853", shape: "M3 20h18M4 18l8-14 8 14M9 12l3 3 3-3M2 8h4m12 0h4" },
-  { name: "Prisma de Marcabelí", cost: 150, color: "#5b2497", shape: "M12 2l9 5v10l-9 5-9-5V7zm0 0v20M3 7l9 5 9-5M3 17l9-5 9 5" },
+  { name: "Espíritu solidario", cost: 35, color: "#126853", shape: "M3 20h18M4 18l8-14 8 14M9 12l3 3 3-3M2 8h4m12 0h4" },
+  { name: "Prisma de valores", cost: 150, color: "#5b2497", shape: "M12 2l9 5v10l-9 5-9-5V7zm0 0v20M3 7l9 5 9-5M3 17l9-5 9 5" },
 ];
 
 export const creditsPerExercise = 5;
@@ -129,7 +129,7 @@ const advanced = [
   ],
   [
     ["eng-routine", "Completa «My sister ___ to school by bus every day.»", "goes", ["go", "going", "gone"], "En presente simple, la tercera persona singular de «go» es «goes»."],
-    ["eng-past", "Completa «Last year, I ___ in Loja, but now I live in Marcabelí.»", "lived", ["live", "lives", "living"], "«Last year» marca un tiempo pasado. El pasado regular de «live» es «lived»."],
+    ["eng-past", "Completa «Last year, I ___ in Loja, but now I live in Quito.»", "lived", ["live", "lives", "living"], "«Last year» marca un tiempo pasado. El pasado regular de «live» es «lived»."],
   ],
   [
     ["len-tesis", "¿Qué tesis puede defenderse con evidencias?", "La biblioteca debería ampliar su horario porque muchos alumnos estudian después de clase.", ["La biblioteca existe.", "Bibliotecas de Ecuador.", "¿Hay una biblioteca?"], "Una tesis toma una posición que se puede justificar con razones y datos."],

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#087a36">
   <title>Administración | Cultura Viva</title>
   <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/styles.css?v=menu-editor1"><link rel="stylesheet" href="/css/theme.css?v=cursos1">
+  <link rel="stylesheet" href="/css/styles.css?v=menu-editor1"><link rel="stylesheet" href="/css/theme.css?v=panel2">
 </head>
 <body>
   <header>
@@ -15,13 +15,38 @@
     <nav id="siteNav" aria-label="Principal"><a href="/">Inicio</a><a href="/recursos">Recursos</a></nav>
   </header>
   <main id="main">
-    <section class="page-hero" data-panel-heading id="adminHeading" hidden><div class="wrap"><p class="eyebrow">PANEL DE ADMINISTRACIÓN</p><h1>Administración escolar</h1><p>Consulta las cuentas registradas y revisa las solicitudes docentes.</p></div></section>
-    <section class="section wrap admin-grid" data-panel-content id="adminPanel" hidden>
-      <section class="admin-section admin-wide"><h2>Cuentas registradas</h2><div id="registry"></div></section>
-      <section class="admin-section admin-wide"><h2>Aportes docentes</h2><a class="btn" href="/recursos#aportes">Revisar aportes docentes</a></section>
+    <section data-panel-heading id="adminHeading" hidden>
+      <div class="wrap">
+        <div class="dashboard-title">
+          <h1>Administración escolar</h1>
+          <button id="refreshRegistry" class="auth-button">Actualizar</button>
+        </div>
+        <div class="dashboard-totals" id="accountTotals"></div>
+        <p id="summaryStatus" role="status"></p>
+      </div>
+    </section>
+    <section class="section wrap" data-panel-content id="adminPanel" hidden>
+      <div class="dashboard-title">
+        <h2>Directorio de cuentas</h2>
+        <a href="/aportes#revision" class="dashboard-review">Revisar aportes docentes <strong id="pendingResources"></strong></a>
+      </div>
+      <form id="registryFilters" role="search" aria-label="Buscar cuentas">
+        <label>Mostrar<select name="group">
+          <option value="">Todas las cuentas</option>
+          <option value="estudiante">Estudiantes</option>
+          <option value="docente">Docentes</option>
+          <option value="pendiente">Docentes pendientes</option>
+          <option value="aprobado">Docentes verificados</option>
+          <option value="rechazado">Solicitudes rechazadas</option>
+        </select></label>
+        <label>Correo electrónico completo<input name="email" type="email" placeholder="nombre@ejemplo.com" autocomplete="off"></label>
+        <button class="btn">Buscar</button>
+        <button type="reset" class="cv-text">Limpiar</button>
+      </form>
+      <div id="registry"></div>
     </section>
     <section class="section wrap" data-panel-denied id="adminDenied" hidden><p class="callout">Para abrir el panel, inicia sesión con una cuenta de Google autorizada.</p></section>
   </main>
-  <script type="module" src="/js/admin.js?v=cursos1"></script>
+  <script type="module" src="/js/admin.js?v=panel2"></script>
 </body>
 </html>

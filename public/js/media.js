@@ -10,7 +10,7 @@ const cache = new Map();
 const prefix = location.origin + "/assets/media.svg#cv-";
 const chunkSize = 131072;
 
-async function upload(file) {
+export async function compressImage(file, maxLength = 7 * chunkSize) {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
     file.size > 8 * 1024 * 1024
@@ -26,13 +26,18 @@ async function upload(file) {
   let data;
   for (const quality of [0.85, 0.7, 0.55]) {
     data = canvas.toDataURL("image/webp", quality);
-    if (data.length <= 7 * chunkSize) break;
+    if (data.length <= maxLength) break;
   }
   if (
     !data.startsWith("data:image/webp;base64,") ||
-    data.length > 7 * chunkSize
+    data.length > maxLength
   )
     throw Error("Reduce la resolución de la imagen e inténtalo de nuevo.");
+  return { data, width: canvas.width, height: canvas.height };
+}
+
+async function upload(file) {
+  const { data, width, height } = await compressImage(file);
   const id = crypto.randomUUID(),
     chunks = [];
   const base64 = data.split(",")[1];
@@ -40,8 +45,8 @@ async function upload(file) {
     chunks.push(base64.slice(i, i + chunkSize));
   await setDoc(doc(db, "imagenes", id), {
     chunks,
-    width: canvas.width,
-    height: canvas.height,
+    width,
+    height,
     type: "image/webp",
     createdAt: serverTimestamp(),
   });

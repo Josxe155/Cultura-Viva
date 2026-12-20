@@ -7,6 +7,7 @@ const routeIcons = {
   "/reciclaje": "recycle",
   "/convivencia": "users",
   "/recursos": "book-open",
+  "/aportes": "book-open",
   "/invierno": "cloud-rain",
   "/embarazo": "heart-pulse",
   "/navidad": "gift",

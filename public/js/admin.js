@@ -1,8 +1,110 @@
 import { renderRegistry } from "/js/registro.js?v=cursos1";
 import { watchPrivatePanel } from "/js/panel-privado.js?v=cursos1";
+import { db } from "/js/firebase-client.js?v=menu-editor1";
+import { makeIcon } from "/js/icons.js?v=menu-editor1";
+import {
+  collection, getCountFromServer, query, where,
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const registry = document.querySelector("#registry");
-watchPrivatePanel(
-  (active) => renderRegistry(registry, active),
-  () => registry.replaceChildren(),
-);
+const totals = document.querySelector("#accountTotals");
+const status = document.querySelector("#summaryStatus");
+const resources = document.querySelector("#pendingResources");
+const refresh = document.querySelector("#refreshRegistry");
+const form = document.querySelector("#registryFilters");
+const number = new Intl.NumberFormat("es-EC");
+const groups = [
+  ["", "Cuentas registradas", "users"],
+  ["estudiante", "Estudiantes", "aula"],
+  ["docente", "Docentes", "teacher"],
+  ["pendiente", "Solicitudes pendientes", "text-lines"],
+];
+
+function openPanel(active) {
+  let directoryVersion = 0;
+  let summaryVersion = 0;
+  let group = "";
+  let email = "";
+  const accounts = collection(db, "registroEscolar");
+  const queries = [
+    accounts,
+    query(accounts, where("rol", "==", "estudiante")),
+    query(accounts, where("rol", "==", "docente")),
+    query(accounts, where("estado", "==", "pendiente")),
+    query(collection(db, "aportesEducativos"), where("estado", "==", "pendiente")),
+  ];
+  const counts = groups.map(([key, title, icon]) => {
+    const button = document.createElement("button");
+    const label = document.createElement("span");
+    label.textContent = title;
+    const value = document.createElement("strong");
+    value.textContent = "—";
+    button.append(makeIcon(icon), value, label);
+    button.onclick = () => {
+      form.elements.group.value = key;
+      form.elements.email.value = "";
+      form.requestSubmit();
+      form.scrollIntoView({ block: "center" });
+    };
+    totals.append(button);
+    return value;
+  });
+
+  async function updateSummary() {
+    const version = ++summaryVersion;
+    refresh.disabled = true;
+    status.textContent = "Actualizando recuentos…";
+    const results = await Promise.allSettled(queries.map((source) => getCountFromServer(source)));
+    if (!active() || version !== summaryVersion) return;
+    const targets = [...counts, resources];
+    results.forEach((result, index) => {
+      targets[index].textContent = result.status === "fulfilled"
+        ? number.format(result.value.data().count) : "—";
+    });
+    const time = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+    status.textContent = results.some((result) => result.status === "rejected")
+      ? "Faltan algunos recuentos. Pulsa Actualizar para reintentar."
+      : "Una cuenta por registro escolar · Actualizado a las " + time;
+    refresh.disabled = false;
+  }
+
+  function directory() {
+    const version = ++directoryVersion;
+    for (const [index, [key]] of groups.entries()) {
+      totals.children[index].setAttribute("aria-pressed", String(group === key && !email));
+    }
+    renderRegistry(registry, () => active() && version === directoryVersion, {
+      group, email,
+      onReview() {
+        if (!active()) return;
+        void updateSummary();
+        if (group === "pendiente" || version !== directoryVersion) directory();
+      },
+    });
+  }
+
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    group = form.elements.group.value;
+    email = form.elements.email.value.trim();
+    directory();
+  };
+  form.elements.group.onchange = () => form.requestSubmit();
+  form.onreset = () => {
+    group = email = "";
+    directory();
+  };
+  refresh.onclick = () => {
+    directory();
+    void updateSummary();
+  };
+  refresh.onclick();
+}
+
+watchPrivatePanel(openPanel, () => {
+  form.onsubmit = form.onreset = form.elements.group.onchange = refresh.onclick = null;
+  form.reset();
+  resources.textContent = status.textContent = "";
+  totals.replaceChildren();
+  registry.replaceChildren();
+});

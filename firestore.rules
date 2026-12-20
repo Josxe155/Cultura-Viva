@@ -64,10 +64,41 @@ service cloud.firestore {
           && validPhoto(data.foto)
           && data.rol == get(/databases/$(database)/documents/perfiles/$(uid)).data.rol;
       }
+      // El primer lunes de mayo en Ecuador continental, igual que coastalYear.
+      function schoolYear(time) {
+        let year = time.year();
+        let may = timestamp.date(year, 5, 1);
+        // El día cero de Unix fue jueves. El lunes corresponde al resto 4.
+        let offset = (11 - int(may.toMillis() / 86400000) % 7) % 7;
+        let start = may + duration.value(offset * 24 + 5, 'h');
+        return time >= start ? year : year - 1;
+      }
+      function careerAvailable(data) {
+        let untilFirst = {'Primero':10,'Segundo':9,'Tercero':8,'Cuarto':7,'Quinto':6,'Sexto':5,'Séptimo':4,
+          'Octavo':3,'Noveno':2,'Décimo':1,'Primero de Bachillerato':0,
+          'Segundo de Bachillerato':0,'Tercero de Bachillerato':0};
+        let cycles = data.keys().hasAny(['edadRegistradaEn'])
+          ? schoolYear(request.time) - schoolYear(data.edadRegistradaEn) : 0;
+        let age = data.get('edadInicial', 16) + cycles;
+        return age >= 19 || (age >= 16 && cycles >= untilFirst.get(data.curso, 100));
+      }
+      function validCareerChange() {
+        let data = resource.data;
+        return isOwner(uid) && googleVerified() && data.rol == 'estudiante'
+          && request.resource.data.diff(data).affectedKeys().hasOnly(['carrera'])
+          && textField(request.resource.data.carrera, 100)
+          && careerAvailable(data);
+      }
+      function validAge(data) {
+        return !data.keys().hasAny(['edadInicial', 'edadRegistradaEn'])
+          || (data.edadInicial is int && data.edadInicial >= 5 && data.edadInicial <= 110
+            && data.edadRegistradaEn == request.time);
+      }
       function student(data) {
         return data.rol == 'estudiante' && data.estado == 'activo'
-          && data.keys().hasOnly(['nombreCuenta','correo','foto','rol','estado','curso','especialidad'])
-          && ((data.curso in ['Octavo','Noveno','Décimo'] && data.especialidad == '')
+          && data.keys().hasOnly(['nombreCuenta','correo','foto','rol','estado','curso','especialidad','edadInicial','edadRegistradaEn'])
+          && validAge(data)
+          && ((data.curso in ['Bachillerato terminado','Primero','Segundo','Tercero','Cuarto','Quinto','Sexto','Séptimo','Octavo','Noveno','Décimo'] && data.especialidad == '')
             || (data.curso in ['Primero de Bachillerato','Segundo de Bachillerato','Tercero de Bachillerato']
               && data.especialidad in ['Informática','Mecánica','Química','Agropecuaria','Contabilidad']));
       }
@@ -87,8 +118,10 @@ service cloud.firestore {
       allow update: if (isOwner(uid) && googleVerified()
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['foto'])
           && validPhoto(request.resource.data.foto))
+        || validCareerChange()
         || (validOwner(request.resource.data)
-        && (student(request.resource.data) || (teacher(request.resource.data)
+        && ((student(request.resource.data) && !resource.data.keys().hasAny(['edadRegistradaEn']))
+          || (teacher(request.resource.data)
           && resource.data.estado == 'rechazado' && request.resource.data.estado == 'pendiente')))
         || (isAdmin() && resource.data.rol == 'docente' && resource.data.estado == 'pendiente'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
@@ -160,17 +193,46 @@ service cloud.firestore {
     }
 
     match /aportesEducativos/{id} {
+      function validAuthor(data) {
+        let teacher = get(/databases/$(database)/documents/registroEscolar/$(request.auth.uid)).data;
+        let picture = request.auth.token.get('picture', '');
+        let hasGooglePhoto = picture is string && picture.size() <= 2048
+          && picture.matches('https://([a-zA-Z0-9-]+[.])*googleusercontent[.]com/[^\\s]+');
+        return data.autorUid == request.auth.uid
+          && textField(data.nombre, 120) && data.nombre == teacher.nombre
+          && textField(data.funcion, 120) && data.funcion == teacher.funcion
+          && data.foto == (hasGooglePhoto ? picture : '');
+      }
+      function validLink(url) {
+        return url is string && url.size() <= 2048
+          && (url == '' || url.matches('https://[^/@\\s?#]+([/?#][^\\s]*)?'));
+      }
+      function validMaterial(data) {
+        return data.texto is string && (data.texto == '' || textField(data.texto, 4000))
+          && validLink(data.video) && validLink(data.enlace)
+          && data.imagen is string && data.imagen.size() <= 450000
+          && (data.imagen == '' ? data.imagenAlt == ''
+            : data.imagen.matches('data:image/webp;base64,[A-Za-z0-9+/]+=*')
+              && textField(data.imagenAlt, 180))
+          && (data.texto != '' || data.imagen != '' || data.video != '' || data.enlace != '');
+      }
       allow read: if resource.data.estado == 'aprobado'
         || isOwner(resource.data.autorUid) || isAdmin();
       allow create: if signedIn() && verifiedTeacher(request.auth.uid)
-        && request.resource.data.keys().hasOnly(['autorUid','titulo','texto','estado'])
-        && request.resource.data.autorUid == request.auth.uid
+        && request.resource.data.keys().hasOnly([
+          'autorUid','nombre','funcion','foto','titulo','texto','imagen','imagenAlt',
+          'video','enlace','creadoEn','estado'
+        ])
+        && validAuthor(request.resource.data)
         && textField(request.resource.data.titulo, 120)
-        && textField(request.resource.data.texto, 4000)
+        && validMaterial(request.resource.data)
+        && request.resource.data.creadoEn == request.time
         && request.resource.data.estado == 'pendiente';
       allow update: if isAdmin() && resource.data.estado == 'pendiente'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
-        && request.resource.data.estado in ['aprobado', 'rechazado'];
+        && (request.resource.data.estado == 'rechazado'
+          || (request.resource.data.estado == 'aprobado'
+            && resource.data.get('creadoEn', null) is timestamp));
     }
     match /usuarios/{uid} {
       allow read: if isOwner(uid) || isAdmin();
