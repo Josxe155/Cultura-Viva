@@ -818,7 +818,7 @@ body#inicio:focus { outline: none; }
 .topic-video {
   display: grid;
   grid-template-columns: minmax(0, .72fr) minmax(0, 1.45fr);
-  grid-template-areas: "copy player" "transcript player";
+  grid-template-areas: "copy player" "notes player";
   align-content: center;
   gap: 18px clamp(18px, 4vw, 48px);
   margin-block: 24px 16px;
@@ -839,7 +839,8 @@ body#inicio:focus { outline: none; }
 .topic-video-info p { margin: 0; color: #435c54; }
 .topic-video-info .topic-video-type { color: var(--topic-ink); font-size: .85rem; font-weight: 850; }
 .topic-video-player { grid-area: player; align-self: center; min-width: 0; }
-.topic-video-player video {
+.topic-video-player iframe {
+  border: 0;
   display: block;
   width: 100%;
   height: auto;
@@ -848,9 +849,9 @@ body#inicio:focus { outline: none; }
   background: #12362f;
   overflow: hidden;
 }
-.topic-video-transcript { grid-area: transcript; align-self: start; color: #374e47; }
-.topic-video-transcript summary { color: var(--topic-ink); font-weight: 850; cursor: pointer; }
-.topic-video-transcript p { margin: 10px 0 0; font-size: .9rem; }
+.topic-video-notes { grid-area: notes; align-self: start; color: #374e47; }
+.topic-video-notes summary { color: var(--topic-ink); font-weight: 850; cursor: pointer; }
+.topic-video-notes p { margin: 10px 0 0; font-size: .9rem; }
 .topic-page .card { border-color: var(--topic-edge); background: #fffefa; }
 .topic-page .card h3 { color: var(--topic-ink); }
 @media (max-width: 680px) {
@@ -858,7 +859,7 @@ body#inicio:focus { outline: none; }
   .topic-page .topic-hero .cv-section-image { margin-top: 18px; }
   .topic-video {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "copy" "player" "transcript";
+    grid-template-areas: "copy" "player" "notes";
     gap: 12px;
     margin-block: 18px 8px;
   }
@@ -880,7 +881,7 @@ body#inicio:focus { outline: none; }
 .cv-aporte-author .cv-avatar { width: 44px; height: 44px; flex: none; }
 .cv-aporte-author strong, .cv-aporte-author div > span { display: block; }
 .cv-aporte-author div > span { font-size: .92rem; }
-.cv-aporte-image, .cv-aporte-card iframe, .cv-aporte-card video {
+.cv-aporte-image, .cv-aporte-card iframe {
   display: block;
   width: 100%;
   max-height: 480px;

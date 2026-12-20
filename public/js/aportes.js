@@ -75,12 +75,6 @@ function card(parent, data) {
       frame.title = "Video de " + data.titulo;
       frame.loading = "lazy";
       frame.allowFullscreen = true;
-    } else if (/\.(mp4|webm)$/i.test(video.pathname)) {
-      const player = append(node, "video");
-      player.controls = true;
-      player.preload = "none";
-      player.playsInline = true;
-      player.src = video.href;
     }
     link(append(node, "p"), video, "Abrir video en otra pestaña");
   }
@@ -98,7 +92,7 @@ function formFor(parent, author, user, refresh, active) {
     ["texto", "Descripción o material escrito", "textarea", 4000],
     ["imagen", "Subir imagen JPG, PNG o WebP (hasta 8 MB)", "file"],
     ["imagenAlt", "Descripción de la imagen", "text", 180],
-    ["video", "Enlace HTTPS del video", "url", 2048],
+    ["video", "Enlace de YouTube", "url", 2048],
     ["enlace", "Enlace HTTPS a un documento u otro recurso", "url", 2048],
   ]) {
     const caption = append(form, "label", label);
@@ -129,14 +123,20 @@ function formFor(parent, author, user, refresh, active) {
     const title = fields.get("titulo").trim();
     const text = fields.get("texto").trim();
     const alt = fields.get("imagenAlt").trim();
-    const video = fields.get("video").trim();
+    const videoInput = fields.get("video").trim();
+    const videoId = youtubeId(webUrl(videoInput));
+    if (videoInput && !videoId) {
+      status.textContent = "Pega el enlace de un video de YouTube.";
+      return;
+    }
+    const video = videoId ? "https://www.youtube.com/watch?v=" + videoId : "";
     const resource = fields.get("enlace").trim();
     const file = imageField.files[0];
     if (!title || !(text || file || video || resource) || (file && !alt)) {
       status.textContent = "Escribe un título, agrega al menos un material y describe la imagen si adjuntas una.";
       return;
     }
-    if ([video, resource].some((value) => value && !webUrl(value))) {
+    if (resource && !webUrl(resource)) {
       status.textContent = "Usa enlaces HTTPS completos y sin credenciales.";
       return;
     }

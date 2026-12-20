@@ -525,8 +525,11 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
       name: "especies.png", mimeType: "image/png", buffer: png,
     });
     await p.getByLabel("Descripción de la imagen").fill("Imagen del material");
-    await p.getByLabel("Enlace HTTPS del video").fill("https://example.org/biologia.mp4");
+    await p.getByLabel("Enlace de YouTube").fill("https://example.org/biologia.mp4");
     await p.getByLabel("Enlace HTTPS a un documento u otro recurso").fill("https://example.org/guia.pdf");
+    await p.getByRole("button", { name: "Enviar a revisión" }).click();
+    await p.getByText("Pega el enlace de un video de YouTube.").waitFor();
+    await p.getByLabel("Enlace de YouTube").fill("https://youtu.be/EiKEpstqGuw?si=example");
     await p.getByRole("button", { name: "Enviar a revisión" }).click();
     await p.getByText("Aporte enviado a revisión.").waitFor();
     assert.equal(await p.locator(".cv-aporte-grid article").count(), 0);
@@ -539,7 +542,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>({exists:
     assert.equal(await publication.locator(".cv-aporte-author div span").innerText(), "Biología");
     assert.equal(await publication.locator(".cv-avatar img").getAttribute("src"), "https://lh3.googleusercontent.com/mock-photo");
     assert.match(await publication.getByAltText("Imagen del material").getAttribute("src"), /^data:image\/webp;base64,/);
-    assert.equal(await publication.locator("video").getAttribute("src"), "https://example.org/biologia.mp4");
+    assert.equal(await publication.locator("iframe").getAttribute("src"), "https://www.youtube-nocookie.com/embed/EiKEpstqGuw");
     assert.equal(await publication.getByRole("link", { name: "Abrir recurso en example.org" }).getAttribute("href"), "https://example.org/guia.pdf");
     assert.equal(await p.getByRole("button", { name: "Enviar a revisión" }).count(), 0);
     assert.deepEqual(errors, []);

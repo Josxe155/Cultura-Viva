@@ -209,7 +209,8 @@ service cloud.firestore {
       }
       function validMaterial(data) {
         return data.texto is string && (data.texto == '' || textField(data.texto, 4000))
-          && validLink(data.video) && validLink(data.enlace)
+          && (data.video == '' || data.video.matches('https://www[.]youtube[.]com/watch[?]v=[A-Za-z0-9_-]{11}'))
+          && validLink(data.enlace)
           && data.imagen is string && data.imagen.size() <= 450000
           && (data.imagen == '' ? data.imagenAlt == ''
             : data.imagen.matches('data:image/webp;base64,[A-Za-z0-9+/]+=*')

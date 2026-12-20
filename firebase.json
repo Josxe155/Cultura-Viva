@@ -4,6 +4,7 @@
     "public": "public",
     "ignore": [
       "firebase.json",
+      "assets/videos/**",
       "**/.*",
       "**/node_modules/**"
     ],
