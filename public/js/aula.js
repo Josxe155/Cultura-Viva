@@ -286,17 +286,17 @@ export async function renderAula(root, user, active, registeredCourse) {
           timeZone: "UTC",
         });
       panel.innerHTML =
-        `<h2 tabindex="-1">Retos semanales</h2><p>${date(week)} – ${date(week + 6)} · Nuevas metas cada lunes en Ecuador continental</p>` +
+        `<h2 tabindex="-1">Retos semanales</h2><p>${date(week)} – ${date(week + 6)} · Nuevas metas cada lunes en Ecuador continental</p><div class="week-grid">` +
         [
           [days, practice, `Practica en ${practice} días distintos`],
           [count, first, `Completa ${first} ejercicios nuevos`],
           [count, goal, `Alcanza ${goal} aciertos nuevos esta semana`],
         ]
           .map(
-            ([n, max, label]) =>
-              `<section class="card"><h3>${label}</h3><progress value="${Math.min(n, max)}" max="${max}"></progress> ${n >= max ? "✓ Completado" : n + " / " + max}</section>`,
+            ([n, max, label],i) =>
+              `<article class="cv-note"><p class="eyebrow">${["CONSTANCIA","PRÁCTICA","SUPERACIÓN"][i]}</p><h3>${label}</h3><progress aria-label="${label}" value="${Math.min(n, max)}" max="${max}"></progress><strong>${n >= max ? "✓ Completado" : n + " / " + max}</strong></article>`,
           )
-          .join("");
+          .join("") + "</div>";
       if (!available) panel.append("Inicia sesión para guardar tus avances.");
     } else renderQuestion(panel);
     updatePause();
@@ -308,7 +308,7 @@ export async function renderAula(root, user, active, registeredCourse) {
       ["Títulos básicos", 0, 5],
       ["Títulos de progreso", 5, 10],
       ["Títulos legendarios", 10, 15],
-      ["Título supremo · RGB", 15, 16],
+      ["Título supremo", 15, 16],
     ];
     panel.innerHTML = `<h2 tabindex="-1">Colección de títulos</h2>
       <p>Desbloquea los títulos en orden y elige cuál llevar.</p>

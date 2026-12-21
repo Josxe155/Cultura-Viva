@@ -113,7 +113,7 @@ export function watchSession(reset, ready) {
     ["/aportes", "Aportes de docentes"],
     ["/compromiso", "Mi compromiso"],
     ["/contacto", "Contacto"],
-    ["/contacto#buzon", "Buzón de sugerencias"],
+    ["/buzon", "Buzón de sugerencias"],
   ]) {
     if (!menu.querySelector(`a[href^="${href}"]`)) {
       const a = document.createElement("a");

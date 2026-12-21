@@ -6,7 +6,18 @@ const varieties = [
   { key: "calabaza", label: "Calabaza", icon: "🎃", goal: 8 },
   { key: "lavanda", label: "Lavanda", icon: "🪻", goal: 15 },
 ];
+const trees = {limonero:"#fff061",cerezo:"#e91c47",ciruelo:"#8832ba",peral:"#cfee61"};
+const flowers = {tulipan:"#ed5ea0",margarita:"#fffdeb",amapola:"#ff5047",hortensia:"#94b5ff"};
+const decor = {
+ farol:'<path stroke="#363a54" stroke-width="7" d="M50 78V31M33 78H67"/><path d="M27 25L50 7 73 25 64 55H36Z" fill="#ffe079" stroke="#613d36" stroke-width="5"/><circle class="lamp" cx="50" cy="35" r="12" fill="#fffeda"/>',
+ estanque:'<ellipse cx="50" cy="58" rx="46" ry="27" fill="#75e2f8" stroke="#60858c" stroke-width="7"/><ellipse class="ondas" cx="50" cy="59" rx="32" ry="14" fill="none" stroke="#cfffff" stroke-width="3"/><ellipse cx="32" cy="48" rx="14" ry="8" fill="#4da658"/><path fill="#fd86ad" d="M31 50Q12 45 20 31L29 37 33 23 38 38 46 31Q51 45 31 50"/>',
+ refugio:'<path fill="#ffd086" stroke="#98502d" stroke-width="5" d="M15 35L50 10 85 35V80H15Z"/><path d="M4 42L50 7 96 42" fill="none" stroke="#bb4c32" stroke-width="12"/><path fill="#5c3c36" d="M35 80V58A15 15 0 0 1 65 58V80"/><circle cx="50" cy="29" r="7" fill="#77d9e0"/>',
+ colmena:'<path d="M10 77H90M18 63H82M21 49H79M26 35H74M36 21H64" stroke="#ed952a" stroke-width="15" stroke-linecap="round"/><path d="M14 73H86M20 59H80M24 45H76M29 31H71M38 17H62" stroke="#ffdb59" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="63" r="12" fill="#62321d"/><g class="bee"><circle cx="76" cy="16" r="6" fill="white"/><ellipse cx="80" cy="23" rx="9" ry="5" fill="#ffda45" stroke="#342520" stroke-width="3"/></g>'
+};
 const nombres = {
+  limonero:"Limonero", cerezo:"Cerezo", ciruelo:"Ciruelo", peral:"Peral",
+  tulipan:"Tulipán", margarita:"Margarita", amapola:"Amapola", hortensia:"Hortensia",
+  farol:"Farol", estanque:"Estanque", refugio:"Refugio", colmena:"Colmena",
   terreno: "Terreno",
   azada: "Azada",
   girasol: "Girasol",
@@ -42,9 +53,9 @@ function harvestArt(item) {
 const fruit = (x, y, color) =>
   `<circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="#713c2538" stroke-width="2"/><circle cx="${x - 2}" cy="${y - 2}" r="1.8" fill="#fff8"/>`;
 function art(item) {
-  const tree = ["manzano", "naranjo", "huerto"].includes(item);
-  const flower = ["girasol", "flor"].includes(item);
-  const color = item === "manzano" ? "#fd5244" : "#ffad25";
+  const tree = trees[item] || ["manzano", "naranjo", "huerto"].includes(item);
+  const flower = flowers[item] || ["girasol", "flor"].includes(item);
+  const color = trees[item] || (item === "manzano" ? "#fd5244" : "#ffad25");
   let shape = "";
   const variety = varieties.find(v=>item?.startsWith(v.key));
   if (variety && item !== variety.key) {
@@ -52,11 +63,12 @@ function art(item) {
     return art(grown ? "regado" : "brote").replace("</svg>",
       `<circle cx="50" cy="${grown ? 46 : 58}" r="6" fill="${{fresa:"#ff5865",lavanda:"#bda2ff",calabaza:"#ffac37"}[variety.key]}"/></svg>`);
   }
-  if (variety) shape = harvestArt(item);
+  if (decor[item]) shape = decor[item];
+  else if (variety) shape = harvestArt(item);
   else if (tree)
     shape = `<path d="M44 80L48 37H55L59 80Z" fill="#7a412b"/><path d="M51 63L32 45M52 57L66 38" stroke="#89452e" stroke-width="6"/>
  <g fill="#236647"><circle cx="33" cy="42" r="24"/><circle cx="68" cy="42" r="23"/><circle cx="51" cy="27" r="27"/></g>
- <g fill="#66ab45"><circle cx="31" cy="34" r="20"/><circle cx="65" cy="34" r="21"/><circle cx="48" cy="23" r="22"/></g>
+ <g fill="${item==="cerezo"?"#ef8fa6":item==="ciruelo"?"#609878":"#66ab45"}"><circle cx="31" cy="34" r="20"/><circle cx="65" cy="34" r="21"/><circle cx="48" cy="23" r="22"/></g>
  <ellipse cx="41" cy="15" rx="14" ry="8" fill="#a7d45b"/>${[
    [27, 31],
    [53, 42],
@@ -68,7 +80,7 @@ function art(item) {
    .map(([x, y]) => fruit(x, y, color))
    .join("")}`;
   else if (flower || item === "brote" || item === "regado")
-    shape = `<g transform="translate(50 78) scale(${flower ? 1 : item === "brote" ? 0.45 : 0.7})"><path d="M0 0V-44" stroke="#185137" stroke-width="5"/><path d="M0-6Q-28-4-27-29Q-6-28 0-6M0-13Q2-37 26-36Q26-17 0-13" fill="#80c64e" stroke="#276d3c" stroke-width="2"/>${flower ? Array.from({ length: 10 }, (_, i) => `<ellipse rx="8" ry="14" cy="-67" transform="rotate(${i * 36} 0 -50)" fill="${item === "flor" ? "#ffc0cd" : "#ffcb2d"}"/>`).join("") + '<circle cy="-50" r="15" fill="#763920"/>' : ""}</g>`;
+    shape = `<g transform="translate(50 78) scale(${flower ? 1 : item === "brote" ? 0.45 : 0.7})"><path d="M0 0V-44" stroke="#185137" stroke-width="5"/><path d="M0-6Q-28-4-27-29Q-6-28 0-6M0-13Q2-37 26-36Q26-17 0-13" fill="#80c64e" stroke="#276d3c" stroke-width="2"/>${flower ? Array.from({ length: 10 }, (_, i) => `<ellipse rx="8" ry="14" cy="-67" transform="rotate(${i * 36} 0 -50)" fill="${flowers[item] || (item === "flor" ? "#ffc0cd" : "#ffcb2d")}"/>`).join("") + '<circle cy="-50" r="15" fill="#763920"/>' : ""}</g>`;
   else if (item === "fuente")
     shape =
       '<ellipse cx="50" cy="68" rx="37" ry="17" fill="#abc0c4"/><ellipse cx="50" cy="64" rx="33" ry="12" fill="#60cdea"/><ellipse class="ondas" cx="50" cy="64" rx="25" ry="8" fill="none" stroke="#e6ffff" stroke-width="3"/><path class="chorro" d="M50 65V29M25 58Q25 20 50 42Q75 20 75 58M50 37Q33 16 35 9M50 38Q57 10 72 8" fill="none" stroke="#b6f7ff" stroke-width="6" stroke-linecap="round"/><g fill="#ecffff"><circle class="gota" cx="26" cy="33" r="4"/><circle class="gota" cx="72" cy="36" r="4"/><circle class="gota" cx="52" cy="19" r="3"/></g>';
@@ -96,9 +108,11 @@ export async function garden(panel, state, user, buy) {
     return;
   }
   let tool = owns.includes("azada") ? "surco" : "";
-  const ready = ["flor", "girasol", "manzano", "naranjo", "huerto", ...varieties.map(v=>v.key)];
+  const ready = ["flor", "girasol", "manzano", "naranjo", "huerto", ...varieties.map(v=>v.key), ...Object.keys(trees), ...Object.keys(flowers)];
   const water = stages;
   const symbols = {
+    limonero:"🍋",cerezo:"🍒",ciruelo:"🟣",peral:"🍐",tulipan:"🌷",margarita:"🌼",amapola:"🌺",hortensia:"🪻",
+    farol:"🏮",estanque:"🪷",refugio:"🏡",colmena:"🐝",
     surco: "⛏️",
     brote: "🌱",
     agua: "💧",
@@ -117,16 +131,24 @@ export async function garden(panel, state, user, buy) {
     quitar: "Retirar",
   };
   for (const {key,icon} of varieties) symbols[key+"1"] = icon;
-  const costs = [0, 6, 18, 34, 54, 78, 108];
+  const costs = [0, 6, 18, 34, 54, 78, 108, 142, 180, 222];
   const milestones = [
     [2, "atraer mariposas"], [3, "sembrar fresas"], [5, "regar todo el jardín"],
     [8, "cultivar calabazas"], [10, "atraer luciérnagas"], [12, "cosechar en grupo"],
     [15, "cultivar lavanda"], [20, "sembrar varios surcos a la vez"],
     [30, "preparar todas las parcelas vacías"],
   ];
-  const balance = (map) => (map.vendidas || 0) * 2 - costs[map.ampliacion || 0];
+  const orders = [
+    ["Ramo para la biblioteca", "flor", 2], ["Merienda de fresas","fresa",3],
+    ["Mercado de otoño","calabaza",4], ["Jardín aromático","lavanda",5],
+    ["Fiesta de la primavera","flor",6]
+  ];
+  const balance = (map) => (map.pedidos || 0) * 6 + (map.vendidas || 0) * 2 - costs[map.ampliacion || 0];
   function draw(note = "", changed = -1, effect = "") {
     const total = cells.cesta || 0;
+    const delivered=cells.pedidos || 0;
+    const [order,product,needed]=orders[delivered % orders.length];
+    const available=Object.values(cells).filter(c=>c===product).length;
     const stock = total - (cells.vendidas || 0);
     const size = cells.ampliacion || 0;
     const fee = costs[size + 1] - costs[size];
@@ -158,15 +180,17 @@ export async function garden(panel, state, user, buy) {
       ...Object.keys(tools),
       ...owns.filter((k) => k !== "terreno" && k !== "azada"),
     ];
+    const filter = panel.querySelector(".garden-market select")?.value || "todo";
     const preview = document.createElement("template");
     preview.innerHTML = `<div class="garden-head"><div><h2 tabindex="-1">${level}</h2><p>${hint}</p></div>
       <strong>🧺 ${total} ${total === 1 ? "cosecha" : "cosechas"}${goal ? `<progress aria-label="Progreso de cosechas" value="${total}" max="${goal}"></progress>` : ""}</strong></div>
     <div class="garden-bar">
       <span>🧺 ${stock} en cesta</span><span>🪙 ${balance(cells)} fichas</span>
       <button data-sell ${stock ? "" : "disabled"}>Vender todo · +${stock * 2}</button>
-      ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disabled" : ""}>+4 parcelas · ${fee} fichas</button>` : "<span>36 parcelas</span>"}
+      ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disabled" : ""}>+4 parcelas · ${fee} fichas</button>` : "<span>48 parcelas</span>"}
       <button data-screen aria-pressed="${wasFull}">${wasFull ? "Salir de pantalla completa" : "⛶ Pantalla completa"}</button>
     </div>
+    <nav class="garden-links" aria-label="Secciones del jardín"><button data-go=".valley">🌿 Cultivar</button><button data-go=".delivery">📦 Pedidos</button><button data-go=".seed-book">🌱 Álbum</button><button data-go=".garden-market">🛒 Tienda</button></nav>
     <div class="garden-layout"><div class="campo valley ${effect}">
       <div class="brisa" aria-hidden="true"><svg viewBox="-94 -94 188 188">${[0,90,180,270].map(angle=>`<g transform="rotate(${angle})"><path fill="#fff8df" stroke="#8c5334" stroke-width="4" d="M0 0V-87h24l-6 56H0"/><path stroke="#cc9057" stroke-width="3" d="M0-70h22M0-51h20"/></g>`).join("")}<circle r="12" fill="#e7a753" stroke="#78472c" stroke-width="5"/></svg></div>
       ${total >= 2 ? '<div class="butterfly" aria-hidden="true"><i></i></div>' : ""}
@@ -184,25 +208,33 @@ export async function garden(panel, state, user, buy) {
       <details class="guide" ${keepOpen ? "open" : ""}><summary>📖 Cómo jugar</summary>
       <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. La fuente decora una parcela.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></details>
     </div></div>
+    <section class="delivery cv-note">
+      ${art(product)}<div><p class="eyebrow">PEDIDO ${delivered+1} · BONO DE 6 FICHAS</p><h3>${order}</h3>
+      <p>Entrega directamente desde la tierra antes de cosechar. Tus plantas también sumarán a la cesta.</p>
+      <strong>${nombres[product] || "Flor"} · ${Math.min(needed,available)} de ${needed} listas</strong></div>
+      <button class="btn" data-deliver ${available<needed?"disabled":""}>Entregar pedido</button>
+    </section>
     <section class="seed-book"><h3>Álbum de cultivos</h3>
       <div>${varieties.map(v=>`<article>${art(v.key)}<strong>${v.label}</strong><small>${total<v.goal ? "A las "+v.goal+" cosechas" : "En tu semillero"}</small></article>`).join("")}</div>
       <p>${space} parcelas · ${ripe} para cosechar · ${Object.values(cells).filter(c=>water[c]).length} por regar</p>
     </section>
-    <h3>Tienda del jardín</h3><p>Cada compra se puede usar en todas las parcelas.</p>
+    <section class="garden-market"><p class="eyebrow">MERCADO DEL VALLE</p><h3>Tienda del jardín</h3>
+    <p>${moneda} ${state.saldo} Puntos Viva disponibles. Cada compra se puede usar tantas veces como quieras.</p>
+    <label>Mostrar <select><option value="todo">Todo</option><option value="frutas">Frutales</option><option value="flores">Flores</option><option value="adornos">Decoración</option><option value="disponibles">A mi alcance</option></select></label>
    <div class="tienda">${Object.keys(precios)
      .slice(1)
      .map(
        (k) =>
          `<button data-buy="${k}" ${owns.includes(k) || state.saldo < precios[k] || (!owns.includes("azada") && k !== "azada") ? "disabled" : ""}>${art(k)}<b>${nombres[k]}</b><span>${owns.includes(k) ? "En tu jardín" : cost(k)}</span></button>`,
      )
-     .join("")}</div>`;
+     .join("")}</div><p class="empty-market" hidden>No hay compras disponibles con este filtro.</p></section>`;
     const stage = panel.querySelector(".valley");
     const next = preview.content;
     if (!stage) {
       panel.replaceChildren(next);
     } else {
       // Conserva el paisaje, el vuelo y los cultivos que no cambiaron.
-      for (const selector of [".garden-head", ".garden-bar", ".tools-panel", ".tienda", ".seed-book"]) {
+      for (const selector of [".garden-head", ".garden-bar", ".tools-panel", ".garden-market", ".seed-book", ".delivery"]) {
         panel.querySelector(selector).replaceWith(next.querySelector(selector));
       }
       for (const selector of [".butterfly", ".fireflies"]) {
@@ -375,6 +407,33 @@ export async function garden(panel, state, user, buy) {
         }, -1, action === "pick" ? "harvest" : "plant");
       };
     }
+    const market=panel.querySelector(".garden-market select");
+    market.value=filter;
+    market.onchange=()=>{
+      for (const b of panel.querySelectorAll("[data-buy]")){
+        const key=b.dataset.buy;
+        const category=trees[key]||["manzano","naranjo"].includes(key)?"frutas":
+          flowers[key]||key==="girasol"?"flores":key==="azada"?"equipo":"adornos";
+        b.hidden=market.value==="disponibles"?b.disabled:market.value!=="todo"&&market.value!==category;
+      }
+      panel.querySelector(".empty-market").hidden=!!panel.querySelector("[data-buy]:not([hidden])");
+    };
+    market.onchange();
+    for(const b of panel.querySelectorAll("[data-go]")) b.onclick=()=>{
+      const target=panel.querySelector(b.dataset.go);
+      target.tabIndex=-1;
+      target.focus({preventScroll:true});
+      target.scrollIntoView({block:"start"});
+    };
+    panel.querySelector("[data-deliver]").onclick=()=>apply(map=>{
+      if ((map.pedidos||0)!==delivered) return;
+      const found=Object.keys(map).filter(k=>map[k]===product).slice(0,needed);
+      if(found.length<needed)return;
+      found.forEach(k=>map[k]="surco");
+      map.cesta=(map.cesta||0)+needed;
+      map.pedidos=delivered+1;
+      return map;
+    },-1,"harvest");
     const rain = panel.querySelector("[data-rain]");
     if (rain)
       rain.onclick = () => {
@@ -411,7 +470,7 @@ export async function garden(panel, state, user, buy) {
             status.textContent = !old ? "Prepara esta parcela con la azada."
               : old === "surco" ? "La tierra está lista. Elige una semilla o una planta."
               : ready.includes(old) ? "¡Ya maduró! Selecciona Cosechar."
-              : old === "fuente" ? "Usa Retirar si quieres mover la fuente."
+              : old === "fuente" || decor[old] ? "Usa Retirar si quieres mover el adorno."
               : ready.includes(water[old]) ? "Riega una vez más para que florezca."
               : "Elige Agua para regar el brote.";
             return;

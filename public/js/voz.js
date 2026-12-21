@@ -1,5 +1,11 @@
 // Solo se sintetiza el texto visible de Vivi, nunca el de la persona.
-export function lectorVivi(root) {
+import {guardar,observar} from "./viva-db.js";
+export function lectorVivi(root,user) {
+  const uid=user?.uid || "invitado";
+  const preference = "cv-voz-activa:"+uid;
+  function remember(value){
+    try {localStorage.setItem(preference,value?"1":"0");} catch {}
+  }
   const button = root.querySelector(".altavoz");
   const note = root.querySelector(".voice-status");
   const log = root.querySelector(".charla");
@@ -10,6 +16,7 @@ export function lectorVivi(root) {
     timer,
     enabled = false;
 
+  try {enabled = localStorage.getItem(preference)==="1";} catch {}
   function display() {
     button.setAttribute("aria-pressed", String(enabled));
     button.title = enabled
@@ -43,12 +50,18 @@ export function lectorVivi(root) {
     audio = null;
   }
   function fail() {
+    if (!enabled) return;
     off();
-    note.textContent =
-      "No se pudo reproducir la voz. Pulsa el altavoz para reintentar.";
+    enabled=true;
+    display();
+    note.textContent = "No se pudo reproducir esta respuesta. Se volverá a intentar con la siguiente.";
   }
   function read() {
     if (!enabled) return;
+    if (!audio) {
+      try {audio=new AudioContext();} catch {fail();return;}
+    }
+    if (audio.state==="suspended") void audio.resume().catch(fail);
     const line = log.querySelectorAll("p:not(.propio):not(.vivi-typing)");
     const last = line[line.length - 1];
     if (!last) return;
@@ -113,7 +126,12 @@ export function lectorVivi(root) {
     }
   }
   button.onclick = async () => {
-    if (enabled) {
+    const next = !enabled;
+    remember(next);
+    if(user) void guardar(user,"preferencias/altavoz",next).catch(()=>{
+      note.textContent="La preferencia quedó solo en este dispositivo.";
+    });
+    if (!next) {
       off();
       return;
     }
@@ -130,11 +148,28 @@ export function lectorVivi(root) {
     }
   };
   display();
-  window.addEventListener("pagehide", off);
+  const unsubscribe=user && observar(user,"preferencias/altavoz",value=>{
+    if(typeof value!=="boolean" || !button.isConnected)return;
+    remember(value);
+    if(enabled===value)return;
+    if(!value)off();
+    else { enabled=true;display(); }
+  },()=>{});
+  const release=()=>{const value=enabled;off();enabled=value;display();};
+  function unlock(){
+    if(!enabled || audio || !button.isConnected) return;
+    try {audio=new AudioContext();void audio.resume().catch(fail);}catch{fail();}
+  }
+  root.addEventListener("pointerdown",unlock);
+  root.addEventListener("keydown",unlock);
+  window.addEventListener("pagehide", release);
   const observer = new MutationObserver(() => {
     if (button.isConnected) return;
     off();
-    window.removeEventListener("pagehide", off);
+    unsubscribe?.();
+    window.removeEventListener("pagehide", release);
+    root.removeEventListener("pointerdown",unlock);
+    root.removeEventListener("keydown",unlock);
     observer.disconnect();
   });
   observer.observe(root, { childList: true });

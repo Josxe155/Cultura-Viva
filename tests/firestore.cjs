@@ -69,6 +69,31 @@ async function request(method, path, auth, body, expected) {
   const { actividad } = await import("../public/js/avance.mjs");
   const { subjects } = await import("../public/js/aula-catalogo.mjs");
   const user = token("student");
+  const group={nombreCuenta:"Test",foto:photo,correo:"student@example.org",estado:"activo",curso:"Octavo",rol:"estudiante",especialidad:""};
+  const register=(paralelos,expected)=>request("PATCH","/registroEscolar/student",user,{fields:fields({...group,paralelos})},expected);
+  await register({Octavo:"A"},200);
+  await register({Octavo:"B",Noveno:"C"},200);
+  await register({Octavo:"Z"},403);
+  await register({"Primero de Bachillerato":"A"},403);
+  const links={fields:fields({youtube:"https://www.youtube.com/@ejemplo"})};
+  await request("PATCH","/canales/oficiales",user,links,403);
+  await request("PATCH","/canales/oficiales",token("admin"),links,200);
+  await request("GET","/canales/oficiales",null,null,200);
+  const pledge = async (identity, expected) => {
+    const id = "abcdefghijklmnopqrst";
+    const write = (path,data,fieldPath) => ({
+      update:{name:database+"/documents/"+path,fields:fields(data)},
+      updateTransforms:[{fieldPath,setToServerValue:"REQUEST_TIME"}],
+    });
+    await request("POST",":commit",user,{writes:[
+      write("compromisosPublicos/"+id,{texto:"Cuidar los parques",...identity},"creadoEn"),
+      write("compromisosAutores/"+id,{uid:"student"},"creadoEn"),
+      write("compromisosEnvios/student",{id},"fecha")
+    ]},expected);
+  };
+  await pledge({nombre:""},403);
+  await pledge({nombre:"Test"},403);
+  await pledge({nombre:"Test",foto:photo},200);
   const save = async (p, code = 200) =>
     request(
       "PATCH",
@@ -109,6 +134,8 @@ async function request(method, path, auth, body, expected) {
   p = { ...p, saldo: 10, compras: ["terreno"] };
   await save(p);
   await save({ ...p, saldo: 5, compras: ["terreno", "azada"] });
+  const newQuestion=subjects.at(-1)[4].at(-1);
+  await save(actividad({...p,saldo:5,compras:["terreno","azada"]},newQuestion[0],newQuestion[2]));
   const data = {
     autorUid: "teacher",
     nombre: "María Andrade",
@@ -173,8 +200,9 @@ async function request(method, path, auth, body, expected) {
     "/solicitudesDocentes/student",
     user,
     { fields: fields(teacher) },
-    200,
+    403,
   );
+  await request("PATCH","/solicitudesDocentes/student","owner",{fields:fields(teacher)},200);
   await request(
     "PATCH",
     "/solicitudesDocentes/student",

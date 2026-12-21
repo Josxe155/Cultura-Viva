@@ -23,7 +23,7 @@ const { chromium } = require("playwright"),
           headers: { "Access-Control-Allow-Origin": "*" },
           body: `
 const admins=["first@example.org","second@example.org"];
-const testUser={uid:"test",displayName:"María Andrade",photoURL:"https://lh3.googleusercontent.com/mock-photo",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true,getIdTokenResult:async()=>({claims:{picture:"https://lh3.googleusercontent.com/mock-photo"}})};
+const testUser={uid:"test",displayName:"María Andrade",photoURL:"https://lh3.googleusercontent.com/mock-photo",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true,getIdTokenResult:async()=>({claims:{name:"María Andrade",picture:"https://lh3.googleusercontent.com/mock-photo"}})};
 const listeners=new Map();
 const readValue=path=>JSON.parse(localStorage[path]??"null");
 const snap=path=>({val:()=>readValue(path)});
@@ -87,8 +87,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       "Segundo de Bachillerato", "Tercero de Bachillerato"];
     assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso", ...levels]);
     await p.getByLabel("Curso", { exact: true }).selectOption("Noveno");
+    await p.getByLabel("Paralelo").selectOption("B");
     assert.equal(await p.getByLabel("Carrera de bachillerato", { exact: true }).isVisible(), false);
     await p.getByLabel("Curso", { exact: true }).selectOption("Primero de Bachillerato");
+    assert.ok(await p.getByLabel("Paralelo").isHidden());
     assert.equal(await p.getByLabel("Carrera de bachillerato", { exact: true }).locator("option").count(), 6);
     await p.getByLabel("Carrera de bachillerato", { exact: true }).selectOption("Química");
     await p.getByRole("button", { name: "Entrar a Cultura Viva" }).click();
@@ -119,9 +121,11 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       localStorage.setItem("cv-registro-entrada-completa", "1");
     });
     await p.goto("https://localhost/compromiso");
-    await p.locator("#commitmentIdentity input[name=autor]").waitFor();
-    assert.equal(await p.locator("#commitmentIdentity input").count(), 1);
-    assert.equal(await p.locator("#commitmentIdentity input").isChecked(), false);
+    await p.locator("#commitmentIdentity strong").waitFor();
+    await p.fill("#pledgeText","Cuidar el agua");
+    assert.match(await p.innerText("#commitmentIdentity"),/Cuidar el agua/);
+    assert.equal(await p.locator("#commitmentIdentity input").count(), 0);
+
     await p.getByRole("button", { name: "Abrir mi perfil" }).click();
     await p.locator(".profile-stats").waitFor();
     assert.match(await p.locator(".profile-role").innerText(), /Octavo/);
@@ -514,7 +518,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       assert.equal(await p.locator(".site-card:visible").count(), 1);
       await p.fill(".topic-search input", "xyzxyz");
       await p.click(".topic-results button");
-      assert.equal(await p.locator(".site-card:visible").count(), 13);
+      assert.equal(await p.locator(".site-card:visible").count(), 14);
       await p.click(".topic-controls button:text-is('Cultura')");
       assert.equal(await p.locator(".site-card:visible").count(), 2);
       await p.click("#hamb");
@@ -565,7 +569,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       assert.equal(await p.locator(".topic-done").count(), 0);
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
       assert.equal(await p.innerText(".nav-login"), "Iniciar sesión con Google");
-      assert.equal(await p.locator(".site-card:visible").count(), 13);
+      assert.equal(await p.locator(".site-card:visible").count(), 14);
       assert.ok((await p.locator("main .icon-card use").count()) > 0);
       console.log(width, "OK");
     }
@@ -576,6 +580,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       });
     });
     await p.goto("https://localhost/aportes");
+    assert.equal(await p.locator("#revision").count(),0);
+    await p.getByText("+ Agregar aporte").click();
     await p.getByLabel("Título del aporte").fill("Guía de biodiversidad");
     await p.getByLabel("Descripción o material escrito").fill("Observa las especies de tu comunidad.");
     await p.locator('input[name="imagen"]').setInputFiles({
@@ -670,6 +676,14 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-batch="pick"]');
     await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"]).cesta===95);
     assert.equal(await p.locator('[data-cell="0"] .chorro').count(),1);
+    await p.evaluate(()=>localStorage["viva/test/jardin"]=JSON.stringify({0:"flor",1:"flor",cesta:120,vendidas:120,ampliacion:9}));
+    await p.reload();
+    await p.click('[data-view="jardin"]');
+    await p.locator('[data-cell="47"]').waitFor();
+    await p.click('[data-deliver]');
+    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"]).pedidos===1);
+    await p.selectOption(".garden-market select","frutas");
+    assert.equal(await p.locator("[data-buy]:visible").count(),6);
     for(const view of ['retos','ranking'])await p.click('[data-view="'+view+'"]');
     await p.click('#hamb');await p.click('.cv-config');
     assert.equal(await p.locator(".preferencias select").count(), 0);
@@ -679,7 +693,14 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(await p.evaluate(()=>localStorage["viva/test/preferencias/noche"]),"true");
     await p.evaluate(()=>window.remoteUpdate("viva/test/preferencias/noche",false));
     assert.equal(await p.locator("html.noche").count(),0);
-    await p.goto("https://localhost/contacto#buzon");
+    await p.goto("https://localhost/admin");
+    await p.click("#social-admin summary");
+    await p.fill("#social-admin [name=youtube]","https://www.youtube.com/@ejemplo");
+    await p.click("#social-admin button");
+    await p.getByText("Canales actualizados en Contacto.").waitFor();
+    await p.goto("https://localhost/contacto");
+    await p.locator('#channels a[href*="@ejemplo"]').waitFor();
+    await p.goto("https://localhost/buzon");
     await p.selectOption("#buzon select","Error");
     await p.fill("#buzon textarea","No carga el material");
     await p.click("#buzon button");
@@ -766,6 +787,13 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.reload();
     await p.locator("#vivi textarea").waitFor();
     assert.equal(await p.locator(".charla .propio").count(),0);
+    await speaker.click();
+    await p.waitForFunction(()=>localStorage["viva/test/preferencias/altavoz"]==="true");
+    await p.reload();
+    await p.waitForSelector('#vivi .altavoz[aria-pressed="true"]');
+    await speaker.click();
+    await p.reload();
+    await p.waitForSelector('#vivi .altavoz[aria-pressed="false"]');
     await p.goto("https://localhost/estilo");
     await p.waitForFunction(()=>localStorage["viva/test/temas/estilo"]==="true");
     assert.equal(await p.getByText("Marcar tema como revisado").count(),0);

@@ -10,6 +10,9 @@ export const precios = {
   manzano: 10,
   naranjo: 10,
   fuente: 15,
+  limonero: 10, cerezo: 15, ciruelo: 15, peral: 10,
+  tulipan: 5, margarita: 5, amapola: 5, hortensia: 10,
+  farol: 10, estanque: 20, refugio: 25, colmena: 20,
 };
 export function actividad(prev, id, answer, d = dia()) {
   const nuevo = !prev.resueltos.includes(id);

@@ -7,9 +7,7 @@ import { guardar } from "./viva-db.js";
 import { login } from "./comunidad.js";
 import {
   collection,
-  deleteDoc,
   doc,
-  getDoc,
   getDocs,
   limit,
   orderBy,
@@ -42,10 +40,10 @@ function entryCard(text, name, photo) {
   if (name) {
     const author = document.createElement("strong");
     author.textContent = name;
-    description.append(author, " se compromete a: ");
+    description.append(author, " ");
   }
   description.append(text);
-  if (name && supportedPhoto(photo)) {
+  if (name) {
     const row = document.createElement("div");
     row.className = "commitment-with-photo";
     row.append(googleAvatar(name, photo, { lazy: true }), description);
@@ -75,64 +73,6 @@ function allowRemoval(card, remove, status, active) {
   card.append(button);
 }
 
-function loadPrivate(root, user, status, active) {
-  const previous = root.querySelector("#previousCommitments");
-  const list = root.querySelector("#privateCommitmentList");
-  const more = root.querySelector("#morePrivateCommitments");
-  if (!user) return;
-  let cursor;
-  let opened = false;
-  async function load() {
-    more.disabled = true;
-    try {
-      const entries = collection(
-        db,
-        "compromisosPersonales",
-        user.uid,
-        "entradas",
-      );
-      const filters = recentCommitments();
-      if (cursor) filters.push(startAfter(cursor));
-      const page = await getDocs(query(entries, ...filters));
-      if (!active()) return;
-      page.forEach((entry) => {
-        const card = entryCard(entry.data().texto);
-        allowRemoval(card, () => deleteDoc(entry.ref), status, active);
-        list.append(card);
-      });
-      cursor = page.docs?.at(-1) || cursor;
-      more.hidden = page.size !== pageSize;
-    } catch {
-      if (active())
-        status.textContent = "No se pudieron cargar los compromisos privados.";
-    } finally {
-      more.disabled = false;
-    }
-  }
-  previous.hidden = false;
-  more.onclick = load;
-  previous.ontoggle = async () => {
-    if (!previous.open || opened || !active()) return;
-    opened = true;
-    await load();
-    try {
-      const legacy = (await getDoc(doc(db, "usuarios", user.uid))).data();
-      if (!active()) return;
-      if (
-        legacy?.compromiso &&
-        legacy.actualizadoEn?.toMillis?.() > commitmentCutoff().getTime()
-      ) {
-        list.append(entryCard(legacy.compromiso));
-      }
-      if (!list.childElementCount)
-        list.textContent = "No hay compromisos privados anteriores.";
-    } catch {
-      // The legacy field does not affect the newer entries.
-    }
-  };
-  if (previous.open) void previous.ontoggle();
-}
-
 export async function showCommitments(root, user, admin, active) {
   const form = root.querySelector("form");
   const identity = root.querySelector("#commitmentIdentity");
@@ -147,19 +87,21 @@ export async function showCommitments(root, user, admin, active) {
   const owned = new Set();
   identity.replaceChildren();
   list.replaceChildren();
-  const label = document.createElement("label");
-  label.className = user ? "commitment-checkbox" : "";
-  const field = document.createElement("input");
-  field.name = "autor";
-  if (user) {
-    field.type = "checkbox";
-    label.append(
-      field,
-      " Mostrar mi nombre y mi foto de perfil si está disponible",
-    );
-    label.hidden = !user.displayName || user.displayName.length > 120;
+  const field = form.elements.texto;
+  field.readOnly=false;
+  let previewName = user?.displayName || "";
+  let previewPhoto = supportedPhoto(user?.photoURL) ? user.photoURL : "";
+  if(user) {
+    const preview = entryCard("",user.displayName || "Mi cuenta",user.photoURL);
+    const message = document.createElement("span");
+    preview.querySelector("p").append(message);
+    identity.append(preview);
+    field.oninput=()=>{
+      root.querySelector("#pledgeCount").textContent=field.value.length+" / 500";
+      message.textContent=field.value.trim() || "Tu acción aparecerá aquí.";
+    };
+    field.oninput();
   }
-  identity.append(label);
   status.textContent = "";
   form.hidden = !user;
   root.querySelector(".login-compromiso")?.remove();
@@ -244,19 +186,23 @@ export async function showCommitments(root, user, admin, active) {
       return;
     }
     submit.disabled = true;
+    field.readOnly=true;
     status.textContent = "Publicando…";
     try {
-      let name = "";
-      let photo = "";
-      if (user && !label.hidden && field.checked) {
-        const { claims } = await user.getIdTokenResult();
-        name = claims.name || "";
-        if (supportedPhoto(claims.picture)) photo = claims.picture;
-        if (!name || name.length > 120) {
-          status.textContent =
-            "Tu cuenta no tiene un nombre público disponible. Puedes publicar solo el texto.";
-          return;
-        }
+      const {claims} = await user.getIdTokenResult();
+      if (!active()) return;
+      const name=claims.name || "";
+      const photo=supportedPhoto(claims.picture) ? claims.picture : "";
+      if (!name || name.length>120) {
+        status.textContent="No se pudo confirmar tu nombre. Vuelve a iniciar sesión.";
+        return;
+      }
+      if (name!==previewName || photo!==previewPhoto) {
+        previewName=name; previewPhoto=photo;
+        identity.querySelector("strong").textContent=name;
+        identity.querySelector(".cv-avatar").replaceWith(googleAvatar(name,photo));
+        status.textContent="Tu perfil cambió. Revisa la vista previa antes de publicar.";
+        return;
       }
       await ownership;
       if (!active()) return;
@@ -285,6 +231,7 @@ export async function showCommitments(root, user, admin, active) {
       card.dataset.id = ref.id;
       list.prepend(card);
       form.reset();
+      field.oninput();
       status.textContent = "Compromiso publicado.";
     } catch (error) {
       if (!active()) return;
@@ -293,9 +240,9 @@ export async function showCommitments(root, user, admin, active) {
           ? "No se pudo publicar. Si acabas de publicar otro compromiso, espera 30 segundos."
           : "No se pudo publicar el compromiso. Revisa tu conexión y vuelve a intentarlo.";
     } finally {
-      if (active()) submit.disabled = false;
+      if (active()) {submit.disabled = false;field.readOnly=false;}
     }
   };
-  loadPrivate(root, user, status, active);
+
   await load();
 }

@@ -144,6 +144,12 @@ export async function resumen(box, user, course, p, catalog) {
      "terreno",
    ],
    [week / 5, 5, "🚀", "Impulso", "aciertos esta semana"],
+   ...[[10,"🎯","Buena puntería"],[25,"📖","Lector constante"],[50,"🧠","Mente curiosa"],[100,"💯","Centenario"],[200,"🔭","Gran explorador"],[300,"🎓","Academia Viva"]].map(([goal,icon,label])=>[p.resueltos?.length||0,goal,icon,label,"aciertos"]),
+   [r.mejor,14,"☀️","Dos semanas","días seguidos"],
+   [r.mejor,30,"🌙","Un mes de práctica","días seguidos"],
+   [week/5,15,"⚡","Semana intensa","aciertos esta semana"],
+   [p.rango||0,5,"🎖️","Coleccionista","niveles de título"],
+   [p.rango||0,15,"💎","Prisma","niveles de título"],
    [done, bank.length, "🏆", "Curso completo", "ejercicios"],
  ]
    .map(
@@ -193,6 +199,17 @@ export async function resumen(box, user, course, p, catalog) {
         (35 * read) / count +
         (extra.compromiso ? 5 : 0),
     );
+    for(const [value,goal,icon,label] of [
+      [read,5,"🧭","En ruta"],[read,13,"📚","Temas al día"],[extra.compromiso?1:0,1,"🤝","Mi palabra"],
+      [extra.jardin?.cesta||0,10,"🌻","Floración"],[extra.jardin?.cesta||0,50,"🍓","Gran cosecha"],
+      [extra.jardin?.ampliacion||0,6,"🏡","Valle completo"]
+    ]){
+      const tile=document.createElement("span");
+      const unlocked=value>=goal;
+      tile.className=unlocked?"hecho":"";
+      tile.innerHTML=`<b aria-hidden="true">${icon}</b><strong>${label}</strong><small>${unlocked?"✓ Conseguida":Number(value)+" / "+goal}</small><progress aria-label="${label}" value="${Math.min(value,goal)}" max="${goal}"></progress>`;
+      box.querySelector(".insignias")?.append(tile);
+    }
     meter.innerHTML = `<h3>Progreso general · ${percent}%</h3><progress max="100" value="${percent}"></progress><p>Temas ${read}/${count} · Compromiso ${extra.compromiso ? "✓" : "pendiente"}</p><small>Ejercicios 60 % · Temas 35 % · Compromiso 5 %</small>`;
   } catch {
     meter.textContent = "No se pudo consultar el progreso general.";

@@ -6,23 +6,20 @@
 <nav id="siteNav" aria-label="Principal"><a href="/">Inicio</a><a href="/valores.html">Valores</a><a href="/uniforme.html">Uniforme</a><a href="/festividades.html">Festividades</a><a href="/reciclaje.html">Reciclaje</a><a href="/convivencia.html">Convivencia</a><a href="/recursos.html">Recursos</a></nav>
 <div class="header-actions"></div></header>
 <main id="main"><section class="page-hero cv-section-hero"><div class="wrap"><p class="eyebrow">UNA ACCIÓN A LA VEZ</p><h1>Mi compromiso Cultura Viva</h1><p>Piensa en una acción realista que puedas mantener para ayudar a tu aula, familia o comunidad.</p><img class="cv-section-image" src="/assets/secciones/compromiso.webp" width="384" height="341" alt=""></div></section><section class="section wrap" id="commitments">
-  <h2>Comparte un compromiso</h2>
-  <p>Escribe una acción para tu curso o tu comunidad. Tu compromiso será público durante siete días. Puedes compartir solo el texto. Si decides firmar, se mostrarán tu nombre y tu foto de perfil si está disponible.</p>
+  <section class="pledge-box">
+  <p class="eyebrow">DE LA IDEA A LA ACCIÓN</p><h2>Esta semana me comprometo a…</h2>
   <form class="form" id="pledgeForm" hidden>
-    <label for="pledgeText">Mi nuevo compromiso</label>
-    <textarea id="pledgeText" name="texto" maxlength="500" rows="4" placeholder="Esta semana ayudaré a…" required></textarea>
+    <label for="pledgeText">Escribe una acción concreta</label>
+    <textarea id="pledgeText" name="texto" maxlength="500" rows="4" placeholder="Invitar a jugar a quien esté solo en el recreo…" required></textarea>
+    <small id="pledgeCount">0 / 500</small>
+    <p>Así aparecerá tu compromiso en el muro de la comunidad durante siete días.</p>
     <div id="commitmentIdentity"></div>
     <button type="submit" class="btn">Publicar compromiso</button>
   </form>
-  <p id="pledgeStatus" role="status"></p>
-  <h2>Compromisos de la comunidad</h2>
+  <p id="pledgeStatus" role="status"></p></section>
+  <section class="pledge-wall"><h2>Muro de la comunidad</h2>
   <div id="commitmentList"></div>
-  <button type="button" id="moreCommitments" class="auth-button" hidden>Cargar más compromisos</button>
-  <details id="previousCommitments" hidden>
-    <summary>Mis compromisos privados anteriores</summary>
-    <div id="privateCommitmentList"></div>
-    <button type="button" id="morePrivateCommitments" class="auth-button" hidden>Cargar más</button>
-  </details>
+  <button type="button" id="moreCommitments" class="auth-button" hidden>Cargar más compromisos</button></section>
 </section></main>
 <footer class="cv-footer">
   <div class="cv-footer-inner">

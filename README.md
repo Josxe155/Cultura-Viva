@@ -15,9 +15,9 @@
 
 | Sección | Qué puedes hacer |
 | --- | --- |
-| 🌎 [Temas](https://cultura-viva-ec.web.app/#temas) | Filtra contenidos sobre escuela, cultura, ambiente y prevención. Hay videos de YouTube y los temas se marcan al abrirlos con una cuenta. |
-| 🎯 [Aula de práctica](https://cultura-viva-ec.web.app/aula) | Resuelve ejercicios por asignatura y dificultad, gana Puntos Viva y desbloquea títulos. |
-| 💬 [Compromisos](https://cultura-viva-ec.web.app/compromiso) | Publica una acción durante siete días. Puedes firmarla con tu nombre y tu foto de Google si está disponible. |
+| 🌎 [Temas](https://cultura-viva-ec.web.app/#temas) | Explora 13 temas con guías prácticas y una biblioteca docente independiente. Filtra contenidos sobre escuela, cultura, ambiente y prevención. Hay videos de YouTube y los temas se marcan al abrirlos con una cuenta. |
+| 🎯 [Aula de práctica](https://cultura-viva-ec.web.app/aula) | Practica con 787 ejercicios distribuidos en 16 asignaturas y seis cursos, gana Puntos Viva y desbloquea títulos. |
+| 💬 [Compromisos](https://cultura-viva-ec.web.app/compromiso) | Publica una acción durante siete días. Revisa el texto, tu nombre y tu foto de perfil antes de publicar. Las entradas privadas antiguas no se convierten en publicaciones. |
 | 🧑‍🏫 [Aportes de docentes](public/aportes.html) | Comparte imágenes, textos, videos por enlace y otros recursos. Cada aporte pasa por revisión antes de publicarse con su autor. |
 | 🛠️ [Administración](https://cultura-viva-ec.web.app/admin) | Consulta las cuentas registradas, busca por correo, filtra solicitudes y revisa los aportes pendientes. |
 
@@ -46,16 +46,18 @@ Cada acierto se acredita una vez por cuenta. Los errores consumen vidas y, al pe
 
 Ganas cinco Puntos Viva al resolver un ejercicio nuevo. El primer acierto de cada día, incluso en un repaso, mantiene la racha en horario de Ecuador continental. Si faltaste ayer y practicaste anteayer, puedes usar una de tus tres recuperaciones en el perfil. Los retos cambian cada lunes y el cálculo de las rachas usa los últimos 400 registros de actividad.
 
-- [Jardín virtual](https://cultura-viva-ec.web.app/aula) · Compra el terreno por 15 puntos y la azada por 5. Prepara una parcela, planta una semilla y riégala dos veces. Cosecha las plantas con estrella. A las dos cosechas aparecen mariposas, a las cinco puedes regar todo y a las diez llegan las luciérnagas. Las compras son permanentes. Firestore valida las compras con Puntos Viva. Realtime Database guarda el terreno y la cesta por cuenta. Cada cosecha se vende por dos fichas del jardín. Puedes pasar de 12 a 36 parcelas en seis ampliaciones de 4. Cuestan 6, 12, 16, 20, 24 y 30 fichas. Desbloqueas fresas, calabazas y lavanda a las 3, 8 y 15 cosechas. Puedes cosechar en grupo a las 12, sembrar en grupo a las 20 y preparar toda la tierra vacía a las 30. Las fichas no afectan al ranking.
+- [Jardín virtual](https://cultura-viva-ec.web.app/aula) · Compra el terreno por 15 puntos y la azada por 5. Prepara una parcela, planta una semilla y riégala dos veces. Cosecha las plantas con estrella. A las dos cosechas aparecen mariposas, a las cinco puedes regar todo y a las diez llegan las luciérnagas. Las compras son permanentes. Firestore valida las compras con Puntos Viva. Realtime Database guarda el terreno y la cesta por cuenta. Cada cosecha se vende por dos fichas del jardín. Puedes pasar de 12 a 48 parcelas en nueve ampliaciones de 4. Cuestan 6, 12, 16, 20, 24, 30, 34, 38 y 42 fichas. Entrega pedidos desde las parcelas maduras para recibir 6 fichas extra. La tienda ofrece 17 artículos reutilizables. Desbloqueas fresas, calabazas y lavanda a las 3, 8 y 15 cosechas. Puedes cosechar en grupo a las 12, sembrar en grupo a las 20 y preparar toda la tierra vacía a las 30. Las fichas no afectan al ranking.
 - **Ranking voluntario** · Al participar compartes el nombre y la foto de Google con otros usuarios registrados. El ranking muestra hasta 30 participantes por puntos ganados. La semana comienza el lunes y las compras no reducen la clasificación.
-- **Perfil** · El progreso combina ejercicios del curso (60 %), temas visitados (35 %) y la publicación de un compromiso (5 %). El buzón de Contacto permite guardar una sugerencia por cuenta y actualizarla.
-- **Docentes** · Si ya elegiste otro perfil, solicita verificación en Aportes de docentes. El equipo revisa estas solicitudes en Aportes → Revisión administrativa. Los registros docentes iniciales se aprueban desde Administración escolar.
+- **Perfil** · El progreso combina ejercicios del curso (60 %), temas visitados (35 %) y la publicación de un compromiso (5 %). El [buzón de sugerencias](https://cultura-viva-ec.web.app/buzon) permite guardar una sugerencia por cuenta y actualizarla.
+- **Docentes** · Elige Docente durante el registro y completa tu nombre y función. Cuando se apruebe tu ficha, usa **Agregar aporte** en la biblioteca. En Administración escolar se verifican las cuentas y se revisan los materiales antes de publicarlos.
+- **Paralelos** · Octavo, Noveno y Décimo permiten elegir A, B o C. Cada curso mantiene su selección independiente y se puede actualizar en el perfil.
+- **Contacto** · En Administración escolar abre **Contacto y redes sociales**. Guarda el correo y las direcciones HTTPS oficiales. Solo se muestran campos completos en [Contacto](https://cultura-viva-ec.web.app/contacto). Para retirar un canal, vacía su campo y guarda.
 
 ### 💚 Vivi y bienestar
 
 Abre el [chat de Vivi](https://cultura-viva-ec.web.app/vivi) desde el menú principal. Los recursos de apoyo humano están en [Bienestar y autoestima](https://cultura-viva-ec.web.app/bienestar#ayuda). En Configuración puedes silenciar Vivi o el jardín, reducir las animaciones y aumentar el texto en el dispositivo.
 
-**Lectura en voz alta** · El altavoz a la izquierda de la papelera lee la última respuesta de Vivi y las siguientes. Vuelve a pulsarlo para detener la voz. La lectura empieza desactivada al abrir la página. Se sintetiza en el dispositivo mediante [SVOX Pico](public/vendor/pico/NOTICE.txt) y una voz en español con el ritmo Ágil y variaciones de entonación según la emoción. El motor y los datos de voz se cargan desde el sitio al activar el altavoz, sin enviar el texto a un servicio de voz.
+**Lectura en voz alta** · El altavoz a la izquierda de la papelera lee la última respuesta de Vivi y las siguientes. Vuelve a pulsarlo para detener la voz. La preferencia se conserva en el navegador y se sincroniza con la cuenta. Algunos navegadores esperan una interacción antes de reproducir audio. Se sintetiza en el dispositivo mediante [SVOX Pico](public/vendor/pico/NOTICE.txt) y una voz en español con el ritmo Ágil y variaciones de entonación según la emoción. El motor y los datos de voz se cargan desde el sitio al activar el altavoz, sin enviar el texto a un servicio de voz.
 
 Vivi conversa directamente desde el navegador sin un proceso propio. El navegador envía la pregunta y hasta 16 mensajes anteriores a Groq. Si falla, intenta la misma consulta con OpenRouter. Conserva hasta 40 mensajes por cuenta en el almacenamiento local. Usa la papelera al terminar si compartes el dispositivo, ya que cerrar sesión no borra el texto guardado. Los servicios externos pueden conservar las consultas según sus políticas.
 
@@ -65,7 +67,7 @@ Ejecuta `node tests/vivi.cjs` para probar el cambio de proveedor sin consumir cu
 
 ### 🔄 Sincronización y consumo
 
-Realtime Database guarda el modo oscuro y una referencia privada de participación en el ranking en `viva/{uid}/preferencias`. Si la cuenta no participa, los aciertos siguientes omiten la consulta del ranking. Si falta la referencia, el Aula comprueba el registro en Firestore. Solo una inscripción existente permite actualizar la puntuación pública. Los saldos y las compras siguen protegidos por las transacciones de Firestore.
+Realtime Database guarda la activación del altavoz, el modo oscuro y una referencia privada de participación en el ranking en `viva/{uid}/preferencias`. Si la cuenta no participa, los aciertos siguientes omiten la consulta del ranking. Si falta la referencia, el Aula comprueba el registro en Firestore. Solo una inscripción existente permite actualizar la puntuación pública. Los saldos y las compras siguen protegidos por las transacciones de Firestore.
 
 La pestaña reutiliza durante cinco minutos el menú y los diseños públicos. Las cuentas administradoras consultan la versión actual. Los datos privados quedan fuera de esta caché.
 

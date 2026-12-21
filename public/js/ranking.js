@@ -34,7 +34,7 @@ export async function ranking(panel, user, weekly = true) {
   }
   panel.insertAdjacentHTML(
     "beforeend",
-    `<div class="utensilios"><button aria-pressed="${weekly}">Esta semana</button><button aria-pressed="${!weekly}">Histórico</button></div><p>Puntos ganados, sin descontar compras.</p><ol class="podio"></ol><p role="status">Consultando posiciones…</p><p>Participar muestra tu nombre y foto a otras cuentas. Puedes retirarte.</p><button class="btn" hidden></button>`,
+    `<div class="utensilios rank-tabs"><button aria-pressed="${weekly}">Esta semana</button><button aria-pressed="${!weekly}">Histórico</button></div><p>Puntos ganados, sin descontar compras.</p><ol class="podio"></ol><p role="status">Consultando posiciones…</p><p>Participar muestra tu nombre y foto a otras cuentas. Puedes retirarte.</p><button class="btn" hidden></button>`,
   );
   const [week, total, toggle] = panel.querySelectorAll("button");
   week.onclick = () => ranking(panel, user, true);
@@ -93,6 +93,12 @@ export async function ranking(panel, user, weekly = true) {
         img.src = data.foto;
         li.firstChild.after(img);
       }
+      if(!li.querySelector("img")){
+        const avatar=document.createElement("i");
+        avatar.textContent=(data.nombre || "?").slice(0,1);
+        li.firstChild.after(avatar);
+      }
+      if(row.id===user.uid)li.classList.add("my-rank");
       list.append(li);
       n++;
     });

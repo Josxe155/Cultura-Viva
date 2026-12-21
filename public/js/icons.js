@@ -18,6 +18,7 @@ const routeIcons = {
   "/areas": "school",
   "/aula": "aula",
   "/compromiso": "compromiso",
+  "/buzon": "mail",
   "/contacto": "mail",
   "/admin": "settings",
   "/edicion": "pencil",

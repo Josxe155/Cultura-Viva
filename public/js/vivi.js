@@ -101,7 +101,7 @@ export async function iniciar(user, active) {
     log,
     "¡Hola! Soy Vivi 🌿 Puedo ayudarte con Cultura Viva o escucharte si necesitas hablar. ¿Qué tienes en mente?",
   );
-  const speech = lectorVivi(root);
+  const speech = lectorVivi(root,user);
   const suggestions = root.querySelector(".sugeridas");
   if (!user) {
     suggestions.remove();

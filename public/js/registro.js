@@ -89,6 +89,7 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
   } else {
     form.innerHTML = `<label>Curso<select name="curso" aria-label="Curso" required><option value="">Elige tu curso</option>
       ${schoolCourses.map(({ name }) => `<option>${name}</option>`).join("")}</select></label>
+      <label hidden>Paralelo<select name="paralelo"><option value="">Sin asignar</option><option>A</option><option>B</option><option>C</option></select></label>
       <label hidden>Carrera de bachillerato<select name="especialidad" aria-label="Carrera de bachillerato"><option value="">Elige tu carrera</option>
       ${specialties.map((name) => `<option>${name}</option>`).join("")}</select></label>`;
     const grade = form.elements.curso;
@@ -101,7 +102,12 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
     grade.value = fieldsFrom?.curso || "";
     if (grade.selectedIndex < 0) grade.value = "";
     specialty.value = fieldsFrom?.especialidad || "";
+    const parallel = form.elements.paralelo;
+    const saved = {...fieldsFrom?.paralelos};
+    parallel.onchange=()=>{ saved[grade.value]=parallel.value; };
     const updateGrade = () => {
+      parallel.disabled=parallel.parentElement.hidden=!["Octavo","Noveno","Décimo"].includes(grade.value);
+      parallel.value=saved[grade.value] || "";
       const bachillerato = grade.value.endsWith("Bachillerato");
       specialty.parentElement.hidden = !bachillerato;
       specialty.required = bachillerato;
@@ -140,6 +146,8 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
   form.onsubmit = async (event) => {
     event.preventDefault();
     const fields = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
+    if (fields.paralelo) fields.paralelos={...fieldsFrom?.paralelos,[fields.curso]:fields.paralelo};
+    delete fields.paralelo;
     if (fields.edadInicial) {
       fields.edadInicial = Number(fields.edadInicial);
     }
@@ -228,7 +236,7 @@ export function renderRegistry(root, active, { group, email, onReview }) {
           const details = append(card, "dl");
           details.className = "school-details";
           for (const [label, value, icon] of role === "estudiante"
-            ? [["Curso", course, gradeIcons[course] || "aula"],
+            ? [["Curso", [course,data.paralelos?.[course]].filter(Boolean).join(" · "), gradeIcons[course] || "aula"],
               ["Carrera", canChooseCareer(data) && (data.carrera || data.especialidad),
                 specialtyIcons[data.carrera || data.especialidad] || "book-open"]]
             : [["Nombre declarado", data.nombre], ["Función", data.funcion, staffIcon(data.funcion)]]) {

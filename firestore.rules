@@ -94,9 +94,15 @@ service cloud.firestore {
           || (data.edadInicial is int && data.edadInicial >= 5 && data.edadInicial <= 110
             && data.edadRegistradaEn == request.time);
       }
+      function validGroups(data) {
+        let groups=data.get('paralelos',{});
+        return groups is map && groups.keys().hasOnly(['Octavo','Noveno','Décimo'])
+          && groups.values().hasOnly(['A','B','C']);
+      }
       function student(data) {
         return data.rol == 'estudiante' && data.estado == 'activo'
-          && data.keys().hasOnly(['nombreCuenta','correo','foto','rol','estado','curso','especialidad','edadInicial','edadRegistradaEn'])
+          && data.keys().hasOnly(['nombreCuenta','correo','foto','rol','estado','curso','especialidad','edadInicial','edadRegistradaEn','paralelos'])
+          && validGroups(data)
           && validAge(data)
           && ((data.curso in ['Bachillerato terminado','Primero','Segundo','Tercero','Cuarto','Quinto','Sexto','Séptimo','Octavo','Noveno','Décimo'] && data.especialidad == '')
             || (data.curso in ['Primero de Bachillerato','Segundo de Bachillerato','Tercero de Bachillerato']
@@ -119,6 +125,9 @@ service cloud.firestore {
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['foto'])
           && validPhoto(request.resource.data.foto))
         || validCareerChange()
+        || (isOwner(uid) && googleVerified() && resource.data.rol=='estudiante'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['paralelos'])
+          && validGroups(request.resource.data))
         || (validOwner(request.resource.data)
         && ((student(request.resource.data) && !resource.data.keys().hasAny(['edadRegistradaEn']))
           || (teacher(request.resource.data)
@@ -143,14 +152,13 @@ service cloud.firestore {
 
     match /compromisosPublicos/{id} {
       function validName(name) {
-        return name == '' || (textField(name, 120)
-          && (!googleVerified() || name == request.auth.token.get('name', '')));
+        return textField(name,120) && name == request.auth.token.get('name','');
       }
       function validPublicPhoto(data) {
-        return !('foto' in data) || (googleVerified() && data.nombre != ''
-          && data.foto is string && data.foto.size() <= 2048
-          && data.foto == request.auth.token.get('picture', '')
-          && data.foto.matches('https://([a-zA-Z0-9-]+[.])*googleusercontent[.]com/[^\\s]+'));
+        let url = request.auth.token.get('picture','');
+        let available = url is string && url.size() <= 2048
+          && url.matches('https://([a-zA-Z0-9-]+[.])*googleusercontent[.]com/[^\\s]+');
+        return available ? data.foto == url : !('foto' in data);
       }
       allow read: if true;
       allow create: if commitmentAccount()
@@ -195,12 +203,7 @@ service cloud.firestore {
     match /solicitudesDocentes/{uid} {
       allow get: if isOwner(uid) || isAdmin();
       allow list: if isAdmin();
-      allow create, update: if isOwner(uid) && googleVerified()
-        && (!exists(/databases/$(database)/documents/solicitudesDocentes/$(uid)) || resource.data.estado == 'rechazado')
-        && request.resource.data.keys().hasOnly(['nombre','funcion','estado','correo'])
-        && request.resource.data.estado == 'pendiente'
-        && request.resource.data.correo == request.auth.token.email
-        && textField(request.resource.data.nombre,120) && textField(request.resource.data.funcion,120);
+      // Solo se procesan las solicitudes que ya existían al migrar al registro escolar.
       allow update: if isAdmin() && resource.data.estado == 'pendiente'
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
         && request.resource.data.estado in ['aprobado','rechazado'];
@@ -330,6 +333,11 @@ service cloud.firestore {
       allow read: if googleVerified();
       allow create, update: if isOwner(uid) && googleVerified() && validScore(request.resource.data);
       allow delete: if isOwner(uid);
+    }
+    match /canales/oficiales {
+      allow get: if true;
+      allow create, update: if isAdmin() && request.resource.data.keys().hasOnly(
+        ['correo','youtube','facebook','instagram','tiktok','whatsapp','telegram','x','threads','linkedin','pinterest','discord','twitch','snapchat','bluesky','web']);
     }
     match /buzon/{uid} {
       allow get: if isOwner(uid) || isAdmin();
@@ -485,7 +493,79 @@ service cloud.firestore {
           "mat-tercero-bgu-2-3": "11.1",
           "mat-tercero-bgu-2-4": "11.6",
           "mat-tercero-bgu-2-5": "12",
-          "mat-tercero-bgu-2-6": "12.3"
+          "mat-tercero-bgu-2-6": "12.3",
+          "mat-practica-0-0": "5",
+          "mat-practica-0-1": "10",
+          "mat-practica-0-2": "17",
+          "mat-practica-0-3": "26",
+          "mat-practica-0-4": "37",
+          "mat-practica-0-5": "50",
+          "mat-practica-0-6": "65",
+          "mat-practica-0-7": "82",
+          "mat-practica-0-8": "101",
+          "mat-practica-0-9": "122",
+          "mat-practica-0-10": "145",
+          "mat-practica-0-11": "170",
+          "mat-practica-1-0": "3",
+          "mat-practica-1-1": "4",
+          "mat-practica-1-2": "5",
+          "mat-practica-1-3": "6",
+          "mat-practica-1-4": "7",
+          "mat-practica-1-5": "8",
+          "mat-practica-1-6": "9",
+          "mat-practica-1-7": "10",
+          "mat-practica-1-8": "11",
+          "mat-practica-1-9": "12",
+          "mat-practica-1-10": "13",
+          "mat-practica-1-11": "14",
+          "mat-practica-2-0": "10",
+          "mat-practica-2-1": "15",
+          "mat-practica-2-2": "20",
+          "mat-practica-2-3": "25",
+          "mat-practica-2-4": "30",
+          "mat-practica-2-5": "35",
+          "mat-practica-2-6": "40",
+          "mat-practica-2-7": "45",
+          "mat-practica-2-8": "50",
+          "mat-practica-2-9": "55",
+          "mat-practica-2-10": "60",
+          "mat-practica-2-11": "65",
+          "mat-practica-3-0": "19",
+          "mat-practica-3-1": "28",
+          "mat-practica-3-2": "37",
+          "mat-practica-3-3": "46",
+          "mat-practica-3-4": "55",
+          "mat-practica-3-5": "64",
+          "mat-practica-3-6": "73",
+          "mat-practica-3-7": "82",
+          "mat-practica-3-8": "91",
+          "mat-practica-3-9": "100",
+          "mat-practica-3-10": "109",
+          "mat-practica-3-11": "118",
+          "mat-practica-4-0": "8",
+          "mat-practica-4-1": "12",
+          "mat-practica-4-2": "16",
+          "mat-practica-4-3": "20",
+          "mat-practica-4-4": "24",
+          "mat-practica-4-5": "28",
+          "mat-practica-4-6": "32",
+          "mat-practica-4-7": "36",
+          "mat-practica-4-8": "40",
+          "mat-practica-4-9": "44",
+          "mat-practica-4-10": "48",
+          "mat-practica-4-11": "52",
+          "mat-practica-5-0": "11",
+          "mat-practica-5-1": "16",
+          "mat-practica-5-2": "21",
+          "mat-practica-5-3": "26",
+          "mat-practica-5-4": "31",
+          "mat-practica-5-5": "36",
+          "mat-practica-5-6": "41",
+          "mat-practica-5-7": "46",
+          "mat-practica-5-8": "51",
+          "mat-practica-5-9": "56",
+          "mat-practica-5-10": "61",
+          "mat-practica-5-11": "66"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -502,7 +582,31 @@ service cloud.firestore {
           "eng-invite": "Yes, I’d love to.",
           "eng-transit": "Q|W|L",
           "eng-condition": "will play",
-          "eng-inference": "Ana thought it might rain."
+          "eng-inference": "Ana thought it might rain.",
+          "eng-taller-0-0": "Pedir prestado",
+          "eng-taller-0-1": "Prestar a alguien",
+          "eng-taller-0-2": "Asistir a un evento",
+          "eng-taller-0-3": "Estar de acuerdo",
+          "eng-taller-0-4": "Lograr una meta",
+          "eng-taller-0-5": "Evitar",
+          "eng-taller-0-6": "Elegir",
+          "eng-taller-0-7": "Mejorar",
+          "eng-taller-0-8": "Explicar",
+          "eng-taller-0-9": "Compartir",
+          "eng-taller-0-10": "Olvidar",
+          "eng-taller-0-11": "Recordar",
+          "eng-taller-1-0": "Borrow",
+          "eng-taller-1-1": "Lend",
+          "eng-taller-1-2": "Attend",
+          "eng-taller-1-3": "Agree",
+          "eng-taller-1-4": "Achieve",
+          "eng-taller-1-5": "Avoid",
+          "eng-taller-1-6": "Choose",
+          "eng-taller-1-7": "Improve",
+          "eng-taller-1-8": "Explain",
+          "eng-taller-1-9": "Share",
+          "eng-taller-1-10": "Forget",
+          "eng-taller-1-11": "Remember"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -530,7 +634,23 @@ service cloud.firestore {
           "len-orden": "T|R|E",
           "len-resumen": "Los hechos principales",
           "len-fuente": "La fuente, el periodo medido y las cifras de ambos periodos",
-          "len-implicito": "El gesto pidió atención"
+          "len-implicito": "El gesto pidió atención",
+          "len-taller-0-0": "Te llamé un millón de veces",
+          "len-taller-0-1": "El reloj me regañaba",
+          "len-taller-0-2": "El río brillaba como un espejo",
+          "len-taller-0-3": "Se oyó un clic",
+          "len-taller-0-4": "Aquí sueño, aquí vivo, aquí aprendo",
+          "len-taller-0-5": "Tus ojos son dos luceros",
+          "len-taller-0-6": "Guardó mapas, reglas, lápices y libros",
+          "len-taller-0-7": "Escuchó un sonido azul",
+          "len-taller-1-0": "Hipérbole",
+          "len-taller-1-1": "Personificación",
+          "len-taller-1-2": "Símil",
+          "len-taller-1-3": "Onomatopeya",
+          "len-taller-1-4": "Anáfora",
+          "len-taller-1-5": "Metáfora",
+          "len-taller-1-6": "Enumeración",
+          "len-taller-1-7": "Sinestesia"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -557,7 +677,27 @@ service cloud.firestore {
           "nat-cadena": "H|C|Z",
           "nat-datos": "La cantidad de agua",
           "nat-contaminacion": "Medir agua y peces en varios puntos y repetir en distintas fechas",
-          "nat-sostenible": "Litros de agua por kilogramo cosechado antes y después"
+          "nat-sostenible": "Litros de agua por kilogramo cosechado antes y después",
+          "nat-taller-0-0": "Aparecen gotas en el exterior de un vaso frío",
+          "nat-taller-0-1": "La ropa mojada se seca al sol",
+          "nat-taller-0-2": "Un cubo de hielo se vuelve líquido",
+          "nat-taller-0-3": "La cera líquida se endurece al enfriarse",
+          "nat-taller-0-4": "El hielo seco pasa directamente a gas",
+          "nat-taller-0-5": "Un papel retiene el café molido y deja pasar el agua",
+          "nat-taller-0-6": "Tras reposar se separan el aceite y el agua por capas",
+          "nat-taller-0-7": "Un imán retira hierro de la arena",
+          "nat-taller-0-8": "Una malla separa piedras de la arena seca",
+          "nat-taller-0-9": "Se recupera agua pura al hervir agua salada y enfriar el vapor",
+          "nat-taller-1-0": "Condensación",
+          "nat-taller-1-1": "Evaporación",
+          "nat-taller-1-2": "Fusión",
+          "nat-taller-1-3": "Solidificación",
+          "nat-taller-1-4": "Sublimación",
+          "nat-taller-1-5": "Filtración",
+          "nat-taller-1-6": "Decantación",
+          "nat-taller-1-7": "Imantación",
+          "nat-taller-1-8": "Tamizado",
+          "nat-taller-1-9": "Destilación"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -584,7 +724,27 @@ service cloud.firestore {
           "soc-censo": "Datos de población y vivienda",
           "soc-participa": "P|A|S",
           "soc-barrios": "Habitantes y distancia a las bibliotecas de cada barrio",
-          "soc-encuesta": "Sus resultados no representan necesariamente a todo el cantón"
+          "soc-encuesta": "Sus resultados no representan necesariamente a todo el cantón",
+          "soc-taller-0-0": "Recuento de la población y sus viviendas",
+          "soc-taller-0-1": "Salida de personas de su país para residir en otro",
+          "soc-taller-0-2": "Llegada de personas de otro país para establecerse",
+          "soc-taller-0-3": "Crecimiento de la proporción de población en ciudades",
+          "soc-taller-0-4": "Diálogo entre culturas con igualdad y respeto",
+          "soc-taller-0-5": "Tradiciones orales transmitidas entre generaciones",
+          "soc-taller-0-6": "Venta de cacao a otro país",
+          "soc-taller-0-7": "Compra de maquinaria en el extranjero",
+          "soc-taller-0-8": "Aumento general sostenido de los precios",
+          "soc-taller-0-9": "Habitantes por kilómetro cuadrado",
+          "soc-taller-1-0": "Censo",
+          "soc-taller-1-1": "Emigración",
+          "soc-taller-1-2": "Inmigración",
+          "soc-taller-1-3": "Urbanización",
+          "soc-taller-1-4": "Interculturalidad",
+          "soc-taller-1-5": "Patrimonio inmaterial",
+          "soc-taller-1-6": "Exportación",
+          "soc-taller-1-7": "Importación",
+          "soc-taller-1-8": "Inflación",
+          "soc-taller-1-9": "Densidad demográfica"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -611,7 +771,31 @@ service cloud.firestore {
           "his-linea": "A|B|C",
           "his-dato": "Su fecha, autoría y contexto",
           "his-voces": "Comparas ese informe con testimonios y otras fuentes de la época",
-          "his-cambio": "Comparas la misma práctica en ambos periodos y documentas qué se mantiene y qué cambia"
+          "his-cambio": "Comparas la misma práctica en ambos periodos y documentas qué se mantiene y qué cambia",
+          "his-taller-0-0": "Primer viaje de Colón al Caribe",
+          "his-taller-0-1": "Fundación española de San Francisco de Quito",
+          "his-taller-0-2": "Primera Junta de Gobierno de Quito del 10 de agosto",
+          "his-taller-0-3": "Independencia de Guayaquil el 9 de octubre",
+          "his-taller-0-4": "Batalla de Pichincha",
+          "his-taller-0-5": "Primera Constitución de Ecuador en Riobamba",
+          "his-taller-0-6": "Inicio de la Revolución Liberal liderada por Eloy Alfaro",
+          "his-taller-0-7": "Llegada del ferrocarril a Quito desde la Costa",
+          "his-taller-0-8": "Matilde Hidalgo vota en Loja",
+          "his-taller-0-9": "Retorno a la democracia con Jaime Roldós",
+          "his-taller-0-10": "Adopción del dólar en Ecuador",
+          "his-taller-0-11": "Aprobación de la Constitución de Montecristi",
+          "his-taller-1-0": "1492",
+          "his-taller-1-1": "1534",
+          "his-taller-1-2": "1809",
+          "his-taller-1-3": "1820",
+          "his-taller-1-4": "1822",
+          "his-taller-1-5": "1830",
+          "his-taller-1-6": "1895",
+          "his-taller-1-7": "1908",
+          "his-taller-1-8": "1924",
+          "his-taller-1-9": "1979",
+          "his-taller-1-10": "2000",
+          "his-taller-1-11": "2008"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -638,7 +822,27 @@ service cloud.firestore {
           "geo-distancia": "35",
           "geo-relieve": "Una pendiente pronunciada",
           "geo-escala-area": "72",
-          "geo-acceso": "Un mapa de zonas inundables, rutas y refugios"
+          "geo-acceso": "Un mapa de zonas inundables, rutas y refugios",
+          "geo-taller-0-0": "Conjunto de islas próximas",
+          "geo-taller-0-1": "Franja estrecha de tierra que une dos grandes masas terrestres",
+          "geo-taller-0-2": "Territorio rodeado de agua salvo por su unión al continente",
+          "geo-taller-0-3": "Paso natural angosto de agua entre dos tierras",
+          "geo-taller-0-4": "Depósito de sedimentos en la desembocadura de un río que puede formar brazos",
+          "geo-taller-0-5": "Superficie elevada y relativamente plana",
+          "geo-taller-0-6": "Territorio cuyas aguas drenan hacia una salida común",
+          "geo-taller-0-7": "Curso de agua que desemboca en otro río",
+          "geo-taller-0-8": "Sucesión extensa de montañas enlazadas",
+          "geo-taller-0-9": "Masa de hielo que fluye lentamente",
+          "geo-taller-1-0": "Archipiélago",
+          "geo-taller-1-1": "Istmo",
+          "geo-taller-1-2": "Península",
+          "geo-taller-1-3": "Estrecho",
+          "geo-taller-1-4": "Delta",
+          "geo-taller-1-5": "Meseta",
+          "geo-taller-1-6": "Cuenca hidrográfica",
+          "geo-taller-1-7": "Afluente",
+          "geo-taller-1-8": "Cordillera",
+          "geo-taller-1-9": "Glaciar"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -665,7 +869,27 @@ service cloud.firestore {
           "bio-tejido": "C|T|O",
           "bio-energia": "Mitocondria",
           "bio-diversidad-pobl": "Diferencias que ayudan a algunos individuos ante cambios del ambiente",
-          "bio-control": "La especie de semilla, la luz y la cantidad de agua"
+          "bio-control": "La especie de semilla, la luz y la cantidad de agua",
+          "bio-taller-0-0": "Ensambla proteínas a partir del mensaje del ARN",
+          "bio-taller-0-1": "Capta luz para la fotosíntesis",
+          "bio-taller-0-2": "Produce gran parte del ATP en la respiración aeróbica",
+          "bio-taller-0-3": "Degrada materiales mediante enzimas digestivas",
+          "bio-taller-0-4": "Contiene la mayor parte del ADN de una célula eucariota",
+          "bio-taller-0-5": "Modifica y empaqueta proteínas para su transporte",
+          "bio-taller-0-6": "Regula el intercambio con el entorno celular",
+          "bio-taller-0-7": "Almacena agua y mantiene la turgencia vegetal",
+          "bio-taller-0-8": "Transporta agua y sales desde la raíz",
+          "bio-taller-0-9": "Distribuye azúcares producidos en las hojas",
+          "bio-taller-1-0": "Ribosoma",
+          "bio-taller-1-1": "Cloroplasto",
+          "bio-taller-1-2": "Mitocondria",
+          "bio-taller-1-3": "Lisosoma",
+          "bio-taller-1-4": "Núcleo",
+          "bio-taller-1-5": "Aparato de Golgi",
+          "bio-taller-1-6": "Membrana plasmática",
+          "bio-taller-1-7": "Vacuola central",
+          "bio-taller-1-8": "Xilema",
+          "bio-taller-1-9": "Floema"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -692,7 +916,31 @@ service cloud.firestore {
           "qui-concentracion": "4",
           "qui-filtra": "Filtración",
           "qui-diluye": "6",
-          "qui-masa": "42"
+          "qui-masa": "42",
+          "qui-taller-0-0": "Sodio",
+          "qui-taller-0-1": "Potasio",
+          "qui-taller-0-2": "Hierro",
+          "qui-taller-0-3": "Cobre",
+          "qui-taller-0-4": "Oro",
+          "qui-taller-0-5": "Plata",
+          "qui-taller-0-6": "Calcio",
+          "qui-taller-0-7": "Cloro",
+          "qui-taller-0-8": "Plomo",
+          "qui-taller-0-9": "Estaño",
+          "qui-taller-0-10": "Mercurio",
+          "qui-taller-0-11": "Zinc",
+          "qui-taller-1-0": "Na",
+          "qui-taller-1-1": "K",
+          "qui-taller-1-2": "Fe",
+          "qui-taller-1-3": "Cu",
+          "qui-taller-1-4": "Au",
+          "qui-taller-1-5": "Ag",
+          "qui-taller-1-6": "Ca",
+          "qui-taller-1-7": "Cl",
+          "qui-taller-1-8": "Pb",
+          "qui-taller-1-9": "Sn",
+          "qui-taller-1-10": "Hg",
+          "qui-taller-1-11": "Zn"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -731,7 +979,31 @@ service cloud.firestore {
           "fis-pausa-v9": "8.25",
           "fis-pausa-v10": "9",
           "fis-pausa-v11": "9.75",
-          "fis-pausa-v12": "10.5"
+          "fis-pausa-v12": "10.5",
+          "fis-taller-0-0": "Fuerza",
+          "fis-taller-0-1": "Energía",
+          "fis-taller-0-2": "Potencia",
+          "fis-taller-0-3": "Presión",
+          "fis-taller-0-4": "Intensidad de corriente",
+          "fis-taller-0-5": "Diferencia de potencial",
+          "fis-taller-0-6": "Resistencia eléctrica",
+          "fis-taller-0-7": "Frecuencia",
+          "fis-taller-0-8": "Carga eléctrica",
+          "fis-taller-0-9": "Temperatura termodinámica",
+          "fis-taller-0-10": "Densidad de flujo magnético",
+          "fis-taller-0-11": "Rapidez",
+          "fis-taller-1-0": "Newton",
+          "fis-taller-1-1": "Julio",
+          "fis-taller-1-2": "Vatio",
+          "fis-taller-1-3": "Pascal",
+          "fis-taller-1-4": "Amperio",
+          "fis-taller-1-5": "Voltio",
+          "fis-taller-1-6": "Ohmio",
+          "fis-taller-1-7": "Hercio",
+          "fis-taller-1-8": "Culombio",
+          "fis-taller-1-9": "Kelvin",
+          "fis-taller-1-10": "Tesla",
+          "fis-taller-1-11": "Metro por segundo"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -764,7 +1036,27 @@ service cloud.firestore {
           "art-enfasis": "Con un contraste visible entre la figura y el fondo",
           "art-ritmo": "Repetir formas con variaciones",
           "art-cartel": "Destacar el título y agrupar fechas y lugar con estilos coherentes",
-          "art-guion": "L|E|P"
+          "art-guion": "L|E|P",
+          "art-taller-0-0": "Composición con recortes pegados",
+          "art-taller-0-1": "Pintura sobre enlucido húmedo",
+          "art-taller-0-2": "Grabado con una matriz de madera",
+          "art-taller-0-3": "Pigmentos transparentes diluidos en agua sobre papel",
+          "art-taller-0-4": "Imagen creada con pequeñas teselas",
+          "art-taller-0-5": "Contraste de luz y sombra para sugerir volumen",
+          "art-taller-0-6": "Líneas que convergen hacia puntos de fuga",
+          "art-taller-0-7": "Representación de objetos inanimados como frutas y vasijas",
+          "art-taller-0-8": "El artista representa su propia imagen",
+          "art-taller-0-9": "Dar forma a un material blando como la arcilla",
+          "art-taller-1-0": "Collage",
+          "art-taller-1-1": "Fresco",
+          "art-taller-1-2": "Xilografía",
+          "art-taller-1-3": "Acuarela",
+          "art-taller-1-4": "Mosaico",
+          "art-taller-1-5": "Claroscuro",
+          "art-taller-1-6": "Perspectiva lineal",
+          "art-taller-1-7": "Bodegón",
+          "art-taller-1-8": "Autorretrato",
+          "art-taller-1-9": "Modelado"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -791,7 +1083,27 @@ service cloud.firestore {
           "edf-ronda": "C|A|V",
           "edf-equilibrio": "Equilibrio",
           "edf-inclusion-ronda": "Acordar turnos y una regla de pases entre distintos integrantes",
-          "edf-meta": "Repetir la misma actividad en condiciones similares y registrar el esfuerzo"
+          "edf-meta": "Repetir la misma actividad en condiciones similares y registrar el esfuerzo",
+          "edf-taller-0-0": "Amplitud de movimiento de una articulación",
+          "edf-taller-0-1": "Mantener la postura sobre un pie",
+          "edf-taller-0-2": "Mantener un trote suave durante varios minutos",
+          "edf-taller-0-3": "Salir al escuchar una señal",
+          "edf-taller-0-4": "Atrapar una pelota siguiendo su trayectoria",
+          "edf-taller-0-5": "Cambiar de dirección con rapidez y control",
+          "edf-taller-0-6": "Impulsarse con potencia en un salto",
+          "edf-taller-0-7": "Activación progresiva antes de la actividad principal",
+          "edf-taller-0-8": "Disminución gradual del esfuerzo al terminar",
+          "edf-taller-0-9": "Reconocer una falta propia aunque nadie la haya visto",
+          "edf-taller-1-0": "Flexibilidad",
+          "edf-taller-1-1": "Equilibrio",
+          "edf-taller-1-2": "Resistencia aeróbica",
+          "edf-taller-1-3": "Velocidad de reacción",
+          "edf-taller-1-4": "Coordinación óculo-manual",
+          "edf-taller-1-5": "Agilidad",
+          "edf-taller-1-6": "Fuerza explosiva",
+          "edf-taller-1-7": "Calentamiento",
+          "edf-taller-1-8": "Vuelta a la calma",
+          "edf-taller-1-9": "Juego limpio"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -807,7 +1119,27 @@ service cloud.firestore {
           "tec-filtro": "Para mostrar solo filas que cumplen una condición",
           "tec-prueba": "L|P|C",
           "tec-condicion-doble": "No cumple, porque falla la asistencia",
-          "tec-datos-faltan": "Porque cero es un valor medido y puede sesgar el promedio"
+          "tec-datos-faltan": "Porque cero es un valor medido y puede sesgar el promedio",
+          "tec-taller-0-0": "Organiza datos en celdas y usa fórmulas",
+          "tec-taller-0-1": "Permite redactar y dar formato a un informe",
+          "tec-taller-0-2": "Abre y muestra páginas web",
+          "tec-taller-0-3": "Localiza contenidos mediante palabras clave",
+          "tec-taller-0-4": "Permite recuperar un archivo borrado",
+          "tec-taller-0-5": "Administra los recursos físicos y ejecuta aplicaciones",
+          "tec-taller-0-6": "Repite instrucciones",
+          "tec-taller-0-7": "Elige una acción según se cumpla una condición",
+          "tec-taller-0-8": "Almacena un valor que puede cambiar",
+          "tec-taller-0-9": "Reduce el tamaño de un archivo",
+          "tec-taller-1-0": "Hoja de cálculo",
+          "tec-taller-1-1": "Procesador de textos",
+          "tec-taller-1-2": "Navegador",
+          "tec-taller-1-3": "Buscador",
+          "tec-taller-1-4": "Copia de seguridad",
+          "tec-taller-1-5": "Sistema operativo",
+          "tec-taller-1-6": "Bucle",
+          "tec-taller-1-7": "Condicional",
+          "tec-taller-1-8": "Variable",
+          "tec-taller-1-9": "Compresión"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -834,7 +1166,27 @@ service cloud.firestore {
           "ciu-acuerdo": "E|P|A",
           "ciu-voto": "Para que cada persona pueda decidir sin presión",
           "ciu-acceso": "Buscar con el grupo una opción accesible y revisar el acuerdo",
-          "ciu-evalua": "Cantidades de residuos antes y después en periodos equivalentes"
+          "ciu-evalua": "Cantidades de residuos antes y después en periodos equivalentes",
+          "ciu-taller-0-0": "Un tercero facilita el diálogo sin imponer la solución",
+          "ciu-taller-0-1": "El consejo estudiantil explica en qué gastó los fondos",
+          "ciu-taller-0-2": "El alumnado interviene en la elaboración de propuestas",
+          "ciu-taller-0-3": "Cada votante elige sin revelar su decisión",
+          "ciu-taller-0-4": "Conviven distintas corrientes de opinión",
+          "ciu-taller-0-5": "Se evita considerar culpable a alguien sin pruebas y decisión válida",
+          "ciu-taller-0-6": "Se protege la información personal",
+          "ciu-taller-0-7": "Se eliminan barreras para participar en igualdad",
+          "ciu-taller-0-8": "Se pueden comunicar ideas y opiniones",
+          "ciu-taller-0-9": "El grupo construye una opción que todos pueden aceptar",
+          "ciu-taller-1-0": "Mediación",
+          "ciu-taller-1-1": "Rendición de cuentas",
+          "ciu-taller-1-2": "Participación",
+          "ciu-taller-1-3": "Voto secreto",
+          "ciu-taller-1-4": "Pluralismo",
+          "ciu-taller-1-5": "Presunción de inocencia",
+          "ciu-taller-1-6": "Privacidad",
+          "ciu-taller-1-7": "Accesibilidad",
+          "ciu-taller-1-8": "Libertad de expresión",
+          "ciu-taller-1-9": "Consenso"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -861,7 +1213,27 @@ service cloud.firestore {
           "fil-conclusion": "Luis asistió",
           "fil-contraej": "Encontrar un libro de ciencias en esa mesa",
           "fil-condicion": "No, también podría ser otro cuadrilátero",
-          "fil-evidencia": "Razones y evidencias relacionadas con la idea"
+          "fil-evidencia": "Razones y evidencias relacionadas con la idea",
+          "fil-taller-0-0": "Estudio de lo que hace justa o correcta una acción",
+          "fil-taller-0-1": "Análisis del origen y los límites del conocimiento",
+          "fil-taller-0-2": "Reflexión sobre la belleza y el arte",
+          "fil-taller-0-3": "Estudio de la validez de las inferencias",
+          "fil-taller-0-4": "Investigación acerca de qué existe",
+          "fil-taller-0-5": "Enunciado que sirve de base a un argumento",
+          "fil-taller-0-6": "Afirmación que se intenta justificar con razones",
+          "fil-taller-0-7": "Caso que refuta una afirmación universal",
+          "fil-taller-0-8": "Elección difícil entre dos alternativas",
+          "fil-taller-0-9": "Explicación de un caso por semejanza con otro",
+          "fil-taller-1-0": "Ética",
+          "fil-taller-1-1": "Epistemología",
+          "fil-taller-1-2": "Estética",
+          "fil-taller-1-3": "Lógica",
+          "fil-taller-1-4": "Ontología",
+          "fil-taller-1-5": "Premisa",
+          "fil-taller-1-6": "Conclusión",
+          "fil-taller-1-7": "Contraejemplo",
+          "fil-taller-1-8": "Dilema",
+          "fil-taller-1-9": "Analogía"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -888,7 +1260,27 @@ service cloud.firestore {
           "emp-margen": "4",
           "emp-presupuesto": "D|C|R",
           "emp-equilibrio-nuevo": "32",
-          "emp-descuento": "3"
+          "emp-descuento": "3",
+          "emp-taller-0-0": "Alquiler mensual que no depende del volumen de producción",
+          "emp-taller-0-1": "Envases utilizados por cada unidad vendida",
+          "emp-taller-0-2": "Precio unitario multiplicado por unidades vendidas",
+          "emp-taller-0-3": "Ingresos menos gastos y costos",
+          "emp-taller-0-4": "Nivel de ventas en que ingresos y costos totales coinciden",
+          "emp-taller-0-5": "Registro de existencias disponibles",
+          "emp-taller-0-6": "Entradas y salidas de efectivo durante un periodo",
+          "emp-taller-0-7": "Versión inicial para probar una idea",
+          "emp-taller-0-8": "Grupo de compradores con necesidades semejantes",
+          "emp-taller-0-9": "Beneficio diferencial ofrecido al cliente",
+          "emp-taller-1-0": "Costo fijo",
+          "emp-taller-1-1": "Costo variable",
+          "emp-taller-1-2": "Ingreso por ventas",
+          "emp-taller-1-3": "Utilidad",
+          "emp-taller-1-4": "Punto de equilibrio",
+          "emp-taller-1-5": "Inventario",
+          "emp-taller-1-6": "Flujo de caja",
+          "emp-taller-1-7": "Prototipo",
+          "emp-taller-1-8": "Segmento de mercado",
+          "emp-taller-1-9": "Propuesta de valor"
         };
         return data.ejercicio in answers && (answers[data.ejercicio] == data.respuesta) == correct;
       }
@@ -970,7 +1362,7 @@ service cloud.firestore {
       function buy(before, after) {
         let old = before.get('compras', []);
         let item = after.compras[old.size()];
-        let prices = {"terreno":15,"azada":5,"girasol":5,"manzano":10,"naranjo":10,"fuente":15};
+        let prices = {"terreno":15,"azada":5,"girasol":5,"manzano":10,"naranjo":10,"fuente":15,"limonero":10,"cerezo":15,"ciruelo":15,"peral":10,"tulipan":5,"margarita":5,"amapola":5,"hortensia":10,"farol":10,"estanque":20,"refugio":25,"colmena":20};
         return item in prices && !(item in old)
           && (item == 'terreno' || 'terreno' in old)
           && after.compras == old.concat([item])

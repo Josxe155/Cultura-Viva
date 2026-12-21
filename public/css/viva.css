@@ -846,3 +846,95 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
  .garden-batch button {flex:1 1 110px;justify-content:center}
  .valley .parcelas[data-fields] {transform:perspective(1600px) rotateX(7deg)}
 }
+
+/* Participación */
+#temas .teacher-tile {--accent:#6745ac;--shade:#eee8ff;border-color:#a898d8}
+.teachers-hero {background:linear-gradient(120deg,#9278d733,#47c39a18)}
+#aporteContenido .cv-resource:has(#nuevoAporte){border-top:5px solid #42856d}
+#aporteContenido>section {margin-top:24px}
+#aporteContenido input[type=search] {width:min(100%,520px);padding:13px 18px;font:inherit;border:1px solid #749e8d;border-radius:25px;margin-bottom:16px}
+#nuevoAporte {padding-block:20px}
+#nuevoAporte form,#nuevoAporte label {display:grid;gap:10px;min-width:0}
+#nuevoAporte form {grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+#nuevoAporte form label:has(textarea),#nuevoAporte form label:first-child,#nuevoAporte [role=status] {grid-column:1/-1}
+#nuevoAporte input {max-width:100%}
+.cv-aporte-grid .cv-aporte-card {border-radius:22px;overflow-wrap:anywhere}
+#commitments {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:start;gap:26px}
+.pledge-box {background:linear-gradient(145deg,#39b99318,#ffbd5711);border:1px solid #75ae9975;padding:clamp(16px,3vw,32px);border-radius:24px}
+.pledge-box h2,.pledge-wall h2 {margin-top:0}
+#commitments #pledgeForm{background:transparent;padding:0;box-shadow:none;border:none;max-width:none;gap:10px}
+#pledgeCount {text-align:right}
+#commitments .cv-resource {margin:0 0 14px;padding:18px;overflow-wrap:anywhere;border-radius:20px;border-left:4px solid #3d9f7d}
+#commitments .commitment-with-photo {display:flex;align-items:start;gap:12px}
+#commitments .cv-avatar {width:44px;height:44px;flex:none}
+#commitments p {margin:4px 0 12px}
+#commitments strong {display:block;margin-bottom:6px}
+#commitments .auth-button {font-size:.86rem;padding:8px 12px}
+#commitmentList:empty:before {content:"Aquí aparecerán los compromisos de esta semana.";display:block;padding:28px;border:1px dashed #6cae98;border-radius:18px}
+#buzon {max-width:740px;margin:0 auto}
+#main:has(>#buzon)>.eyebrow {max-width:740px;margin:10px auto}
+.channels {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px;padding:18px 0}
+.channels a {display:flex;align-items:center;gap:12px;padding:18px;border:1px solid #85ae966e;border-radius:18px;background:#60b39614;overflow-wrap:anywhere}
+.channels b,.podio i {display:grid;place-items:center;flex:none;border-radius:50%;background:#196852;color:white;width:42px;height:42px}
+.channels label {display:grid;gap:6px;font-weight:800}
+.channels input {width:100%;min-width:0}
+#social-admin {margin-bottom:14px;padding-block:6px}
+#social-admin summary {font-weight:800;cursor:pointer;padding:12px 0}
+.cv-identity select {padding:7px 12px;border-radius:12px;font:inherit}
+.week-grid {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-block:22px}
+.week-grid article {display:flex;flex-direction:column;gap:10px;min-width:0}
+.week-grid progress {margin-top:auto;max-width:100%}
+.week-grid p,.week-grid h3 {margin:0;line-height:1.4}
+#aulaView .podio {display:grid;gap:10px;margin-block:22px;list-style:none}
+#aulaView .podio li {display:grid;grid-template-columns:2em 42px minmax(0,1fr) auto;gap:10px;margin:0;align-items:center;overflow-wrap:anywhere}
+.podio li.my-rank {outline:2px solid #28ae88}
+.podio li>strong {white-space:nowrap}
+.podio img {width:42px;height:42px;object-fit:cover}
+.rank-tabs button {flex:1;min-width:108px;min-height:44px}
+@media(max-width:760px){#commitments{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:440px){#aulaView .podio li {grid-template-columns:1.6em 42px minmax(0,1fr);padding:12px}.podio li>strong{grid-column:3;justify-self:start;margin:0}.podio li>span{font-size:.94rem}}
+.aula-badge.aula-rgb,.noche .aula-badge.aula-rgb {
+ background:linear-gradient(105deg,#993052,#a63a08,#776000,#007452,#09669b,#5834ab,#92206c,#993052) 0 50% / 380% 100%;
+ color:white!important;text-shadow:0 1px 3px #101630;border:0;box-shadow:inset 0 1px 1px #ffffff65,0 4px 14px #6445bb32;
+ animation:prismaViva 6s ease-in-out infinite alternate
+}
+.aula-badge.aula-rgb svg {color:white;animation:cristal 4s ease-in-out infinite}
+.aula-badge.aula-shine svg {animation:flotar 3.8s ease-in-out infinite}
+.aula-badge:is([data-rank="11"],[data-rank="13"]) svg {animation:destello 4s ease-in-out infinite}
+.aula-badge[data-rank="10"] svg {animation:llama 2.8s ease-in-out infinite;transform-origin:bottom}
+@keyframes prismaViva{to{background-position:100% 50%}}
+@keyframes cristal{0%,70%,100%{transform:rotateY(0)}85%{transform:rotateY(180deg);filter:drop-shadow(0 0 5px white)}}
+@keyframes flotar{50%{transform:translateY(-2px) rotate(6deg)}}
+@keyframes destello{50%{filter:drop-shadow(0 0 4px currentColor);transform:scale(1.11) rotate(-5deg)}}
+@keyframes llama{30%{transform:skewX(5deg) scaleY(1.1)}65%{transform:skewX(-5deg) scaleY(.95)}}
+#aulaView .garden-links {display:flex;flex-wrap:wrap;position:static;width:100%;gap:6px;background:#17493b;border-radius:19px;padding:7px;margin-bottom:16px}
+.garden-links button {flex:1 1 118px;min-height:44px;background:#ffffff14;color:white;font:800 .93rem Nunito,sans-serif;border:1px solid #ffffff30;border-radius:13px;cursor:pointer}
+.garden-links button:hover,.garden-links button:focus-visible {background:#297359}
+:is(.valley,.delivery,.garden-market,.seed-book){scroll-margin-top:130px}
+.delivery {display:grid;grid-template-columns:minmax(80px,14%) 1fr auto;gap:16px;align-items:center}
+.delivery p {margin:6px 0}
+.delivery svg {width:100%;filter:drop-shadow(0 6px 4px #63361b26)}
+.garden-market {border:1px solid #54a98861;border-radius:24px;padding:clamp(12px,3vw,26px);background:linear-gradient(145deg,#efbd4718,#4aa98812)}
+.garden-market select {font:inherit;padding:9px 14px;border-radius:16px;margin-bottom:16px}
+.garden-market .tienda {grid-template-columns:repeat(auto-fit,minmax(min(124px,100%),1fr));gap:12px}
+.garden-market button {border-radius:18px;align-items:center;box-shadow:0 4px 0 #317f5c17}
+.garden-market button:hover svg:not(.moneda){transform:translateY(-3px)}
+.garden-market .tienda svg {width:min(80%,94px)}
+.lamp{animation:glint 1.5s infinite alternate;transform-origin:center;filter:drop-shadow(0 0 7px #fffd6a)}
+.bee{animation:abeja 4s infinite ease-in-out}
+@keyframes abeja{50%{transform:translate(-54px,10px)}}
+@media(min-width:560px){.valley .parcelas:is([data-fields="40"],[data-fields="44"],[data-fields="48"]){grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:800px){.delivery{grid-template-columns:60px minmax(0,1fr)}.delivery button{grid-column:1/-1}.garden-market .tienda{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.study-guide>div {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,275px),1fr));gap:18px;margin-top:24px}
+.study-guide>p:not(.eyebrow) {max-width:78ch;font-size:1.1rem;line-height:1.7}
+.study-guide article {border-radius:22px;padding:clamp(16px,2.5vw,28px);background:#49ac8910;border:1px solid #6caa995e;line-height:1.65}
+.study-guide article:nth-child(2){background:#dbaf3720}
+.study-guide article:nth-child(3){background:#6899da15}
+.study-guide article b{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:14px;background:#17614e;color:white}
+.study-guide h3 {margin:14px 0 10px;font-size:1.25rem;line-height:1.25}
+.study-guide article p {margin:0}
+.library-kinds {display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.library-kinds span {border-radius:14px;padding:7px 13px;background:#18836218;font-weight:800}
+.library-empty:not(:empty){padding:30px 24px;border-radius:20px;background:linear-gradient(110deg,#29887015,#9774c51a);border:1px dashed #719e90;max-width:780px}
+#accountTotals {grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
+@media(max-width:520px){#accountTotals{grid-template-columns:repeat(2,minmax(0,1fr))}}

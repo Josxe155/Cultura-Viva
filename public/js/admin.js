@@ -30,7 +30,13 @@ const groups = [
 const review = document.querySelector("#revision");
 const queue = review.querySelector(".cv-review-list");
 const decision = review.querySelector("[role=status]");
+const social=document.querySelector("#social-admin");
 function openPanel(active) {
+  social.ontoggle=async()=>{
+    if (!social.open || !active() || social.lastElementChild.querySelector("form")) return;
+    const {channelsView}=await import("./canales.js");
+    if(active()) await channelsView(social.lastElementChild,true,active);
+  };
   let version = 0;
   async function loadQueue(message = "") {
     if (!active()) return;
@@ -109,6 +115,15 @@ function openPanel(active) {
     return value;
   });
 
+  const reviewButton=document.createElement("button");
+  const reviewCount=document.createElement("strong");
+  reviewButton.append(makeIcon("book-open"),reviewCount,"Aportes pendientes");
+  reviewButton.onclick=()=>{
+    review.open=true;
+    review.scrollIntoView({block:"center"});
+    review.querySelector("summary").focus({preventScroll:true});
+  };
+  totals.append(reviewButton);
   async function updateSummary() {
     const version = ++summaryVersion;
     refresh.disabled = true;
@@ -124,6 +139,7 @@ function openPanel(active) {
           ? number.format(result.value.data().count)
           : "—";
     });
+    reviewCount.textContent=resources.textContent;
     const time = new Date().toLocaleTimeString("es-EC", {
       hour: "2-digit",
       minute: "2-digit",
@@ -174,6 +190,9 @@ function openPanel(active) {
 }
 
 watchPrivatePanel(openPanel, () => {
+  social.ontoggle=null;
+  social.open=false;
+  social.lastElementChild.replaceChildren();
   review.ontoggle = null;
   review.open = false;
   queue.replaceChildren();

@@ -1,3 +1,4 @@
+import { ampliar } from "./aula-ampliacion.mjs";
 import { courseMath } from "./aula-cursos.mjs?v=cursos1";
 import { schoolCourses } from "./cursos-escolares.mjs?v=cursos1";
 import { courseChallenges } from "./aula-curso-retos.mjs?v=cursos1";
@@ -116,7 +117,7 @@ export const creditsPerExercise = 5;
 
 export const titleBadge = (rank) => {
   const title = titles[rank];
-  return `<span class="aula-badge ${rank === titles.length - 1 ? "aula-rgb" : rank >= 10 ? "aula-shine" : ""}" style="--badge:${title.color}">
+  return `<span class="aula-badge ${rank === titles.length - 1 ? "aula-rgb" : rank >= 10 ? "aula-shine" : ""}" data-rank="${rank}" style="--badge:${title.color}">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="${title.shape}"/></svg>${title.name}</span>`;
 };
 
@@ -197,6 +198,7 @@ subjects.forEach(([id, , , , questions], index) => {
   ]);
   questions.push(...extension, ...extraExercises[id]);
   questions.push(...(id === "matematicas" ? courseMath : courseChallenges[id]));
+  questions.push(...ampliar(questions[0][0].split("-")[0],schoolCourses));
 });
 
 
@@ -205,7 +207,7 @@ subjects.forEach(([id, , , , questions], index) => {
 export function questionsForCourse(subject, course) {
   const [id, , , , questions] = subject;
   const index = schoolCourses.findIndex(({ id }) => id === course);
-  const own = questions.filter((item) => item[6] === course);
+  const own = questions.filter((item) => item[6] === course || item[6] === "taller");
   const shared = questions.filter((item) => !item[6]).sort((a, b) => a[5] - b[5]);
   if (id === "matematicas") return [...own, ...shared.filter((item) => item[5] === index)];
   const bankSize = 9;

@@ -289,9 +289,22 @@ export async function moderation(root, active, refresh) {
 
 async function libraryFor(parent, active) {
   append(parent, "h2", "Materiales publicados");
+  const search = append(parent,"input");
+  search.type="search";
+  search.hidden=true;
+  search.placeholder="Buscar entre los materiales cargados…";
+  search.setAttribute("aria-label","Buscar materiales");
   const cards = append(parent, "div");
+  const empty = append(parent,"p");
+  const normalize = s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  search.oninput=()=>{
+    const term=normalize(search.value.trim());
+    for(const card of cards.children) card.hidden=!normalize(card.textContent).includes(term);
+    empty.textContent=term && !cards.querySelector("article:not([hidden])") ? "No hay coincidencias entre estos materiales." : "";
+  };
   cards.className = "cv-aporte-grid";
   const status = append(parent, "p", "Cargando materiales…");
+  status.className="library-empty";
   status.setAttribute("role", "status");
   const more = append(parent, "button", "Ver más aportes");
   more.className = "btn";
@@ -311,8 +324,10 @@ async function libraryFor(parent, active) {
       );
       if (!active()) return;
       status.textContent =
-        !cursor && !page.size ? "Todavía no hay aportes publicados." : "";
+        !cursor && !page.size ? "Las primeras guías, imágenes y recomendaciones aparecerán aquí cuando el equipo escolar las apruebe." : "";
       page.forEach((item) => card(cards, item.data()));
+      search.hidden=!cards.childElementCount;
+      search.oninput();
       cursor = page.docs?.at(-1) || cursor;
       more.hidden = page.size !== 9;
       more.textContent = "Ver más aportes";
@@ -363,51 +378,11 @@ export async function renderAportes(root, user, active) {
           );
           return;
         }
-        if (credential?.estado !== "aprobado") {
-          const section = append(tools, "details");
-          append(
-            section,
-            "summary",
-            "¿Eres docente? Solicita acceso para publicar",
-          );
-          append(
-            section,
-            "p",
-            credential
-              ? "Solicitud rechazada. Revisa tus datos y vuelve a enviarla."
-              : "El equipo verificará tu nombre, correo y asignatura. Conservarás tu perfil actual.",
-          );
-          const form = append(section, "form");
-          form.className = "school-form";
-          form.innerHTML =
-            '<label>Nombre y apellido<input name="nombre" required maxlength="120"></label><label>Asignatura o profesión<input name="funcion" required maxlength="120"></label><button class="btn">Solicitar verificación</button><p role="status"></p>';
-          form.elements.nombre.value = user.displayName || "";
-          form.onsubmit = async (e) => {
-            e.preventDefault();
-            const nombre = form.elements.nombre.value.trim(),
-              funcion = form.elements.funcion.value.trim();
-            if (!nombre || !funcion) return;
-            form.inert = true;
-            try {
-              await setDoc(ref, {
-                nombre,
-                funcion,
-                correo: user.email,
-                estado: "pendiente",
-              });
-              await refresh("Solicitud enviada.");
-            } catch {
-              form.inert = false;
-              form.lastChild.textContent =
-                "No se pudo enviar la solicitud. Revisa tu conexión.";
-            }
-          };
-          return;
-        }
+        if (credential?.estado !== "aprobado") return;
       }
       const teacher = append(tools, "section");
       teacher.className = "cv-resource";
-      append(teacher, "h2", "Compartir un aporte");
+
       if (!user.emailVerified || credential.estado !== "aprobado") {
         append(
           teacher,
@@ -418,8 +393,22 @@ export async function renderAportes(root, user, active) {
       }
       const { claims } = await user.getIdTokenResult();
       if (!active()) return;
+      const create = append(teacher, "button", "+ Agregar aporte");
+      create.type = "button";
+      create.className = "btn";
+      const composer = append(teacher,"div");
+      composer.id="nuevoAporte";
+      composer.hidden=true;
+      create.setAttribute("aria-controls", composer.id);
+      create.setAttribute("aria-expanded","false");
+      create.onclick=()=>{
+        composer.hidden=!composer.hidden;
+        create.textContent=composer.hidden ? "+ Agregar aporte" : "Cerrar formulario";
+        create.setAttribute("aria-expanded",String(!composer.hidden));
+        if (!composer.hidden) composer.querySelector("input").focus();
+      };
       formFor(
-        teacher,
+        composer,
         {
           nombre: credential.nombre,
           funcion: credential.funcion,

@@ -2,6 +2,7 @@ import { observar } from "./viva-db.js";
 
 const categories = {
   Todos: [],
+  Docentes: ["aportes"],
   Escuela: ["valores", "uniforme", "estilo", "convivencia", "recursos"],
   Cultura: ["festividades", "navidad"],
   Ambiente: ["areas", "reciclaje", "invierno"],
@@ -60,12 +61,12 @@ function build(section) {
     reviewed = {};
   function filter() {
     const words = normalize(input.value.trim()).split(/\s+/);
-    let count = 0;
+    let count = 0, library = false;
     for (const { card, route } of items) {
       const match =
         selected === "Todos" ||
         (selected === "Pendientes"
-          ? !reviewed[route]
+          ? route !== "aportes" && !reviewed[route]
           : categories[selected].includes(route));
       const content = normalize(
         [
@@ -74,7 +75,8 @@ function build(section) {
         ].join(" "),
       );
       card.hidden = !(match && words.every((word) => content.includes(word)));
-      if (!card.hidden) count++;
+      if (!card.hidden && route === "aportes") library = true;
+      else if (!card.hidden) count++;
     }
     for (const button of group.children)
       button.setAttribute(
@@ -82,9 +84,9 @@ function build(section) {
         String(button.textContent === selected),
       );
     search.querySelector("span").textContent =
-      count + " de " + items.length + " temas";
-    empty.hidden = count > 0;
-    grid.hidden = !count;
+      library && !count ? "Biblioteca docente" : count + " de " + items.filter(i=>i.route!=="aportes").length + " temas";
+    empty.hidden = count > 0 || library;
+    grid.hidden = !empty.hidden;
   }
   function add(label) {
     const b = document.createElement("button");

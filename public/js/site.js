@@ -838,8 +838,8 @@ watchSession(
       commitments.querySelector("[role=status]").textContent = "";
       commitments.querySelector("#commitmentList").replaceChildren();
       commitments.querySelector("#moreCommitments").hidden = true;
-      commitments.querySelector("#previousCommitments").hidden = true;
-      commitments.querySelector("#privateCommitmentList").replaceChildren();
+      commitments.querySelector("#commitmentIdentity").replaceChildren();
+      form.elements.texto.oninput = null;
     }
     const aula = document.querySelector("#aulaApp");
     if (aula) {
@@ -874,6 +874,8 @@ watchSession(
     if (!active()) return;
     hydrateMedia();
     setupTopics(user, active);
+    const channels = document.querySelector("#channels");
+    if (channels) void import("./canales.js").then(m=>active() && m.channelsView(channels,false,active));
     void participacion(user,active);
     if(document.querySelector("#vivi")) {
       const {iniciar}=await import("./vivi.js");

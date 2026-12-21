@@ -348,6 +348,28 @@ export function profileSession(user, active, logout, onIdentityChange) {
         ? [course, registration.especialidad].filter(Boolean).join(" · ")
         : ""
       : registration.funcion;
+    if (student && ["Octavo","Noveno","Décimo"].includes(course)) {
+      const row=document.createElement("label");
+      row.innerHTML='Paralelo <select aria-label="Paralelo"><option value="">Sin asignar</option><option>A</option><option>B</option><option>C</option></select>';
+      const select=row.querySelector("select"), status=document.createElement("small");
+      status.setAttribute("role","status");
+      select.value=registration.paralelos?.[course] || "";
+      select.onchange=async()=>{
+        const next={...registration.paralelos};
+        if(select.value)next[course]=select.value;
+        else delete next[course];
+        select.disabled=true;
+        try {
+          await updateDoc(doc(db,"registroEscolar",user.uid),{paralelos:next});
+          registration.paralelos=next;
+          status.textContent="Paralelo guardado.";
+        } catch {
+          select.value=registration.paralelos?.[course] || "";
+          status.textContent="No se pudo guardar.";
+        } finally {select.disabled=false;}
+      };
+      identity.append(row,status);
+    }
     if (canChooseCareer(registration)) {
       const career = registration.carrera || registration.especialidad;
       identity.querySelector(".profile-role span").textContent = [

@@ -25,16 +25,18 @@
         "preferencias": {
           ".validate": "newData.hasChildren()",
           "noche": { ".validate": "newData.isBoolean()" },
+          "altavoz": { ".validate": "newData.isBoolean()" },
           "vivi": { ".validate": "newData.isBoolean()" },
           "ranking": { ".validate": "newData.isBoolean()" },
           "$other": { ".validate": false }
         },
         "jardin": {
           "vendidas": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= newData.parent().child('cesta').val() && newData.val() % 1 === 0" },
-          "ampliacion": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 6 && newData.val() % 1 === 0" },
+          "pedidos": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() * 2 <= newData.parent().child('cesta').val()" },
+          "ampliacion": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9 && newData.val() % 1 === 0" },
           "cesta": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0" },
           "$i": {
-            ".validate": "$i.matches(/^([0-9]|[12][0-9]|3[0-5])$/) && newData.isString() && newData.val().matches(/^(fresa[12]?|calabaza[12]?|lavanda[12]?|surco|brote|girasol|manzano|naranjo|fuente|regado|flor|huerto)$/)"
+            ".validate": "$i.matches(/^([0-9]|[123][0-9]|4[0-7])$/) && newData.isString() && newData.val().matches(/^(fresa[12]?|calabaza[12]?|lavanda[12]?|surco|brote|girasol|manzano|naranjo|fuente|regado|flor|huerto|limonero|cerezo|ciruelo|peral|tulipan|margarita|amapola|hortensia|farol|estanque|refugio|colmena)$/)"
           }
         },
         "temas": {

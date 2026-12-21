@@ -52,10 +52,13 @@ function account(uid, verified = true) {
     await plot.update({vendidas:2,ampliacion:1,15:"fuente"});
     await assert.rejects(plot.child("vendidas").set(3),/permission.denied/i);
     await plot.update({ampliacion:6,20:"fresa1",25:"calabaza2",35:"lavanda"});
-    await assert.rejects(plot.child("ampliacion").set(7),/permission.denied/i);
+    await plot.update({ampliacion:9,47:"colmena",36:"tulipan",pedidos:1});
+    await assert.rejects(plot.child("ampliacion").set(10),/permission.denied/i);
     await assert.rejects(plot.child("21").set("fresa3"),/permission.denied/i);
-    await assert.rejects(plot.child("36").set("flor"),/permission.denied/i);
+    await assert.rejects(plot.child("48").set("flor"),/permission.denied/i);
     await assert.rejects(plot.child("cesta").set(-1),/permission.denied/i);
+    await mine.child("altavoz").set(true);
+    await assert.rejects(other.child("altavoz").get(), /permission.denied/i);
     await mine.child("vivi").set(true);
     await assert.rejects(other.child("vivi").get(), /permission.denied/i);
     await assert.rejects(mine.child("vivi").set("sí"), /permission.denied/i);
