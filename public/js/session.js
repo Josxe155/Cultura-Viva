@@ -1,4 +1,4 @@
-import { guardar, observar } from "./viva-db.js";
+import { guardar, observar, leer } from "./viva-db.js";
 import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
 import {
   guestCourse,
@@ -81,6 +81,28 @@ export function watchSession(reset, ready) {
         note.textContent = "No se pudo sincronizar. Inténtalo de nuevo.";
       }
     };
+    if (current) {
+      const account = current;
+      leer(account, "preferencias/vivi").then((accepted) => {
+        if (!accepted || !modal.isConnected || account !== current) return;
+        const revoke = document.createElement("button");
+        revoke.type = "button";
+        revoke.className = "btn";
+        revoke.textContent = "Retirar permiso de Vivi";
+        revoke.onclick = async () => {
+          revoke.disabled = true;
+          try {
+            await guardar(account, "preferencias/vivi", false);
+            revoke.remove();
+            note.textContent = "Vivi volverá a pedir permiso antes de enviar mensajes.";
+          } catch {
+            revoke.disabled = false;
+            note.textContent = "No se pudo retirar el permiso. Inténtalo de nuevo.";
+          }
+        };
+        modal.querySelector("form").before(revoke);
+      }).catch(() => {});
+    }
     document.body.append(modal);
     modal.onclose = () => modal.remove();
     modal.showModal();

@@ -614,14 +614,22 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.doesNotMatch(await p.locator("main").innerText(),/guía/i);
     assert.ok(!await p.evaluate(()=>localStorage["consultasVivi/test"]));
     const requests = [];
-    await p.route("https://api.groq.com/**", r=>{
+    let release;
+    const waitForReply = new Promise(resolve => { release = resolve; });
+    await p.route("https://api.groq.com/**", async r=>{
+      await waitForReply;
       requests.push(r.request().postDataJSON().messages);
       return r.fulfill({json:{choices:[{message:{content:requests.length===1?"Ganas **5 puntos**.":"Necesitas **15 Puntos Viva**."}}]},headers:{"Access-Control-Allow-Origin":"*"}});
     });
     await p.evaluate(()=>window.remoteUpdate("accesoVivi",{primary:"test"}));
     await p.locator("#vivi input[type=checkbox]").check();
     await p.locator("#vivi button[type=submit]").click();
+    await p.locator('.vivi-typing').waitFor();
+    assert.equal(await p.locator('.vivi-typing span').count(),3);
+    assert.equal(await p.locator('#vivi label').isVisible(),false);
+    release();
     await p.locator('.charla strong').waitFor();
+    assert.equal(await p.locator('.vivi-typing').count(),0);
     assert.equal(requests[0].at(-1).content,"¿Cómo gano puntos?");
     for(const width of [360,1280]){
       await p.setViewportSize({width,height:720});
@@ -638,6 +646,12 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.ok(!await p.evaluate(()=>localStorage["consultasVivi/test"]));
     await p.getByRole("button",{name:"Borrar conversación"}).click();
     assert.equal(await p.locator(".charla p").count(),0);
+    await p.reload();
+    await p.locator("#vivi textarea").waitFor();
+    await p.locator("#vivi input[type=checkbox]:checked").waitFor({state:"attached"});
+    assert.equal(await p.locator('#vivi label').isVisible(),false);
+    await p.evaluate(()=>window.remoteUpdate("viva/test/preferencias/vivi",false));
+    await p.locator('#vivi label').waitFor();
     await p.goto("https://localhost/estilo");
     await p.getByLabel("Mi respuesta").fill("Yo frenaría las burlas.");
     await p.getByRole("button",{name:"Guardar respuesta"}).click();

@@ -1,3 +1,4 @@
+import { guardar, observar } from "./viva-db.js";
 import { app } from "/js/firebase-client.js?v=menu-editor1";
 import {
   getDatabase,
@@ -88,7 +89,7 @@ export async function iniciar(user, active) {
     return;
   }
   input.innerHTML = `<form>
-    <label><input type="checkbox"> Acepto que servicios externos procesen mis últimos mensajes y puedan conservarlos según sus políticas.</label>
+    <label hidden><input type="checkbox"> Acepto que servicios externos procesen mis últimos mensajes y puedan conservarlos según sus políticas. Puedes retirar el permiso en Configuración.</label>
     <div class="escribir"><textarea aria-label="Tu mensaje" required rows="1" maxlength="900" placeholder="Escribe un mensaje…"></textarea>
       <button type="submit" aria-label="Enviar" title="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h14"/></svg><span>Enviar</span></button>
     </div>
@@ -136,12 +137,35 @@ export async function iniciar(user, active) {
     state.textContent = "Asistente de IA";
   };
   clear.onclick = reset;
-  check.onchange = () => {
-    if (!check.checked && pending) pending.abort();
+  const permission = "preferencias/vivi";
+  let accepted = false;
+  const showConsent = (value) => {
+    if (!active()) return;
+    accepted = value === true;
+    check.checked = accepted;
+    check.parentElement.hidden = accepted;
+    if (!accepted) {
+      pending?.abort();
+      history = [];
+    }
+  };
+  const unsubscribe = observar(user, permission, showConsent, () => showConsent(false));
+  check.onchange = async () => {
+    if (!check.checked || !active()) return;
+    check.disabled = true;
     state.textContent = "Asistente de IA";
+    try {
+      await guardar(user, permission, true);
+    } catch {
+      showConsent(false);
+      state.textContent = "No se pudo guardar el permiso. Vuelve a intentarlo.";
+    } finally {
+      check.disabled = false;
+    }
   };
   const cleanup = new MutationObserver(() => {
     if (state.isConnected && active()) return;
+    unsubscribe();
     reset();
     cleanup.disconnect();
   });
@@ -158,8 +182,8 @@ export async function iniciar(user, active) {
       history = [];
       return;
     }
-    if (!check.checked) {
-      state.textContent = "Acepta el aviso para enviar tu mensaje";
+    if (!accepted) {
+      state.textContent = check.parentElement.hidden ? "Comprobando el permiso…" : "Acepta el aviso para enviar tu mensaje";
       check.focus();
       return;
     }
@@ -171,6 +195,12 @@ export async function iniciar(user, active) {
     state.textContent = "Vivi está escribiendo…";
     message(log, q, true);
     const mine = log.lastElementChild;
+    const typing = document.createElement("p");
+    typing.className = "vivi-typing";
+    typing.setAttribute("aria-hidden", "true");
+    typing.innerHTML = "<span></span><span></span><span></span>";
+    log.append(typing);
+    log.scrollTop = log.scrollHeight;
     field.value = "";
     field.style.height = "auto";
     try {
@@ -180,6 +210,7 @@ export async function iniciar(user, active) {
       const reply = await consulta(messages, keys, controller.signal);
       if (!current()) return;
       if (!reply || controller.signal.aborted) throw Error();
+      typing.remove();
       message(log, reply);
       history = [...messages, { role: "assistant", content: reply }];
       state.textContent = "Asistente de IA";
@@ -200,6 +231,7 @@ export async function iniciar(user, active) {
         ? "Envío cancelado"
         : "Sin respuesta. Vuelve a enviar tu mensaje";
     } finally {
+      typing.remove();
       if (current()) {
         pending = null;
         send.disabled = false;

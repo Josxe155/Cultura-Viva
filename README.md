@@ -55,7 +55,7 @@ Ganas cinco Puntos Viva al resolver un ejercicio nuevo. El primer acierto de cad
 
 Abre el [chat de Vivi](https://cultura-viva-ec.web.app/vivi) desde el menú principal o desde [Valora tu vida](https://cultura-viva-ec.web.app/bienestar). El enlace **Ayuda** del chat te lleva a los recursos de apoyo humano.
 
-Vivi conversa directamente desde el navegador sin un proceso propio. Tras iniciar sesión y aceptar el aviso, se envían la pregunta y hasta seis mensajes anteriores a Groq. Si falla, el navegador intenta la misma consulta con OpenRouter. El chat se mantiene en memoria. Los servicios externos pueden conservar las consultas según sus políticas.
+Vivi conversa directamente desde el navegador sin un proceso propio. El permiso se guarda una vez por cuenta y se puede retirar desde **Configuración → Retirar permiso de Vivi**. Al enviar un mensaje con el permiso activo, se envían la pregunta y hasta seis mensajes anteriores a Groq. Si falla, el navegador intenta la misma consulta con OpenRouter. El chat se mantiene en memoria. Los servicios externos pueden conservar las consultas según sus políticas.
 
 **Límite de seguridad**. Las cuentas verificadas pueden leer y copiar las dos claves compartidas de Realtime Database y agotar su cuota. Usa solo cuentas gratuitas sin facturación, controla el consumo y rota las claves si hay abuso. Quedan fuera del repositorio y del sitio estático. El cliente registra el bono educativo del día y las reglas limitan la escritura a la cuenta propia, sin poder verificar el contenido de la conversación.
 

@@ -47,6 +47,10 @@ function account(uid, verified = true) {
       /permission.denied/i,
     );
     await mine.root.child(bonus + day).set(true);
+    await mine.child("vivi").set(true);
+    await assert.rejects(other.child("vivi").get(), /permission.denied/i);
+    await assert.rejects(mine.child("vivi").set("sí"), /permission.denied/i);
+    await mine.child("vivi").set(false);
     await mine.child("noche").set(true);
     assert.equal((await mine.child("noche").once("value")).val(), true);
     await mine.child("ranking").set(false);
