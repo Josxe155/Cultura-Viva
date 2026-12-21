@@ -58,6 +58,8 @@ export function sonar(tipo, grupo = "jardin") {
     document.documentElement.classList.contains("sin-" + grupo)
   )
     return;
+  const volume = Number(document.documentElement.dataset.volumen ?? 100) / 100;
+  if (!volume) return;
   let at = audio.currentTime;
   for (const [from, to, duration] of clips[tipo] || clips.brote) {
     const voice = audio.createOscillator(),
@@ -77,7 +79,7 @@ export function sonar(tipo, grupo = "jardin") {
       trem.stop(at + duration);
     }
     gain.gain.setValueAtTime(0, at);
-    gain.gain.linearRampToValueAtTime(0.061, at + 0.018);
+    gain.gain.linearRampToValueAtTime(0.061 * volume, at + 0.018);
     gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
     if (vocal) {
       // Dos resonancias breves dan un timbre de vocal a la risa y al sollozo.

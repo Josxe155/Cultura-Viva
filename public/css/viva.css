@@ -1,3 +1,4 @@
+@import url("./preferencias.css");
 .moneda {
   display: inline-block !important;
   vertical-align: middle;
@@ -34,19 +35,6 @@
 }
 .cv-config {
   background: #e4f4ea;
-}
-.preferencias {
-  width: min(400px, 95%);
-  padding: 26px;
-}
-.preferencias::backdrop {
-  background: #102d28aa;
-}
-.preferencias input {
-  width: 20px;
-  height: 20px;
-  vertical-align: middle;
-  accent-color: #168552;
 }
 .respuesta-viva,
 .ayuda {
@@ -370,7 +358,7 @@ html.noche {
 .noche .btn:not(:disabled):hover,.noche .auth-button:hover{background:#19795e!important}
 .noche .btn:disabled{color:#d5e4df!important;background:#314840!important;opacity:1}
 .noche :is(.danger-button,.cv-menu-actions .nav-login){background:#5b3030!important;color:#ffe3dc!important}
-.noche button:not(.btn,.parcelas button,.cv-dismiss,[aria-pressed=true],.cv-avatar-link,.nav-login,.cv-profile-link,#vivi button,.danger-button){
+.noche button:not(.btn,.parcelas button,.cv-dismiss,[aria-pressed=true],.cv-avatar-link,.nav-login,.cv-profile-link,#vivi button,.danger-button,.preferencias button,.back-up){
   background-color:var(--raised)!important;color:var(--ink)!important;border-color:var(--line)
 }
 .noche :focus-visible{outline-color:#ffc669}
@@ -559,14 +547,6 @@ html.noche {
 .noche .hero:after{mix-blend-mode:normal;border-radius:28px}
 .noche .callout .btn.secondary,.noche .hero-actions .hero-secondary{background:#176448!important;color:#fff!important;border:1px solid #63c7a2}
 .noche .callout .btn.secondary:hover,.noche .hero-actions .hero-secondary:hover{background:#237959!important}
-.preferencias fieldset{display:grid;border:0;padding:0;margin:20px 0}
-.preferencias legend{font-weight:850;color:inherit;padding:0 0 8px}
-.preferencias label{display:flex;gap:10px;align-items:center;padding:10px 0;cursor:pointer}
-.preferencias fieldset label{border-top:1px solid var(--line)}
-.preferencias input{flex:none}
-.preferencias h2,.preferencias p{margin:0}
-.preferencias p{font-size:.86rem}
-.preferencias form .btn{width:100%}
 html.letra-grande{font-size:115%}
 .noche dialog:has(.profile-study) .cv-identity{background:linear-gradient(145deg,#10342e,#1a5046)!important}
 .noche dialog:has(.profile-study) :is(.cv-identity,.profile-body) .profile-role strong{background:#164f3c;color:#b5ffda}
@@ -645,7 +625,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .noche .cv-identity .profile-role span{color:#cff5df}
 .noche .cv-profile .cv-dismiss{color:white!important;background:#254b40!important}
 .noche #aulaView .garden-bar button{border:1px solid #5d8d7e}
-@media(max-width:440px){.preferencias{max-height:85dvh;padding:16px}.preferencias fieldset label{font-size:.92rem}}
 
 /* Perfil, registro y ajustes */
 .cv-profile:has(.cv-identity){max-height:91dvh;overflow-y:auto;overscroll-behavior:contain}
@@ -677,9 +656,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .noche .cv-profile .cv-roles label span{background:var(--raised)!important}
 .noche .cv-profile .cv-roles input:checked+span{background:#175940!important;box-shadow:inset 0 0 0 2px #85e7bd}
 .noche .cv-profile .cv-roles svg{background:#4e3924;stroke:#ffd389}
-.preferencias label:has(select){justify-content:space-between;flex-wrap:wrap}
-.preferencias select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:10px;max-width:100%}
-.preferencias{max-height:90dvh;overflow:auto}
 @media(max-width:390px){.cv-profile .profile-study .racha{padding:12px}.profile-study .dias{gap:3px}}
 
 /* Explorador de temas */

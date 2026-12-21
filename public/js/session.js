@@ -1,4 +1,5 @@
-import { guardar, observar } from "./viva-db.js";
+import { accountTheme, openSettings } from "./preferencias.js";
+import { observar } from "./viva-db.js";
 import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
 import {
   guestCourse,
@@ -41,67 +42,14 @@ export function watchSession(reset, ready) {
   shortcut.setAttribute("aria-label", "Abrir mi perfil");
   shortcut.setAttribute("aria-haspopup", "dialog");
   let stopTheme;
-  function applyTheme(dark) {
-    document.documentElement.classList.toggle("noche", dark);
-    const input = document.querySelector(".preferencias input");
-    if (input) input.checked = dark;
-    try {
-      localStorage.setItem("cv-noche", dark ? "1" : "0");
-    } catch {}
-  }
   const config = document.createElement("button");
   config.type = "button";
   config.className = "cv-config";
   config.textContent = "Configuración";
+  config.setAttribute("aria-haspopup","dialog");
   config.onclick = () => {
     if (menu.classList.contains("open")) toggle.click();
-    const modal = document.createElement("dialog");
-    modal.className = "preferencias";
-    modal.innerHTML =
-      '<h2>Configuración</h2><label><input type="checkbox"> Modo oscuro</label><p>Se recordará en este dispositivo.</p><form method="dialog"><button class="btn">Listo</button></form>';
-    const mode = modal.querySelector("input");
-    mode.checked = document.documentElement.classList.contains("noche");
-    const note = modal.querySelector("p");
-    note.setAttribute("role", "status");
-    if (current)
-      note.textContent = "El modo oscuro se sincroniza con tu cuenta.";
-    mode.onchange = async () => {
-      const dark = mode.checked;
-      applyTheme(dark);
-      if (!current) return;
-      note.textContent = "Guardando en tu cuenta…";
-      try {
-        await guardar(current, "preferencias/noche", dark);
-        note.textContent = "Preferencia guardada en tu cuenta.";
-      } catch {
-        note.textContent = "No se pudo sincronizar. Inténtalo de nuevo.";
-      }
-    };
-    const options = document.createElement("fieldset");
-    options.innerHTML = "<legend>En este dispositivo</legend>";
-    for (const [key, label, inverted] of [
-      ["sin-vivi","Efectos de Vivi",true],
-      ["sin-jardin","Sonidos del jardín",true],
-      ["menos-movimiento","Reducir animaciones",false],
-      ["letra-grande","Texto más grande",false],
-    ]) {
-      const row=document.createElement("label");
-      const input=document.createElement("input");
-      input.type="checkbox";
-      input.checked=document.documentElement.classList.contains(key)!==inverted;
-      input.onchange=()=>{
-        const value=input.checked!==inverted;
-        document.documentElement.classList.toggle(key,value);
-        try { localStorage.setItem("cv-"+key,value?"1":"0"); }
-        catch { note.textContent="El cambio durará hasta que recargues la página."; }
-      };
-      row.append(input," "+label);
-      options.append(row);
-    }
-    modal.querySelector("form").before(options);
-    document.body.append(modal);
-    modal.onclose = () => modal.remove();
-    modal.showModal();
+    openSettings(current,toggle);
   };
   let profile, entry;
   profileButton.onclick = shortcut.onclick = () => {
@@ -229,7 +177,7 @@ export function watchSession(reset, ready) {
           user,
           "preferencias/noche",
           (dark) => {
-            if (active() && typeof dark === "boolean") applyTheme(dark);
+            if (active() && typeof dark === "boolean") accountTheme(dark);
           },
           () =>
             report(

@@ -21,6 +21,12 @@
 | 🧑‍🏫 [Aportes de docentes](public/aportes.html) | Comparte imágenes, textos, videos por enlace y otros recursos. Cada aporte pasa por revisión antes de publicarse con su autor. |
 | 🛠️ [Administración](https://cultura-viva-ec.web.app/admin) | Consulta las cuentas registradas, busca por correo, filtra solicitudes y revisa los aportes pendientes. |
 
+## ⚙️ Configuración para todos
+
+Abre **☰ → Configuración** incluso sin iniciar sesión. En **Apariencia** puedes seguir el tema del dispositivo, reducir animaciones y subrayar enlaces. **Lectura** permite comparar tres tamaños de letra y ajustar el espaciado, los títulos y el ancho de los párrafos. **Sonido** incluye una prueba de volumen y controles independientes para Vivi y el jardín. En **Navegación** puedes activar el progreso de lectura, la flecha para volver arriba, la portada compacta y el foco de teclado destacado.
+
+Con una cuenta, el modo claro u oscuro se sincroniza. La opción Sistema y los demás ajustes se conservan en el navegador. **Restablecer ajustes** pide confirmación y conserva tu progreso, jardín y conversaciones.
+
 ## 🎓 Perfil y trayectoria escolar
 
 Al entrar como visitante, elige **Estudiante** o **Docente**. La ficha temporal se conserva en la pestaña. Al crear una cuenta con Google, el rol elegido queda vinculado al perfil. Los docentes indican su nombre y función para que el equipo administrador revise la solicitud.

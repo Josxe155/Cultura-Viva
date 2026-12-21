@@ -808,6 +808,41 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.reload();
     await p.locator("#siteNav a[href='/vivi']").waitFor({state:"attached"});
     assert.equal(await p.evaluate(()=>Object.keys(window.mockReads).filter(x=>x.startsWith("ediciones/")).length),0);
+    // Las preferencias del visitante sobreviven a la recarga.
+    await p.setViewportSize({ width: 360, height: 720 });
+    const openPrefs = async () => {
+      await p.click("#hamb");
+      await p.click(".cv-config");
+    };
+    await openPrefs();
+    await p.locator('.preferencias [value="sistema"]').check();
+    await p.emulateMedia({ colorScheme: "dark" });
+    await p.waitForSelector("html.noche");
+    await p.locator("#tab-vista").press("ArrowRight");
+    assert.equal(await p.getAttribute("#tab-lectura", "aria-selected"), "true");
+    await p.locator('[name=tamano][value=grande]').check();
+    await p.locator('[data-key=lectura-amplia]').check();
+    await p.click("#tab-sonido");
+    await p.locator("#pref-volume").press("End");
+    await p.locator("#pref-volume").press("ArrowLeft");
+    await p.click("#tab-navegar");
+    await p.locator("[data-key=barra-lectura]").check();
+    await p.locator("[data-key=subir-inicio]").check();
+    await p.click(".pref-bottom [data-close]");
+    await p.reload();
+    await p.waitForSelector("html.noche.letra-grande.lectura-amplia[data-volumen='95']");
+    await p.evaluate(() => window.scrollTo({ top: 1800, behavior: "instant" }));
+    await p.waitForSelector(".reading-track");
+    await p.click(".back-up");
+    await p.waitForFunction(() => scrollY === 0);
+    await openPrefs();
+    await p.click(".pref-reset");
+    await p.keyboard.press("Escape");
+    await p.click(".pref-reset");
+    await p.click("[data-reset]");
+    assert.equal(await p.locator("html.noche,html.letra-grande,html.barra-lectura").count(), 0);
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("#hamb:focus");
     assert.deepEqual(errors, []);
   } finally {
     await b.close();
