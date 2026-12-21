@@ -15,27 +15,11 @@ const help =
   "Gracias por contarlo. Si estás en peligro o piensas hacerte daño, aléjate de lo que pueda lastimarte y busca ahora a un adulto de confianza que pueda acompañarte. Si hay peligro inmediato en Ecuador, llama al 911. ¿Hay alguien contigo a quien puedas pedir ayuda ahora?";
 const crisis =
   /suicid|matarme|me quiero morir|morirme|autolesi|hacerme da[ñn]o|cortarme|no quiero vivir|acabar con mi vida|quitarme la vida|me golpea|me abusa/i;
-const guia = [
-  [
-    "¿Cómo gano puntos?",
-    /puntos|jard[ií]n|aula|ejercicio/i,
-    "En el Aula ganas **5 Puntos Viva** por cada ejercicio nuevo que aciertes. Con 15 puedes desbloquear el jardín y con otros 5 comprar la azada. 🌱",
-  ],
-  [
-    "¿Cómo funciona la racha?",
-    /racha|recuper/i,
-    "Practica cada día. Resolver bien una actividad cuenta incluso si es un repaso. Si ayer te faltó practicar, revisa tus recuperaciones en el perfil.",
-  ],
-  [
-    "¿Dónde está mi perfil?",
-    /perfil|curso|edad|configuraci/i,
-    "Pulsa tu foto en la parte superior para abrir el perfil. Allí puedes ver tu progreso y confirmar tu edad y curso una sola vez.",
-  ],
-  [
-    "Quiero hablar con alguien",
-    /hablar|ayuda|triste|ansiedad|solo|sola|miedo|mal|cuerpo/i,
-    "💚 Mereces que te escuchen. Si te cuesta empezar, prueba a escribirle a alguien de confianza «¿Tienes un momento? Hoy necesito compañía». También tienes contactos de apoyo arriba.",
-  ],
+const prompts = [
+  "¿Cómo gano puntos?",
+  "¿Cómo funciona la racha?",
+  "¿Dónde está mi perfil?",
+  "Quiero hablar con alguien",
 ];
 function message(log, str, mine = false) {
   const line = document.createElement("p");
@@ -79,7 +63,7 @@ export async function iniciar(user, active) {
         <path d="M12 34Q12 20 28 20T44 34Q44 46 28 46Q24 46 21 45L14 48L15 41Q12 38 12 34" fill="#fff"/>
         <path d="M22 31v2m12-2v2m-9 4q3 4 6 0" stroke="#104638" stroke-width="2.7" stroke-linecap="round" fill="none"/>
       </svg>
-      <div><h1>Vivi</h1><p class="estado" role="status">Guía de Cultura Viva</p></div>
+      <div><h1>Vivi</h1><p class="estado" role="status">Asistente de IA</p></div>
       <a href="/bienestar#ayuda" class="chat-help">Ayuda</a>
       <button class="limpiar" type="button" title="Borrar conversación" aria-label="Borrar conversación">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
@@ -96,23 +80,15 @@ export async function iniciar(user, active) {
     clear = root.querySelector(".limpiar"),
     state = root.querySelector(".estado");
   message(log,"¡Hola! Soy Vivi 🌿 Puedo ayudarte con Cultura Viva o escucharte si necesitas hablar. ¿Qué tienes en mente?");
-  for (const [q, , a] of guia) {
-    const b = document.createElement("button");
-    b.textContent = q;
-    b.onclick = () => {
-      message(log, q, true);
-      message(log, a);
-    };
-    root.querySelector(".sugeridas").append(b);
-  }
+  const suggestions = root.querySelector(".sugeridas");
   if (!user) {
-    state.textContent="Guía · Preguntas rápidas";
+    suggestions.remove();
     clear.onclick=()=>log.replaceChildren();
     login(input, "Inicia sesión para escribir");
     return;
   }
   input.innerHTML = `<form>
-    <label hidden><input type="checkbox"> Usar IA. Acepto que servicios externos procesen mis últimos mensajes y puedan conservarlos según sus políticas.</label>
+    <label><input type="checkbox"> Acepto que servicios externos procesen mis últimos mensajes y puedan conservarlos según sus políticas.</label>
     <div class="escribir"><textarea aria-label="Tu mensaje" required rows="1" maxlength="900" placeholder="Escribe un mensaje…"></textarea>
       <button type="submit" aria-label="Enviar" title="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h14"/></svg><span>Enviar</span></button>
     </div>
@@ -120,6 +96,17 @@ export async function iniciar(user, active) {
   const field = input.querySelector("textarea"),
     check = input.querySelector("input"),
     send = input.querySelector("button");
+  for (const prompt of prompts) {
+    const button = document.createElement("button");
+    button.textContent = prompt;
+    button.onclick = () => {
+      if (send.disabled || field.value.trim()) return;
+      field.value = prompt;
+      field.oninput();
+      field.form.requestSubmit();
+    };
+    suggestions.append(button);
+  }
   field.oninput=()=>{
     field.style.height="auto";
     field.style.height=Math.min(field.scrollHeight,100)+"px";
@@ -139,13 +126,11 @@ export async function iniciar(user, active) {
     epoch++;
     stop?.();
     history = [];
-    state.textContent = check.checked
-      ? "Vivi · IA"
-      : "Guía local";
     log.replaceChildren();
     field.value = "";
     field.style.height="auto";
     send.disabled = false;
+    showAvailability();
   };
   const availability = ref(db, "estadoVivi");
   const connected = async () => {
@@ -160,13 +145,7 @@ export async function iniciar(user, active) {
   const showAvailability = () => {
     if (!active() || !state.isConnected || send.disabled) return;
     const online = Math.abs(Date.now() - lastHeartbeat) < 90000;
-    check.parentElement.hidden = !online;
-    if (!online) check.checked = false;
-    state.textContent = !online
-      ? "Guía local · IA sin conexión"
-      : check.checked
-        ? "IA en línea"
-        : "Guía local · IA disponible";
+    state.textContent = online ? "IA en línea" : "IA sin conexión";
   };
   check.onchange = showAvailability;
   let timeout;
@@ -197,44 +176,50 @@ export async function iniciar(user, active) {
     e.preventDefault();
     const q = field.value.trim();
     if (!q || !active() || send.disabled) return;
-    field.value = "";
-    field.style.height="auto";
-    message(log, q, true);
     if (crisis.test(q)) {
+      field.value = "";
+      field.style.height="auto";
+      message(log, q, true);
       message(log, help);
       history = [];
       return;
     }
     if (!check.checked) {
-      message(
-        log,
-        guia.find(([, re]) => re.test(q))?.[2] ||
-          "Estoy en modo guía. Puedes usar las preguntas de arriba o acudir a una persona de confianza si necesitas hablar.",
-      );
+      state.textContent = "Acepta el aviso para enviar tu mensaje";
+      check.focus();
       return;
     }
     const current = ++epoch;
-    let cancel;
+    let cancel, sent, mine;
     send.disabled = true;
-    state.textContent = "Vivi está escribiendo…";
+    state.textContent = "Conectando…";
     try {
       if (!(await connected()) || current !== epoch || !active()) throw Error();
       const id = crypto.randomUUID(),
         messages = [...history.slice(-6), { role: "user", content: q }];
       await onDisconnect(channel).remove();
       if (current !== epoch || !active()) return;
+      sent = true;
+      message(log, q, true);
+      mine = log.lastElementChild;
+      field.value = "";
+      field.style.height = "auto";
+      state.textContent = "Vivi está escribiendo…";
       await set(channel, {
         id,
         fecha: serverTimestamp(),
         consulta: JSON.stringify(messages),
       });
+      if (current !== epoch || !active()) return;
       const reply = await new Promise((resolve, reject) => {
         const timer = setTimeout(() => reject(Error()), 35000);
         const unsub = onValue(
           channel,
           (s) => {
             const v = s.val();
-            if (v?.id === id && v.respuesta) resolve(v.respuesta);
+            if (v?.id !== id) return;
+            if (v.error) reject(Error(v.error));
+            else if (v.respuesta) resolve(v.respuesta);
           },
           reject,
         );
@@ -248,18 +233,21 @@ export async function iniciar(user, active) {
       message(log, reply);
       history = [...messages, { role: "assistant", content: reply }];
       state.textContent = "IA en línea";
-    } catch {
+    } catch (error) {
       if (current === epoch && active()) {
-        message(
-          log,
-          "No pude conectarme. Puedes usar la guía o consultar los contactos de ayuda.",
-        );
-        state.textContent = "IA sin conexión";
+        if (!field.value) {
+          mine?.remove();
+          field.value = q;
+          field.oninput();
+        }
+        state.textContent = error.message === "limite"
+          ? "Espera unos segundos y vuelve a enviar"
+          : "Sin respuesta. Vuelve a enviar tu mensaje";
       }
     } finally {
       cancel?.();
       if (stop === cancel) stop = null;
-      void remove(channel).catch(() => {});
+      if (sent) void remove(channel).catch(() => {});
       if (current === epoch) send.disabled = false;
     }
   };

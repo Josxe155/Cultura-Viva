@@ -53,11 +53,11 @@ Ganas cinco Puntos Viva al resolver un ejercicio nuevo. El primer acierto de cad
 
 ### 💚 Vivi y bienestar
 
-Abre el [chat de Vivi](https://cultura-viva-ec.web.app/vivi) desde el menú principal o desde [Valora tu vida](https://cultura-viva-ec.web.app/bienestar). El enlace **Ayuda** del chat te lleva a los recursos de apoyo humano. La guía local funciona sin claves. Para activar la conversación generativa, el proceso de [Vivi](functions/vivi.cjs) debe estar en ejecución en un equipo de confianza. Firebase Hosting solo distribuye la interfaz.
+Abre el [chat de Vivi](https://cultura-viva-ec.web.app/vivi) desde el menú principal o desde [Valora tu vida](https://cultura-viva-ec.web.app/bienestar). El enlace **Ayuda** del chat te lleva a los recursos de apoyo humano. Para que el chat responda, el proceso de [Vivi](functions/vivi.cjs) debe estar en ejecución en un equipo de confianza. Firebase Hosting solo distribuye la interfaz.
 
 Usa Node.js 22 e instala las dependencias con `npm ci --prefix functions`. Configura las credenciales privadas de Firebase mediante Application Default Credentials con acceso a Realtime Database. Conserva las credenciales fuera del repositorio y de la carpeta pública. Define `GROQ_API_KEY` y `OPENROUTER_API_KEY` en el entorno privado y ejecuta `node functions/vivi.cjs`. Usa únicamente planes gratuitos. Para probar el cambio de proveedor sin consumir cuotas, ejecuta `node tests/vivi.cjs`.
 
-La IA requiere inicio de sesión y aceptación en el chat. La cola de Realtime Database transmite temporalmente el contexto reciente y se limpia al responder, al desconectar el cliente o al vencer la solicitud procesada. Si el equipo se apaga, la guía sigue disponible. Los proveedores externos aplican sus propias políticas de datos. Evita compartir información personal.
+La IA requiere inicio de sesión y aceptación en el chat. La cola de Realtime Database transmite temporalmente el contexto reciente y se limpia al responder, al desconectar el cliente o al vencer la solicitud procesada. Si el equipo se apaga, el chat indica que está sin conexión y conserva el borrador en pantalla. Los proveedores externos aplican sus propias políticas de datos. Evita compartir información personal.
 
 ### 🔄 Sincronización y consumo
 

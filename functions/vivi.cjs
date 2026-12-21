@@ -120,14 +120,11 @@ function main(credential = applicationDefault()) {
       const limited = busy.size > 5 || now - (lastRequest.get(uid) || 0) < 3500;
       if (!limited) lastRequest.set(uid, now);
       const answer = limited ? null : await consulta(safe);
-      const respuesta =
-        answer ||
-        (limited
-          ? "Espera unos segundos antes de enviar otra pregunta."
-          : null) ||
-        "No puedo responder ahora. Si necesitas apoyo, habla con una persona de confianza.";
+      const response = answer
+        ? { id, respuesta: answer }
+        : { id, error: limited ? "limite" : "conexion" };
       const result = await snapshot.ref.transaction((v) =>
-        v?.id === id ? { id, respuesta } : undefined,
+        v?.id === id ? response : undefined,
       );
       if (result.committed && answer && educativo(safe)) {
         const day = Math.floor((Date.now() - 18000000) / 86400000);
