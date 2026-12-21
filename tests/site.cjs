@@ -613,16 +613,16 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(await p.locator(".charla p").count(),1);
     assert.doesNotMatch(await p.locator("main").innerText(),/guía/i);
     assert.ok(!await p.evaluate(()=>localStorage["consultasVivi/test"]));
-    await p.evaluate(()=>window.remoteUpdate("estadoVivi",Date.now()));
+    const requests = [];
+    await p.route("https://api.groq.com/**", r=>{
+      requests.push(r.request().postDataJSON().messages);
+      return r.fulfill({json:{choices:[{message:{content:requests.length===1?"Ganas **5 puntos**.":"Necesitas **15 Puntos Viva**."}}]},headers:{"Access-Control-Allow-Origin":"*"}});
+    });
+    await p.evaluate(()=>window.remoteUpdate("accesoVivi",{primary:"test"}));
     await p.locator("#vivi input[type=checkbox]").check();
     await p.locator("#vivi button[type=submit]").click();
-    await p.waitForFunction(()=>localStorage["consultasVivi/test"]);
-    await p.evaluate(()=>{
-      const {id}=JSON.parse(localStorage["consultasVivi/test"]);
-      return window.remoteUpdate("consultasVivi/test",{id,respuesta:"Ganas **5 puntos**."});
-    });
     await p.locator('.charla strong').waitFor();
-    await p.waitForFunction(()=>!localStorage["consultasVivi/test"]);
+    assert.equal(requests[0].at(-1).content,"¿Cómo gano puntos?");
     for(const width of [360,1280]){
       await p.setViewportSize({width,height:720});
       const mine=await p.locator('.charla .propio').first().boundingBox();
@@ -630,17 +630,12 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       assert.ok(mine.x>vivi.x);
       assert.ok(await p.locator('#vivi textarea').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight));
     }
-    await p.evaluate(()=>window.remoteUpdate("estadoVivi",Date.now()));
     assert.doesNotMatch(await p.locator("main").innerText(),/Google|Firebase|Firestore|OpenRouter|Groq/i);
     await p.locator("#vivi textarea").fill("¿Qué necesito para comprar mi terreno?");
     await p.getByRole("button",{name:"Enviar",exact:true}).click();
-    await p.waitForFunction(()=>localStorage["consultasVivi/test"]);
-    await p.evaluate(()=>{
-      const {id}=JSON.parse(localStorage["consultasVivi/test"]);
-      return window.remoteUpdate("consultasVivi/test",{id,respuesta:"Necesitas **15 Puntos Viva**."});
-    });
     await p.locator(".charla strong").filter({hasText:"15 Puntos Viva"}).last().waitFor();
-    await p.waitForFunction(()=>!localStorage["consultasVivi/test"]);
+    assert.equal(requests[1].at(-2).content,"Ganas **5 puntos**.");
+    assert.ok(!await p.evaluate(()=>localStorage["consultasVivi/test"]));
     await p.getByRole("button",{name:"Borrar conversación"}).click();
     assert.equal(await p.locator(".charla p").count(),0);
     await p.goto("https://localhost/estilo");

@@ -4,11 +4,8 @@ import {
   ref,
   get,
   set,
-  onValue,
-  onDisconnect,
-  remove,
-  serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+import { consulta, educativo } from "./vivi-ia.js";
 import { login } from "./comunidad.js";
 const url = "https://cultura-viva-2026-default-rtdb.firebaseio.com";
 const help =
@@ -47,8 +44,8 @@ function message(log, str, mine = false) {
       line.textContent = "¿Podrías formular la pregunta de otra manera?";
   }
   const author = document.createElement("b");
-  author.className="autor-chat";
-  author.textContent=mine?"Tú":"Vivi";
+  author.className = "autor-chat";
+  author.textContent = mine ? "Tú" : "Vivi";
   line.prepend(author);
   log.append(line);
   log.scrollTop = log.scrollHeight;
@@ -79,11 +76,14 @@ export async function iniciar(user, active) {
     input = root.querySelector(".entrada"),
     clear = root.querySelector(".limpiar"),
     state = root.querySelector(".estado");
-  message(log,"¡Hola! Soy Vivi 🌿 Puedo ayudarte con Cultura Viva o escucharte si necesitas hablar. ¿Qué tienes en mente?");
+  message(
+    log,
+    "¡Hola! Soy Vivi 🌿 Puedo ayudarte con Cultura Viva o escucharte si necesitas hablar. ¿Qué tienes en mente?",
+  );
   const suggestions = root.querySelector(".sugeridas");
   if (!user) {
     suggestions.remove();
-    clear.onclick=()=>log.replaceChildren();
+    clear.onclick = () => log.replaceChildren();
     login(input, "Inicia sesión para escribir");
     return;
   }
@@ -107,68 +107,42 @@ export async function iniciar(user, active) {
     };
     suggestions.append(button);
   }
-  field.oninput=()=>{
-    field.style.height="auto";
-    field.style.height=Math.min(field.scrollHeight,100)+"px";
+  field.oninput = () => {
+    field.style.height = "auto";
+    field.style.height = Math.min(field.scrollHeight, 100) + "px";
   };
-  field.onkeydown=e=>{
-    if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){
+  field.onkeydown = (e) => {
+    if (
+      e.key === "Enter" &&
+      !e.shiftKey &&
+      !e.isComposing &&
+      matchMedia("(pointer:fine)").matches
+    ) {
       e.preventDefault();
-      if(!send.disabled)field.form.requestSubmit();
+      if (!send.disabled) field.form.requestSubmit();
     }
   };
-  const db = getDatabase(app, url),
-    channel = ref(db, "consultasVivi/" + user.uid);
+  const db = getDatabase(app, url);
   let history = [],
-    epoch = 0,
-    stop;
-  clear.onclick = () => {
-    epoch++;
-    stop?.();
+    pending;
+  const reset = () => {
+    pending?.abort();
+    pending = null;
     history = [];
     log.replaceChildren();
     field.value = "";
-    field.style.height="auto";
+    field.style.height = "auto";
     send.disabled = false;
-    showAvailability();
+    state.textContent = "Asistente de IA";
   };
-  const availability = ref(db, "estadoVivi");
-  const connected = async () => {
-    try {
-      const time = (await get(availability)).val();
-      return time && Math.abs(Date.now() - time) < 90000;
-    } catch {
-      return false;
-    }
+  clear.onclick = reset;
+  check.onchange = () => {
+    if (!check.checked && pending) pending.abort();
+    state.textContent = "Asistente de IA";
   };
-  let lastHeartbeat = 0;
-  const showAvailability = () => {
-    if (!active() || !state.isConnected || send.disabled) return;
-    const online = Math.abs(Date.now() - lastHeartbeat) < 90000;
-    state.textContent = online ? "IA en línea" : "IA sin conexión";
-  };
-  check.onchange = showAvailability;
-  let timeout;
-  const unsubscribe = onValue(
-    availability,
-    (snap) => {
-      if (!active() || !root.isConnected || !state.isConnected) return;
-      lastHeartbeat = Number(snap.val()) || 0;
-      showAvailability();
-      clearTimeout(timeout);
-      timeout = setTimeout(showAvailability, 91000);
-    },
-    () => {
-      lastHeartbeat = 0;
-      showAvailability();
-    },
-  );
   const cleanup = new MutationObserver(() => {
     if (state.isConnected && active()) return;
-    epoch++;
-    stop?.();
-    unsubscribe();
-    clearTimeout(timeout);
+    reset();
     cleanup.disconnect();
   });
   cleanup.observe(root, { childList: true });
@@ -178,7 +152,7 @@ export async function iniciar(user, active) {
     if (!q || !active() || send.disabled) return;
     if (crisis.test(q)) {
       field.value = "";
-      field.style.height="auto";
+      field.style.height = "auto";
       message(log, q, true);
       message(log, help);
       history = [];
@@ -189,66 +163,47 @@ export async function iniciar(user, active) {
       check.focus();
       return;
     }
-    const current = ++epoch;
-    let cancel, sent, mine;
+    const controller = new AbortController();
+    pending = controller;
+    const current = () => active() && pending === controller;
+    const messages = [...history.slice(-6), { role: "user", content: q }];
     send.disabled = true;
-    state.textContent = "Conectando…";
+    state.textContent = "Vivi está escribiendo…";
+    message(log, q, true);
+    const mine = log.lastElementChild;
+    field.value = "";
+    field.style.height = "auto";
     try {
-      if (!(await connected()) || current !== epoch || !active()) throw Error();
-      const id = crypto.randomUUID(),
-        messages = [...history.slice(-6), { role: "user", content: q }];
-      await onDisconnect(channel).remove();
-      if (current !== epoch || !active()) return;
-      sent = true;
-      message(log, q, true);
-      mine = log.lastElementChild;
-      field.value = "";
-      field.style.height = "auto";
-      state.textContent = "Vivi está escribiendo…";
-      await set(channel, {
-        id,
-        fecha: serverTimestamp(),
-        consulta: JSON.stringify(messages),
-      });
-      if (current !== epoch || !active()) return;
-      const reply = await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(Error()), 35000);
-        const unsub = onValue(
-          channel,
-          (s) => {
-            const v = s.val();
-            if (v?.id !== id) return;
-            if (v.error) reject(Error(v.error));
-            else if (v.respuesta) resolve(v.respuesta);
-          },
-          reject,
-        );
-        stop = cancel = () => {
-          unsub();
-          clearTimeout(timer);
-          reject(Error());
-        };
-      });
-      if (current !== epoch || !active()) return;
+      const keys = (await get(ref(db, "accesoVivi"))).val();
+      if (!current()) return;
+      if (!keys || controller.signal.aborted) throw Error();
+      const reply = await consulta(messages, keys, controller.signal);
+      if (!current()) return;
+      if (!reply || controller.signal.aborted) throw Error();
       message(log, reply);
       history = [...messages, { role: "assistant", content: reply }];
-      state.textContent = "IA en línea";
-    } catch (error) {
-      if (current === epoch && active()) {
-        if (!field.value) {
-          mine?.remove();
-          field.value = q;
-          field.oninput();
-        }
-        state.textContent = error.message === "limite"
-          ? "Espera unos segundos y vuelve a enviar"
-          : "Sin respuesta. Vuelve a enviar tu mensaje";
+      state.textContent = "Asistente de IA";
+      if (educativo(messages)) {
+        const day = Math.floor((Date.now() - 18000000) / 86400000);
+        void set(ref(db, "bonusVivi/" + user.uid + "/" + day), true).catch(
+          () => {},
+        );
       }
+    } catch {
+      if (!current()) return;
+      if (!field.value) {
+        mine.remove();
+        field.value = q;
+        field.oninput();
+      }
+      state.textContent = controller.signal.aborted
+        ? "Envío cancelado"
+        : "Sin respuesta. Vuelve a enviar tu mensaje";
     } finally {
-      cancel?.();
-      if (stop === cancel) stop = null;
-      if (sent) void remove(channel).catch(() => {});
-      if (current === epoch) send.disabled = false;
+      if (current()) {
+        pending = null;
+        send.disabled = false;
+      }
     }
   };
 }

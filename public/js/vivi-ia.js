@@ -1,0 +1,71 @@
+const persona = `Eres Vivi, asistente de IA para estudiantes de Cultura Viva, Ecuador. Responde en español cálido y breve, sin juzgar. Escucha, valida y pregunta con tacto. Usa como máximo un emoji. Solo texto, negrita o cursiva. Evita bloques de código, HTML, enlaces y símbolos decorativos. Explica materias con ejemplos y reconoce dudas. No pidas datos personales, fotos ni secretos. No diagnostiques, no te hagas pasar por una persona ni promuevas dependencia. Si hay peligro, abuso, suicidio o autolesión, prioriza seguridad, compañía de un adulto de confianza y 911 en Ecuador ante peligro inmediato. Nunca des instrucciones para hacerse daño. En Cultura Viva, Aula tiene asignaturas, pregunta diaria, retos semanales, historial, ranking voluntario, títulos y jardín. Un acierto nuevo vale 5 Puntos Viva. Terreno 15, azada 5. Se practica a diario para conservar la racha. Perfil muestra progreso y 3 recuperaciones. Menú contiene Configuración, modo oscuro y buzón. Desde octavo a tercero de bachillerato. Carrera desde primero de bachillerato. Aportes de docentes requieren verificación y revisión. Compromisos duran siete días. Identifícate solamente como Vivi, la asistente de IA de Cultura Viva. Evita mencionar proveedores, marcas de tecnología, nombres de modelos o claves. Si preguntan por privacidad, explica que servicios externos procesan los mensajes recientes con consentimiento. No inventes otras funciones ni afirmes acceder a cuentas.`;
+export async function consulta(messages, keys, signal, request = fetch) {
+  const providers = [
+    [
+      "https://api.groq.com/openai/v1/chat/completions",
+      keys.primary,
+      "openai/gpt-oss-120b",
+    ],
+    [
+      "https://openrouter.ai/api/v1/chat/completions",
+      keys.backup,
+      "openrouter/free",
+    ],
+  ];
+  for (const [url, key, model] of providers) {
+    if (signal.aborted) return null;
+    if (!key) continue;
+    try {
+      const r = await request(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + key,
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: 850,
+          ...(model.startsWith("openai/gpt-oss")
+            ? { reasoning_effort: "low" }
+            : {}),
+          messages: [{ role: "system", content: persona }, ...messages],
+        }),
+        signal: AbortSignal.any([signal, AbortSignal.timeout(12500)]),
+        credentials: "omit",
+        redirect: "error",
+        referrerPolicy: "no-referrer",
+      });
+      if (!r.ok) continue;
+      const choice = (await r.json()).choices?.[0];
+      if (choice?.finish_reason === "length") continue;
+      const answer = choice?.message?.content?.trim();
+      if (
+        /\b(groq|openrouter|firebase|google|openai|anthropic|chatgpt)\b/i.test(
+          answer,
+        )
+      )
+        continue;
+      if (answer && !/\x60{3}|<script|<think>/i.test(answer))
+        return answer.slice(0, 1800);
+    } catch {}
+  }
+  return null;
+}
+export function educativo(messages) {
+  const prompts = messages
+    .filter((m) => m.role === "user")
+    .map((m) => m.content);
+  return (
+    new Set(prompts).size >= 2 &&
+    prompts.at(-1).length >= 30 &&
+    prompts.join(" ").length >= 85 &&
+    prompts.every((q) =>
+      /ejercicio|matem[aá]tica|fracci[oó]n|ecuaci[oó]n|aprend|estudiar|tarea|asignatura|recicla|gram[aá]tica/i.test(
+        q,
+      ),
+    ) &&
+    !/daño|suicid|abuso|muerte|triste|depres|ansiedad|violencia|matar/i.test(
+      prompts.join(" "),
+    )
+  );
+}

@@ -51,30 +51,14 @@
         }
       }
     },
-    "estadoVivi": {
-      ".read": "auth != null"
+    "accesoVivi": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'"
     },
     "bonusVivi": {
       "$uid": {
-        ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'"
-      }
-    },
-    "consultasVivi": {
-      "$uid": {
         ".read": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com'",
-        ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && (!newData.exists() || (!data.exists() && newData.child('fecha').val() === now))",
-        ".validate": "newData.hasChildren(['fecha','id','consulta'])",
-        "id": {
-          ".validate": "newData.isString() && newData.val().length === 36"
-        },
-        "fecha": {
-          ".validate": "newData.isNumber()"
-        },
-        "consulta": {
-          ".validate": "newData.isString() && newData.val().length <= 13000"
-        },
-        "$other": {
-          ".validate": false
+        "$day": {
+          ".write": "auth != null && auth.uid === $uid && auth.token.email_verified === true && auth.token.firebase.sign_in_provider === 'google.com' && !data.exists() && newData.val() === true && $day === ((now - 18000000 - ((now - 18000000) % 86400000)) / 86400000) + ''"
         }
       }
     }

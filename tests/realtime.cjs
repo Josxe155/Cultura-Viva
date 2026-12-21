@@ -7,7 +7,7 @@ const local = require("node:module").createRequire(
 const { initializeApp, deleteApp } = local("firebase-admin/app");
 const { getDatabase } = local("firebase-admin/database");
 const apps = [];
-function account(uid) {
+function account(uid, verified = true) {
   const app = initializeApp(
     {
       projectId: "demo-cultura-viva",
@@ -15,7 +15,7 @@ function account(uid) {
       databaseAuthVariableOverride: {
         uid,
         token: {
-          email_verified: true,
+          email_verified: verified,
           firebase: { sign_in_provider: "google.com" },
         },
       },
@@ -29,6 +29,24 @@ function account(uid) {
   const mine = account("prueba"),
     other = account("otro");
   try {
+    const keys = mine.root.child("accesoVivi");
+    await keys.get();
+    await assert.rejects(
+      account("invitado", false).root.child("accesoVivi").get(),
+      /permission.denied/i,
+    );
+    await assert.rejects(keys.set({ primary: "test" }), /permission.denied/i);
+    const day = Math.floor((Date.now() - 18000000) / 86400000);
+    const bonus = "bonusVivi/prueba/";
+    await assert.rejects(
+      other.root.child(bonus + day).set(true),
+      /permission.denied/i,
+    );
+    await assert.rejects(
+      mine.root.child(bonus + (day + 1)).set(true),
+      /permission.denied/i,
+    );
+    await mine.root.child(bonus + day).set(true);
     await mine.child("noche").set(true);
     assert.equal((await mine.child("noche").once("value")).val(), true);
     await mine.child("ranking").set(false);
