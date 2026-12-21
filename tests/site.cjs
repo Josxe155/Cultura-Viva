@@ -437,6 +437,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.frameLocator(".gjs-frame").locator("h1").waitFor();
     await p.click(".gjs-close");
     await p.goto("https://localhost/compromiso");
+    await p.fill("#commitments [name=texto]", "Borrador privado");
+    await p.evaluate(() => window.logout());
+    assert.equal(await p.inputValue("#commitments [name=texto]"), "");
+    await p.reload();
     await p.waitForSelector(".edit-page", { state: "attached" });
     assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
     assert.equal(await p.locator(".gjs-shell").isVisible(), false);
@@ -489,6 +493,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
             '<body><section class="hero"><h1>Portada</h1></section></body>',
         })),
     );
+    await p.evaluate(() => localStorage["viva/test/temas"] = JSON.stringify({ valores: true }));
     for (const width of [1280, 360]) {
       await p.setViewportSize({ width, height: 800 });
       await p.goto("https://localhost/");
@@ -496,7 +501,20 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       assert.ok((await p.locator("main section").count()) >= 3);
       await p.click("#hamb");
       await p.waitForSelector("#siteNav.open");
-      await p.click("#hamb");
+      await p.keyboard.press("Tab");
+      assert.equal(await p.locator("#siteNav :focus").count(), 1);
+      await p.keyboard.press("Escape");
+      assert.equal(await p.locator("#hamb:focus").count(), 1);
+      await p.click(".topic-controls button:text-is('Pendientes')");
+      assert.equal(await p.locator(".site-card:visible").count(), 12);
+      await p.evaluate(() => window.remoteUpdate("viva/test/temas", { valores: true, areas: true }));
+      assert.equal(await p.locator(".site-card:visible").count(), 11);
+      await p.evaluate(() => window.remoteUpdate("viva/test/temas", { valores: true }));
+      await p.fill(".topic-search input", "fenomeno");
+      assert.equal(await p.locator(".site-card:visible").count(), 1);
+      await p.fill(".topic-search input", "xyzxyz");
+      await p.click(".topic-results button");
+      assert.equal(await p.locator(".site-card:visible").count(), 13);
       await p.click(".topic-controls button:text-is('Cultura')");
       assert.equal(await p.locator(".site-card:visible").count(), 2);
       await p.click("#hamb");
@@ -540,7 +558,11 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
         ),
         false,
       );
+      await p.click(".topic-controls button:text-is('Cultura')");
+      assert.equal(await p.locator(".site-card:visible").count(), 2);
+      await p.click(".topic-controls button:text-is('Todos')");
       await p.evaluate(() => window.logout());
+      assert.equal(await p.locator(".topic-done").count(), 0);
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
       assert.equal(await p.innerText(".nav-login"), "Iniciar sesión con Google");
       assert.equal(await p.locator(".site-card:visible").count(), 13);

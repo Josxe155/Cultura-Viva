@@ -683,3 +683,19 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .preferencias select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:10px;max-width:100%}
 .preferencias{max-height:90dvh;overflow:auto}
 @media(max-width:390px){.cv-profile .profile-study .racha{padding:12px}.profile-study .dias{gap:3px}}
+
+/* Explorador de temas */
+.topic-search{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:18px 0 14px}
+.topic-search label{display:flex;align-items:center;gap:10px;width:min(100%,460px);padding:0 16px;border:1px solid #a5bfb5;background:white;border-radius:24px;color:#16624e}
+.topic-search label:focus-within{box-shadow:0 0 0 3px #21a77b44;border-color:#127454}
+.topic-search svg{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.topic-search input[type=search]{width:100%;min-width:0;font:650 1rem Nunito,sans-serif;background:transparent!important;color:var(--navy);padding:12px 0;outline:none;border:0}
+.topic-search input::placeholder,.topic-search [role=status]{color:var(--muted);font-weight:700}
+.topic-results{border:1px dashed #91b1a5;border-radius:18px;text-align:center;padding:32px 12px}
+.topic-results button{display:block;margin:12px auto 0;padding:10px 18px;border:0;border-radius:22px;background:#12664e;color:white;cursor:pointer;font:800 .92rem Nunito,sans-serif}
+.site-card .topic-done{position:absolute;top:34px;right:34px;padding:4px 10px;pointer-events:none;border-radius:16px;background:#0b5544;color:white;font:800 .8rem Nunito,sans-serif;box-shadow:0 2px 6px #17383138}
+.noche .topic-search label{background:var(--panel-dark);border-color:#547e76}
+.site-card:focus-within{outline:3px solid #b4640e;outline-offset:3px}
+#siteNav{overscroll-behavior:contain}
+#siteNav a:focus-visible{outline-offset:-3px}
+@media(max-width:500px){.topic-search{gap:8px}.topic-search [role=status]{font-size:.83rem}.topic-controls{margin-top:8px}}

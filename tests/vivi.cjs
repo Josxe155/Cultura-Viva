@@ -36,4 +36,20 @@ const assert = require("node:assert/strict");
   );
   assert.equal(result, "Respuesta de prueba");
   assert.deepEqual(calls, ["api.groq.com", "openrouter.ai"]);
+  const cancel = new AbortController();
+  let attempts = 0;
+  const pending = consulta(
+    messages,
+    { primary: "test", backup: "test" },
+    cancel.signal,
+    (_, { signal }) => {
+      attempts++;
+      return new Promise((_, reject) => {
+        signal.addEventListener("abort", () => reject(new Error("Cancelado")));
+      });
+    },
+  );
+  cancel.abort();
+  assert.equal(await pending, null);
+  assert.equal(attempts, 1);
 })();

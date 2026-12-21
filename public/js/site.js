@@ -1,3 +1,4 @@
+import { setupTopics, removeControls } from "./temas.js";
 import { publico, invalidar } from "./cache-publica.js";
 import { participacion } from "./comunidad.js";
 import { decorateNavigation, makeIcon } from "/js/icons.js?v=menu-editor1";
@@ -106,11 +107,18 @@ if (hamburger && nav)
   hamburger.addEventListener("click", () =>
     setNavigationOpen(!nav.classList.contains("open")),
   );
+document.addEventListener("focusin", event=>{
+  if(nav?.classList.contains("open") && !nav.contains(event.target) && event.target!==hamburger)
+    setNavigationOpen(false);
+});
 nav?.addEventListener("click", (event) => {
   if (event.target.closest("a")) setNavigationOpen(false);
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") setNavigationOpen(false);
+  if (event.key === "Escape" && nav?.classList.contains("open")) {
+    setNavigationOpen(false);
+    hamburger.focus({preventScroll:true});
+  }
 });
 document.addEventListener("click", (event) => {
   if (
@@ -254,7 +262,7 @@ function safeImageUrl(value) {
 }
 
 const topicVideo = document.querySelector("main > [data-topic-media]");
-const topicNavigation = ".topic-video-link,[data-topic-media]";
+const topicNavigation = ".topic-video-link,[data-topic-media],.topic-search,.topic-results,.topic-done";
 
 function restoreTopicVideo(main) {
   if (!topicVideo || topicVideo.isConnected) return;
@@ -267,6 +275,7 @@ function restoreTopicVideo(main) {
 function topicLayout(main) {
 
   const draft = main.cloneNode(true);
+  removeControls(draft);
   draft.querySelectorAll("[data-topic-media],[data-reflexion],.login-compromiso").forEach(el=>el.remove());
   draft.querySelector("#vivi")?.replaceChildren();
   return draft.innerHTML;
@@ -485,52 +494,8 @@ function loadGrapesJS() {
   return grapesLoadPromise;
 }
 
-function setupTopics() {
-  const section = document.querySelector("main .site-card")?.closest("section");
-  if (!section) return;
-  section.id = "temas";
-  const link = document.querySelector(".hero .btn");
-  if (
-    link?.textContent.trim() === "Explorar la página →" &&
-    link.pathname === "/valores.html"
-  ) {
-    link.href = "#temas";
-    link.textContent = "Explorar los temas →";
-  }
-  if (section.querySelector(".topic-controls")) return;
-  const topics = {
-    Todos: [],
-    Escuela: ["valores", "uniforme", "estilo", "convivencia", "recursos"],
-    Cultura: ["festividades", "navidad"],
-    Ambiente: ["areas", "reciclaje", "invierno"],
-    Prevención: ["bienestar", "estilo", "embarazo", "pirotecnia", "invierno"],
-  };
-  const group = document.createElement("div");
-  group.className = "topic-controls";
-  group.setAttribute("role", "group");
-  group.setAttribute("aria-label", "Filtrar temas");
-  const cards = [...section.querySelectorAll(".site-card")];
-  for (const [label, routes] of Object.entries(topics)) {
-    const match = (card) =>
-      routes.includes(
-        card.querySelector("a")?.pathname.replace(/^\/|\.html$/g, ""),
-      );
-    if (routes.length && !cards.some(match)) continue;
-    const button = document.createElement("button");
-    button.type = "button";
-    button.textContent = label;
-    button.setAttribute("aria-pressed", String(!routes.length));
-    button.onclick = () => {
-      for (const item of group.children)
-        item.setAttribute("aria-pressed", String(item === button));
-      cards.forEach((card) => (card.hidden = !!routes.length && !match(card)));
-    };
-    group.append(button);
-  }
-  section.querySelector(".grid")?.before(group);
-}
 setupTopics();
-function buildEditor(designReady, active) {
+function buildEditor(designReady, active, user) {
   const main = document.querySelector("#pledgeForm")
     ? document.querySelector(".page-hero .wrap")
     : document.querySelector("main");
@@ -823,7 +788,7 @@ function buildEditor(designReady, active) {
       Object.assign(pageOverrides, { gjsHtml: html, gjsCss: css });
       main.innerHTML = html;
       restoreTopicVideo(main);
-      setupTopics();
+      setupTopics(user, active);
       applyGrapesCss(pageId, css);
       document
         .querySelectorAll(".brand img")
@@ -862,11 +827,16 @@ function applyGrapesCss(id, css) {
 
 watchSession(
   () => {
+    setupTopics();
     document.querySelector("[data-reflexion]")?.remove();
     document.querySelector("#vivi")?.replaceChildren();
     const commitments = document.querySelector("#commitments");
     if (commitments) {
-      commitments.querySelector("form").hidden = true;
+      const form = commitments.querySelector("form");
+      form.hidden = true;
+      form.reset();
+      form.onsubmit = null;
+      commitments.querySelector("[role=status]").textContent = "";
       commitments.querySelector("#commitmentList").replaceChildren();
       commitments.querySelector("#moreCommitments").hidden = true;
       commitments.querySelector("#previousCommitments").hidden = true;
@@ -892,7 +862,7 @@ watchSession(
         return false;
       });
     if (admin && pageReady && !document.querySelector("#aulaApp, #aporteContenido, #vivi")) {
-      buildEditor(designReady, active);
+      buildEditor(designReady, active, user);
       const url = new URL(location.href);
       if (url.searchParams.get("editar") === "1") {
         url.searchParams.delete("editar");
@@ -904,7 +874,7 @@ watchSession(
     await designReady;
     if (!active()) return;
     hydrateMedia();
-    setupTopics();
+    setupTopics(user, active);
     void participacion(user,active);
     if(document.querySelector("#vivi")) {
       const {iniciar}=await import("./vivi.js");

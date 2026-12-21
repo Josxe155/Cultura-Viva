@@ -15,6 +15,10 @@ export async function consulta(messages, keys, signal, request = fetch) {
   for (const [url, key, model] of providers) {
     if (signal.aborted) return null;
     if (!key) continue;
+    const attempt = new AbortController();
+    const cancel = () => attempt.abort();
+    signal.addEventListener("abort", cancel, { once: true });
+    const timeout = setTimeout(cancel, 12500);
     try {
       const r = await request(url, {
         method: "POST",
@@ -30,7 +34,7 @@ export async function consulta(messages, keys, signal, request = fetch) {
             : {}),
           messages: [{ role: "system", content: persona }, ...messages],
         }),
-        signal: AbortSignal.any([signal, AbortSignal.timeout(12500)]),
+        signal: attempt.signal,
         credentials: "omit",
         redirect: "error",
         referrerPolicy: "no-referrer",
@@ -47,7 +51,12 @@ export async function consulta(messages, keys, signal, request = fetch) {
         continue;
       if (answer && !/\x60{3}|<script|<think>/i.test(answer))
         return answer.slice(0, 1800);
-    } catch {}
+    } catch {
+      if (signal.aborted) return null;
+    } finally {
+      clearTimeout(timeout);
+      signal.removeEventListener("abort", cancel);
+    }
   }
   return null;
 }

@@ -98,7 +98,7 @@ export const titles = [
   { name: "Explorador", cost: 5, color: "#2569a6", shape: "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4 6-2 6-6 2 2-6Z" },
   { name: "Estratega", cost: 5, color: "#7650ad", shape: "M4 4h16v16H4zM4 12h16M12 4v16M4 4l16 16" },
   { name: "Guardián del Saber", cost: 10, color: "#9e4e25", shape: "M12 2 3 6v6c0 5 5 9 9 10 4-1 9-5 9-10V6Zm0 5v10m-5-5h10" },
-  { name: "Estrella de Cultura Viva", cost: 10, color: "#a36a07", shape: "m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" },
+  { name: "Estrella de Cultura Viva", cost: 10, color: "#875409", shape: "m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" },
   { name: "Leyenda de Cultura Viva", cost: 10, color: "#98457e", shape: "M3 7l5 4 4-7 4 7 5-4-2 12H5Zm2 12h14" },
   { name: "Cartógrafo", cost: 10, color: "#17688b", shape: "M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16" },
   { name: "Inventora", cost: 15, color: "#965316", shape: "M9 18h6m-5 3h4M8 15a7 7 0 1 1 8 0l-1 3H9z" },

@@ -237,7 +237,13 @@ export async function iniciar(user, active) {
     field.value = "";
     field.style.height = "auto";
     try {
-      const keys = (await get(ref(db, "accesoVivi"))).val();
+      let timer;
+      const limit = new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Sin conexión")), 10000);
+      });
+      const snapshot = await Promise.race([get(ref(db, "accesoVivi")), limit])
+        .finally(() => clearTimeout(timer));
+      const keys = snapshot.val();
       if (!current()) return;
       if (!keys || controller.signal.aborted) throw Error();
       const reply = await consulta(messages, keys, controller.signal);

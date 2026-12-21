@@ -25,7 +25,7 @@ export function watchSession(reset, ready) {
   const account = document.createElement("div");
   account.className = "nav-auth";
   header.querySelector(".header-actions")?.remove();
-  header.append(account, toggle);
+  header.append(account, toggle, menu);
   toggle.setAttribute("aria-controls", "siteNav");
   toggle.innerHTML =
     '<svg class="cv-lines" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6h15"/><path d="M4.5 12h11"/><path d="M4.5 18h15"/></svg><span class="cv-menu-name">Menú</span>';
