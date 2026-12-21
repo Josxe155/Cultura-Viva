@@ -235,6 +235,11 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
             ].filter(Boolean),
           );
           if (issues.length) errors.push([w, f, issues]);
+          await p.evaluate(()=>document.documentElement.classList.add("noche"));
+          assert.ok(await p.evaluate(()=>document.body.scrollWidth<=innerWidth), "Desborde nocturno "+f+" "+w);
+          if(f==="compromiso.html"){
+            assert.notEqual(await p.locator("#pledgeForm").evaluate(el=>getComputedStyle(el).backgroundColor),"rgb(255, 255, 255)");
+          }
         }
       }
     await p.setViewportSize({ width: 360, height: 800 });
@@ -647,6 +652,19 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       return r.fulfill({json:{choices:[{message:{content:requests.length===1?"Ganas **5 puntos**.":"Necesitas **15 Puntos Viva**."}}]},headers:{"Access-Control-Allow-Origin":"*"}});
     });
     await p.evaluate(()=>window.remoteUpdate("accesoVivi",{primary:"test"}));
+    const speaker=p.locator("#vivi .altavoz");
+    assert.equal(await speaker.getAttribute("aria-pressed"),"false");
+    assert.ok(await speaker.evaluate(el=>el.nextElementSibling.matches(".limpiar")));
+    await p.evaluate(()=>{
+      const start=AudioBufferSourceNode.prototype.start;
+      window.voiceBuffers=[];
+      AudioBufferSourceNode.prototype.start=function(...args){
+        window.voiceBuffers.push(this.buffer.getChannelData(0).some(x=>Math.abs(x)>.01));
+        return start.apply(this,args);
+      };
+    });
+    await speaker.click();
+    await p.waitForFunction(()=>window.voiceBuffers[0]);
     await p.locator("#vivi .sugeridas button").first().click();
     await p.locator(".rostro.thinking[data-mood=curiosa]").waitFor();
     await p.locator('.vivi-typing').waitFor();
@@ -655,6 +673,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     release();
     await p.locator('.charla strong').waitFor();
     assert.equal(await p.locator('.vivi-typing').count(),0);
+    await p.waitForFunction(()=>window.voiceBuffers[1]);
+    await speaker.click();
+    assert.equal(await speaker.getAttribute("aria-pressed"),"false");
+    assert.equal(await p.locator(".altavoz.speaking").count(),0);
     assert.equal(requests[0].at(-1).content,"¿Cómo gano puntos?");
     for(const width of [360,1280]){
       await p.setViewportSize({width,height:720});
@@ -668,6 +690,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByRole("button",{name:"Enviar",exact:true}).click();
     await p.locator(".charla strong").filter({hasText:"15 Puntos Viva"}).last().waitFor();
     assert.equal(requests[1].at(-2).content,"Ganas **5 puntos**.");
+    assert.equal(await p.evaluate(()=>window.voiceBuffers.length),2);
     assert.ok(!await p.evaluate(()=>localStorage["consultasVivi/test"]));
     await p.reload();
     await p.locator(".charla strong").filter({hasText:"15 Puntos Viva"}).waitFor();

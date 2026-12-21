@@ -115,3 +115,17 @@ body.chat-page {
 @keyframes temblor{50%{transform:translateX(2px)}}
 @keyframes burbuja{0%{transform:scale(.45)}25%,65%{opacity:1}100%{transform:translate(7px,-19px) scale(1.3)}}
 @media(prefers-reduced-motion:reduce){.rostro,.rostro i{animation:none!important}}
+
+#vivi .chat-top>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+#vivi .chat-top :is(.altavoz,.limpiar){width:42px;height:42px;display:grid;place-items:center;border-radius:50%;flex:none;transition:background .2s}
+#vivi .chat-top .limpiar{margin-left:0}
+#vivi .chat-top .altavoz{margin-left:auto;color:var(--text);background:var(--board);border:1px solid var(--edge-chat)}
+#vivi .altavoz[aria-pressed=true]{background:#087452;color:#fff;border-color:transparent}
+#vivi .altavoz[aria-pressed=true] .mute,#vivi .altavoz[aria-pressed=false] .sound,#vivi .voice-status:empty{display:none}
+#vivi .altavoz.speaking .sound{animation:voz-onda .85s ease-in-out infinite alternate}
+@keyframes voz-onda{to{opacity:.38}}
+@media(prefers-reduced-motion:reduce){#vivi .altavoz.speaking .sound{animation:none}}
+@media(max-width:380px){#vivi .chat-top{gap:5px;padding-inline:9px}}
+.noche #vivi .chat-top .altavoz[aria-pressed=true]{background:#8aebca;color:#103e34}
+.noche #vivi .chat-top .limpiar{background:transparent!important}
+.noche #vivi .chat-top .limpiar:hover{background:#702d36!important}

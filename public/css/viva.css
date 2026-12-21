@@ -308,112 +308,84 @@ dialog:has(.racha) {
   align-self: flex-end;
   border-radius: 17px 17px 3px 17px;
 }
-.noche {
+/* El tema cambia superficies concretas sin pintar cada contenedor interno. */
+html.noche {
   color-scheme: dark;
-  --ink: #ebfaf1;
-  --deep: #a9edc7;
-  --muted: #c7dcd5;
-  --line: #39594e;
-  --paper: #142822;
+  --paper:#0e1e20;
+  --panel-dark:#162c2c;
+  --raised:#203b39;
+  --ink:#effbf7;
+  --navy:#e6f6f1;
+  --deep:#b5f2d8;
+  --muted:#bdd5d0;
+  --mint:#203e37;
+  --line:#3c5b56;
+  --shadow:0 10px 25px #0002;
+  --link:#91ebc9;
 }
-.noche body,
-.noche main,
-.noche header,
-.noche footer,
-.noche nav,
-.noche dialog,
-.noche
-  main
-  :is(
-    section,
-    article,
-    aside,
-    .card,
-    .wrap,
-    .grid,
-    .aula-summary,
-    .aula-summary > div,
-    .aula-course,
-    .aula-exercise,
-    .aula-subjects button,
-    .cv-resource,
-    .respuesta-viva,
-    .finca,
-    .podio li,
-    .tienda button,
-    .charla p:not(.propio)
-  ),
-.noche dialog :is(div, section, .cv-identity),
-.noche :is(input, textarea, select, details, summary) {
-  background: #142822 !important;
-  color: #edf8f4 !important;
-  border-color: #3e6054 !important;
+.noche body,.noche main,.noche footer,.noche .hero,.noche .page-hero,
+.noche #adminHeading,.noche .cv-footer nav,.noche .aula-section {
+  background:var(--paper)!important;
+  color:var(--ink);
+  border-color:var(--line);
 }
-.noche
-  main
-  :is(
-    article,
-    .card,
-    .aula-exercise,
-    .respuesta-viva,
-    .tienda button,
-    .aula-summary > div
-  ),
-.noche dialog section,
-.noche .avance {
-  background: #203a31 !important;
+.noche body>header,.noche body>header #siteNav,.noche dialog,
+.noche :is(.form,.card,.cv-resource,.topic-video,.cv-contributions details,
+ .aula-summary,.aula-course,.aula-exercise,.aula-subjects button,
+ .respuesta-viva,.podio li,.aula-titles article,.topic-extra article,
+ .school-section,.school-account,.admin-section,.tienda button,.tools-panel,
+ .visual-editor,.cv-toolbar,.gjs-sidebar,.gjs-sidebar .editor-tabs,.gjs-status,
+ .gjs-shell,.block-editor-row,.form:not(#pageForm),.editor-page-links a,
+ .dashboard-totals button,.cv-upload,.admin-stat,.ayuda,.finca) {
+  background:var(--panel-dark)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
 }
-.noche
-  :is(
-    h1,
-    h2,
-    h3,
-    h4,
-    p,
-    li,
-    small,
-    dt,
-    dd,
-    label,
-    legend,
-    summary,
-    figcaption,
-    .eyebrow,
-    .brand,
-    .profile-stats span,
-    .profile-stats strong,
-    .aula-summary strong,
-    .aula-course strong,
-    .aula-course span,
-    .aula-subjects strong
-  ) {
-  color: #edf8f4 !important;
+.noche .topic-extra article{border-left-color:#68cca3!important}
+.noche .topic-extra article+article{border-left-color:#e8b964!important}
+.noche :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select,details,summary),
+.noche :is(.aula-summary>div,.school-details,.editor-page-links a:hover,
+ .dashboard-totals button[aria-pressed=true],.site-card .icon-card,
+ #pendingResources,.tag,.avance,.tools-panel .guide,.podio li:first-child){
+  background:var(--raised)!important;
+  color:var(--ink)!important;
+  border-color:#537670!important;
 }
-.noche a:not(.btn, .brand) {
-  color: #a1ebcb !important;
+.noche :is(input,textarea)::placeholder{color:#b0c7c1;opacity:1}
+.noche :is(input[type=checkbox],input[type=radio],progress){accent-color:#58d6a7}
+.noche :is(h1,h2,h3,h4,dt,dd,label,legend,summary,.brand,.profile-stats strong,
+ .aula-summary strong,.aula-course strong,.aula-course span,.aula-subjects strong){
+  color:var(--ink)!important;
 }
-.noche
-  button:not(
-    .btn,
-    .parcelas button,
-    .cv-dismiss,
-    [aria-pressed="true"],
-    .cv-avatar-link,
-    .nav-login,
-    .cv-profile-link
-  ) {
-  background-color: #26493e !important;
-  color: #e1fff3 !important;
+.noche :is(p,small,figcaption,.eyebrow,.profile-stats span,.cv-email,.topic-video-type){color:var(--muted)!important}
+.noche a:not(.btn,.brand,.skip){color:var(--link)!important}
+.noche .skip:focus{color:#123d35}
+.noche :is(.notice,.session-alert,#aulaPause:not(:empty),.auth-error,.auth-error-menu){
+  background:#402f1c!important;color:#ffe5aa!important;border-color:#ba8643!important
 }
-.noche .dias b:not(.hecho),
-.noche .insignias span:not(.hecho) {
-  background: #38534c;
-  color: white;
+.noche :is(.notice,.auth-error,.session-alert) p{color:inherit!important}
+.noche .btn:not(:disabled),.noche .auth-button,.noche .nav-auth .nav-login{
+  color:#fff!important;background:#12664e!important;border-color:#58b596!important
 }
-.noche .hero,
-.noche .topic-hero {
-  --topic-ink: #ebfaf1;
+.noche .btn:not(:disabled):hover,.noche .auth-button:hover{background:#19795e!important}
+.noche .btn:disabled{color:#d5e4df!important;background:#314840!important;opacity:1}
+.noche :is(.danger-button,.cv-menu-actions .nav-login){background:#5b3030!important;color:#ffe3dc!important}
+.noche button:not(.btn,.parcelas button,.cv-dismiss,[aria-pressed=true],.cv-avatar-link,.nav-login,.cv-profile-link,#vivi button,.danger-button){
+  background-color:var(--raised)!important;color:var(--ink)!important;border-color:var(--line)
 }
+.noche :focus-visible{outline-color:#ffc669}
+.noche :is(.aula-exercise label:has(input:checked),.aula-controls button[aria-pressed=true]){
+  background:#115d47!important;box-shadow:inset 0 0 0 2px #76dfb6!important;
+}
+.noche .aula-feedback.aula-correct{color:#9cf6c0!important}
+.noche .aula-feedback.aula-try{color:#ffd095!important}
+.noche .admin-stat strong,.noche .dashboard-title strong,.noche .cv-aporte-author strong{color:var(--ink)}
+.noche .hero,.noche .topic-hero{--topic-ink:var(--ink)}
+.noche .gjs-sidebar :is(.gjs-block,.gjs-sm-sector-title,.gjs-title,.gjs-field){
+  background:var(--raised)!important;color:var(--ink)!important;
+}
+.noche .cv-footer{background:#0b191a!important}
+.noche .cv-footer nav{background:transparent!important}
 @media (max-width: 540px) {
   .cv-menu-actions button {
     font-size: 0.79rem;
@@ -469,9 +441,7 @@ dialog:has(.racha) {
 .noche .moneda {
   filter: none;
 }
-.noche .profile-study .racha,
 .noche .aula-lives,
-.noche .profile-body .profile-stats,
 .noche .aula-summary > div {
   background: #203a31 !important;
 }
@@ -678,3 +648,38 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .noche .cv-profile .cv-dismiss{color:white!important;background:#254b40!important}
 .noche #aulaView .garden-bar button{border:1px solid #5d8d7e}
 @media(max-width:440px){.preferencias{max-height:85dvh;padding:16px}.preferencias fieldset label{font-size:.92rem}}
+
+/* Perfil, registro y ajustes */
+.cv-profile:has(.cv-identity){max-height:91dvh;overflow-y:auto;overscroll-behavior:contain}
+.cv-profile .cv-identity{padding-bottom:16px}
+.cv-profile .cv-identity .cv-text{border-radius:10px;margin-top:7px}
+.cv-profile .profile-body{padding:14px clamp(10px,3vw,22px) 20px}
+.profile-study .dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.profile-study .dias b{display:grid;place-items:center;min-width:0;padding:0;aspect-ratio:1;border-radius:50%;font-size:.84rem}
+.profile-study .profile-stats{align-items:center;gap:4px;padding:14px 5px}
+.profile-study .profile-stats strong{font-size:clamp(1rem,4.4vw,1.32rem)}
+.profile-study .avance progress{max-width:100%}
+.noche .cv-profile:has(.cv-identity){border:1px solid var(--line);box-shadow:0 24px 70px #0008}
+.noche dialog.cv-profile .cv-identity{
+  background:radial-gradient(ellipse at 95% 0,#28896655,transparent 60%),linear-gradient(145deg,#153d3c,#163130)!important;
+  border-bottom:1px solid var(--line)
+}
+.noche .cv-identity .cv-avatar{box-shadow:0 0 0 4px #458b74,0 7px 18px #001a1a66}
+.noche .cv-profile .profile-study{background:transparent!important;padding:0}
+.noche .cv-profile .profile-stats,.noche .cv-profile .profile-study .racha,
+.noche .cv-profile .profile-study .avance{background:var(--raised)!important;border:1px solid var(--line)}
+.noche .cv-profile .profile-study .dias b{background:#132b29;color:#c1d9d3}
+.noche .cv-profile .profile-study .dias b.hecho{background:#79e5b6;color:#0e342e}
+.noche .cv-profile .insignias span:not(.hecho){background:#1a3432;border-color:#405c54}
+.noche .cv-profile .insignias span:not(.hecho) b{background:#405d57;box-shadow:none;opacity:1;filter:grayscale(.5)}
+.noche .cv-profile .insignias .hecho small{color:#ceffed!important}
+.noche .cv-profile .cv-dismiss{border:1px solid #4a756c}
+.noche .cv-profile .profile-role strong{background:#185a49;color:#b8ffdc}
+.noche .cv-profile .cv-text{color:var(--link)!important}
+.noche .cv-profile .cv-roles label span{background:var(--raised)!important}
+.noche .cv-profile .cv-roles input:checked+span{background:#175940!important;box-shadow:inset 0 0 0 2px #85e7bd}
+.noche .cv-profile .cv-roles svg{background:#4e3924;stroke:#ffd389}
+.preferencias label:has(select){justify-content:space-between;flex-wrap:wrap}
+.preferencias select{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:10px;max-width:100%}
+.preferencias{max-height:90dvh;overflow:auto}
+@media(max-width:390px){.cv-profile .profile-study .racha{padding:12px}.profile-study .dias{gap:3px}}

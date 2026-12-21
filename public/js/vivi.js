@@ -1,3 +1,4 @@
+import { lectorVivi } from "./voz.js";
 import { iniciarAudio, sonar } from "./efectos.js";
 import { app } from "/js/firebase-client.js?v=menu-editor1";
 import {
@@ -79,6 +80,9 @@ export async function iniciar(user, active) {
         </svg><i></i><i></i><i></i>
       </div>
       <div><h1>Vivi</h1><p class="estado" role="status">Asistente de IA</p></div>
+      <button type="button" class="altavoz" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z"/><path class="mute" d="m16 10 5 5m0-5-5 5"/><path class="sound" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>
+      </button>
       <button class="limpiar" type="button" title="Borrar conversación" aria-label="Borrar conversación">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
       </button>
@@ -87,7 +91,7 @@ export async function iniciar(user, active) {
     <div class="chat-base">
       <div class="sugeridas" aria-label="Preguntas rápidas"></div>
       <div class="entrada"></div>
-      <small>Vivi puede equivocarse.</small>
+      <small class="voice-status" role="status"></small><small class="chat-note">Vivi puede equivocarse.</small>
     </div>`;
   const log = root.querySelector(".charla"),
     input = root.querySelector(".entrada"),
@@ -97,10 +101,11 @@ export async function iniciar(user, active) {
     log,
     "¡Hola! Soy Vivi 🌿 Puedo ayudarte con Cultura Viva o escucharte si necesitas hablar. ¿Qué tienes en mente?",
   );
+  const speech = lectorVivi(root);
   const suggestions = root.querySelector(".sugeridas");
   if (!user) {
     suggestions.remove();
-    clear.onclick = () => log.replaceChildren();
+    clear.onclick = () => {speech.stop(); log.replaceChildren()};
     login(input, "Inicia sesión para escribir");
     return;
   }
@@ -148,7 +153,7 @@ export async function iniciar(user, active) {
         localStorage.setItem(memoryKey, JSON.stringify(history));
       else localStorage.removeItem(memoryKey);
     } catch {
-      root.querySelector("small").textContent =
+      root.querySelector(".chat-note").textContent =
         "Vivi puede equivocarse. No se pudo guardar el chat.";
     }
   };
@@ -174,6 +179,7 @@ export async function iniciar(user, active) {
   } catch {}
 
   const reset = () => {
+    speech.stop();
     pending?.abort();
     pending = null;
     history = [];
@@ -199,11 +205,13 @@ export async function iniciar(user, active) {
     e.preventDefault();
     const q = field.value.trim();
     if (!q || !active() || send.disabled) return;
+    speech.stop();
     if (crisis.test(q)) {
       field.value = "";
       field.style.height = "auto";
       message(log, q, true);
       message(log, help);
+      speech.read();
       history = [];
       remember();
       avatar.dataset.mood = "triste";
@@ -247,7 +255,8 @@ export async function iniciar(user, active) {
         ? emotion(q)
         : emotion(reply + " " + q);
       state.textContent = "Asistente de IA";
-      sonar(avatar.dataset.mood, "vivi");
+      if (speech.enabled) speech.read();
+      else sonar(avatar.dataset.mood, "vivi");
       if (educativo(messages)) {
         const day = Math.floor((Date.now() - 18000000) / 86400000);
         void set(ref(db, "bonusVivi/" + user.uid + "/" + day), true).catch(
