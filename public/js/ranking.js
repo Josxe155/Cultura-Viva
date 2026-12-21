@@ -34,7 +34,7 @@ export async function ranking(panel, user, weekly = true) {
   }
   panel.insertAdjacentHTML(
     "beforeend",
-    `<div class="utensilios"><button aria-pressed="${weekly}">Esta semana</button><button aria-pressed="${!weekly}">Histórico</button></div><p>Se cuentan los Puntos Viva ganados por ejercicios nuevos. Tus compras no restan posiciones.</p><ol class="podio"></ol><p role="status">Consultando posiciones…</p><p>Al participar compartes tu nombre y foto de perfil con las cuentas registradas. Puedes retirarte cuando quieras.</p><button class="btn" hidden></button>`,
+    `<div class="utensilios"><button aria-pressed="${weekly}">Esta semana</button><button aria-pressed="${!weekly}">Histórico</button></div><p>Puntos ganados, sin descontar compras.</p><ol class="podio"></ol><p role="status">Consultando posiciones…</p><p>Participar muestra tu nombre y foto a otras cuentas. Puedes retirarte.</p><button class="btn" hidden></button>`,
   );
   const [week, total, toggle] = panel.querySelectorAll("button");
   week.onclick = () => ranking(panel, user, true);

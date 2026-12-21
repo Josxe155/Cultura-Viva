@@ -1,3 +1,4 @@
+import { iniciarAudio, sonar } from "./efectos.js";
 import { precios, moneda } from "./avance.mjs";
 import { leer, cambiar } from "./viva-db.js";
 const nombres = {
@@ -37,7 +38,7 @@ function art(item) {
     shape = `<g transform="translate(50 78) scale(${flower ? 1 : item === "brote" ? 0.45 : 0.7})"><path d="M0 0V-44" stroke="#185137" stroke-width="5"/><path d="M0-6Q-28-4-27-29Q-6-28 0-6M0-13Q2-37 26-36Q26-17 0-13" fill="#80c64e" stroke="#276d3c" stroke-width="2"/>${flower ? Array.from({ length: 10 }, (_, i) => `<ellipse rx="8" ry="14" cy="-67" transform="rotate(${i * 36} 0 -50)" fill="${item === "flor" ? "#ffc0cd" : "#ffcb2d"}"/>`).join("") + '<circle cy="-50" r="15" fill="#763920"/>' : ""}</g>`;
   else if (item === "fuente")
     shape =
-      '<ellipse cx="50" cy="68" rx="37" ry="17" fill="#abc0c4"/><ellipse cx="50" cy="64" rx="33" ry="12" fill="#60cdea"/><path d="M50 65V29M25 58Q25 20 50 42Q75 20 75 58M50 37Q33 16 35 9M50 38Q57 10 72 8" fill="none" stroke="#b6f7ff" stroke-width="6" stroke-linecap="round"/>';
+      '<ellipse cx="50" cy="68" rx="37" ry="17" fill="#abc0c4"/><ellipse cx="50" cy="64" rx="33" ry="12" fill="#60cdea"/><ellipse class="ondas" cx="50" cy="64" rx="25" ry="8" fill="none" stroke="#e6ffff" stroke-width="3"/><path class="chorro" d="M50 65V29M25 58Q25 20 50 42Q75 20 75 58M50 37Q33 16 35 9M50 38Q57 10 72 8" fill="none" stroke="#b6f7ff" stroke-width="6" stroke-linecap="round"/><g fill="#ecffff"><circle class="gota" cx="26" cy="33" r="4"/><circle class="gota" cx="72" cy="36" r="4"/><circle class="gota" cx="52" cy="19" r="3"/></g>';
   else if (item === "azada")
     shape =
       '<path d="M22 83L72 18" stroke="#743c25" stroke-width="9" stroke-linecap="round"/><path d="M59 9L93 32L79 56L65 32Z" fill="#668591" stroke="#34545b" stroke-width="4"/>';
@@ -82,8 +83,18 @@ export async function garden(panel, state, user, buy) {
     cosecha: "Cosechar",
     quitar: "Retirar",
   };
+  const costs = [0, 6, 18];
+  const balance = (map) => (map.vendidas || 0) * 2 - costs[map.ampliacion || 0];
   function draw(note = "", changed = -1, effect = "") {
     const total = cells.cesta || 0;
+    const stock = total - (cells.vendidas || 0);
+    const size = cells.ampliacion || 0;
+    const fee = costs[size + 1] - costs[size];
+    const keepOpen = panel.querySelector("details")?.open;
+    const position = panel.scrollTop;
+    const wasFull =
+      document.fullscreenElement === panel ||
+      panel.classList.contains("garden-wide");
     const level =
       total >= 10
         ? "Valle en flor"
@@ -108,15 +119,22 @@ export async function garden(panel, state, user, buy) {
     ];
     panel.innerHTML = `<div class="garden-head"><div><h2 tabindex="-1">${level}</h2><p>${hint}</p></div>
       <strong>🧺 ${total} ${total === 1 ? "cosecha" : "cosechas"}${goal ? `<progress aria-label="Progreso de cosechas" value="${total}" max="${goal}"></progress>` : ""}</strong></div>
+    <div class="garden-bar">
+      <span>🧺 ${stock} en cesta</span><span>🪙 ${balance(cells)} fichas</span>
+      <button data-sell ${stock ? "" : "disabled"}>Vender todo · +${stock * 2}</button>
+      ${size < 2 ? `<button data-expand ${balance(cells) < fee ? "disabled" : ""}>+4 parcelas · ${fee} fichas</button>` : "<span>20 parcelas</span>"}
+      <button data-screen aria-pressed="${wasFull}">${wasFull ? "Salir de pantalla completa" : "⛶ Pantalla completa"}</button>
+    </div>
     <div class="garden-layout"><div class="campo valley ${effect}">
       ${total >= 2 ? '<span class="butterfly" aria-hidden="true">🦋</span>' : ""}
       ${total >= 10 ? '<div class="fireflies" aria-hidden="true"></div>' : ""}
-      <div class="parcelas">${Array.from({ length: 9 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""} ${i === changed ? "bloom" : ""}" aria-label="Parcela ${i + 1}, ${nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}${ready.includes(cells[i]) ? '<span aria-hidden="true">✦</span>' : ""}</button>`).join("")}</div></div>
+      <div class="parcelas">${Array.from({ length: 12 + size * 4 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""} ${i === changed ? "bloom" : ""}" aria-label="Parcela ${i + 1}, ${nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}${ready.includes(cells[i]) ? '<span aria-hidden="true">✦</span>' : ""}</button>`).join("")}</div></div>
     <div class="tools-panel"><h3>Herramientas</h3>
       <div class="utensilios">${owns.includes("azada") ? list.map((k) => `<button data-tool="${k}" aria-pressed="${tool === k}"><span aria-hidden="true">${symbols[k]}</span>${tools[k] || nombres[k]}</button>`).join("") : ""}</div>
       ${total >= 5 ? '<button class="btn" data-rain>🌦️ Regar todo</button>' : ""}
       <p role="status"></p>
-      <details><summary>Cómo jugar</summary><p>Prepara la tierra con la azada. Siembra y riega dos veces. Usa la cesta en las parcelas con una estrella para cosechar. Los árboles y girasoles de la tienda se plantan en un surco y se cosechan al instante. La fuente es decorativa.</p></details>
+      <details class="guide" ${keepOpen ? "open" : ""}><summary>📖 Cómo jugar</summary>
+      <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. La fuente decora una parcela.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></details>
     </div></div>
     <h3>Tienda del jardín</h3><p>Cada compra se puede usar en todas las parcelas.</p>
    <div class="tienda">${Object.keys(precios)
@@ -126,6 +144,61 @@ export async function garden(panel, state, user, buy) {
          `<button data-buy="${k}" ${owns.includes(k) || state.saldo < precios[k] || (!owns.includes("azada") && k !== "azada") ? "disabled" : ""}>${art(k)}<b>${nombres[k]}</b><span>${owns.includes(k) ? "En tu jardín" : cost(k)}</span></button>`,
      )
      .join("")}</div>`;
+    panel.scrollTop = position;
+    const screen = panel.querySelector("[data-screen]");
+    const screenLabel = () => {
+      const button = panel.querySelector("[data-screen]");
+      if (!button) return;
+      const full =
+        document.fullscreenElement === panel ||
+        panel.classList.contains("garden-wide");
+      button.textContent = full
+        ? "Salir de pantalla completa"
+        : "⛶ Pantalla completa";
+      button.setAttribute("aria-pressed", String(full));
+    };
+    panel.onfullscreenchange = screenLabel;
+    panel.onkeydown = (e) => {
+      if (e.key === "Escape") {
+        panel.classList.remove("garden-wide");
+        screenLabel();
+      }
+    };
+    screen.onclick = async () => {
+      if (document.fullscreenElement === panel) await document.exitFullscreen();
+      else if (panel.classList.contains("garden-wide"))
+        panel.classList.remove("garden-wide");
+      else {
+        try {
+          await panel.requestFullscreen();
+        } catch {
+          panel.classList.add("garden-wide");
+        }
+      }
+      screenLabel();
+    };
+    panel.querySelector("[data-sell]").onclick = () =>
+      apply(
+        (map) => {
+          if (!map.cesta || map.cesta <= (map.vendidas || 0)) return;
+          map.vendidas = map.cesta;
+          return map;
+        },
+        -1,
+        "sold",
+      );
+    const expand = panel.querySelector("[data-expand]");
+    if (expand)
+      expand.onclick = () =>
+        apply(
+          (map) => {
+            if ((map.ampliacion || 0) !== size || balance(map) < fee) return;
+            map.ampliacion = size + 1;
+            return map;
+          },
+          -1,
+          "expand",
+        );
     const status = panel.querySelector("[role=status]");
     const tips = {
       surco: "Toca una parcela vacía para preparar la tierra.",
@@ -151,12 +224,24 @@ export async function garden(panel, state, user, buy) {
         }),
     );
     async function apply(update, i, fx) {
+      iniciarAudio();
       panel.inert = true;
       try {
         const result = await cambiar(user, "jardin", (current) =>
           update({ ...(current ?? cells) }),
         );
         cells = result.snapshot.val() || {};
+        if (!panel.isConnected) return;
+        if (result.committed)
+          sonar(
+            fx === "sold"
+              ? "vender"
+              : fx === "rain"
+                ? "agua"
+                : fx === "expand"
+                  ? "cosecha"
+                  : tool,
+          );
         draw(
           result.committed ? "" : "La parcela cambió. Comprueba tu jardín.",
           i,

@@ -25,7 +25,7 @@ export function watchSession(reset, ready) {
   const account = document.createElement("div");
   account.className = "nav-auth";
   header.querySelector(".header-actions")?.remove();
-  header.append(toggle, account);
+  header.append(account, toggle);
   toggle.setAttribute("aria-controls", "siteNav");
   toggle.innerHTML =
     '<svg class="cv-lines" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6h15"/><path d="M4.5 12h11"/><path d="M4.5 18h15"/></svg><span class="cv-menu-name">Menú</span>';
@@ -77,6 +77,28 @@ export function watchSession(reset, ready) {
         note.textContent = "No se pudo sincronizar. Inténtalo de nuevo.";
       }
     };
+    const options = document.createElement("fieldset");
+    options.innerHTML = "<legend>En este dispositivo</legend>";
+    for (const [key, label, inverted] of [
+      ["sin-vivi","Sonidos de Vivi",true],
+      ["sin-jardin","Sonidos del jardín",true],
+      ["menos-movimiento","Reducir animaciones",false],
+      ["letra-grande","Texto más grande",false],
+    ]) {
+      const row=document.createElement("label");
+      const input=document.createElement("input");
+      input.type="checkbox";
+      input.checked=document.documentElement.classList.contains(key)!==inverted;
+      input.onchange=()=>{
+        const value=input.checked!==inverted;
+        document.documentElement.classList.toggle(key,value);
+        try { localStorage.setItem("cv-"+key,value?"1":"0"); }
+        catch { note.textContent="El cambio durará hasta que recargues la página."; }
+      };
+      row.append(input," "+label);
+      options.append(row);
+    }
+    modal.querySelector("form").before(options);
     document.body.append(modal);
     modal.onclose = () => modal.remove();
     modal.showModal();

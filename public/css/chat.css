@@ -26,7 +26,7 @@ body.chat-page {
 #vivi .estado{font-size:.84rem;color:var(--muted);margin:3px 0 0;font-weight:700;line-height:1.2}
 #vivi button,#vivi .chat-help{font:800 .92rem Nunito,sans-serif;cursor:pointer;color:var(--text);border:0;background:transparent;padding:0}
 #vivi .chat-help{margin-left:auto;text-decoration:underline;text-underline-offset:4px}
-#vivi .limpiar{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;flex:none}
+#vivi .limpiar{margin-left:auto;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;flex:none}
 #vivi .limpiar:hover{background:#c82b261a;color:#bf2828}
 #vivi button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #vivi .charla{

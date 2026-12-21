@@ -30,9 +30,11 @@
           "$other": { ".validate": false }
         },
         "jardin": {
+          "vendidas": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= newData.parent().child('cesta').val() && newData.val() % 1 === 0" },
+          "ampliacion": { ".validate": "newData.isNumber() && (newData.val() === 1 || newData.val() === 2)" },
           "cesta": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0" },
           "$i": {
-            ".validate": "$i.matches(/^[0-8]$/) && newData.isString() && newData.val().matches(/^(surco|brote|girasol|manzano|naranjo|fuente|regado|flor|huerto)$/)"
+            ".validate": "$i.matches(/^([0-9]|1[0-9])$/) && newData.isString() && newData.val().matches(/^(surco|brote|girasol|manzano|naranjo|fuente|regado|flor|huerto)$/)"
           }
         },
         "temas": {

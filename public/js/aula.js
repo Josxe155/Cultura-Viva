@@ -239,24 +239,33 @@ export async function renderAula(root, user, active, registeredCourse) {
           .join("")}</div>`;
     } else if (view === "titulos") renderTitles(panel);
     else if (view === "jardin")
-      void garden(panel, state, available ? user : null, async (key) => {
-        const ok = await change((prev) => {
-          const owned = prev.compras || [];
-          if (owned.includes(key) || prev.saldo < precios[key]) return prev;
-          return {
-            ...prev,
-            saldo: prev.saldo - precios[key],
-            compras: [...owned, key],
-          };
-        });
-        message =
-          ok && state.compras?.includes(key)
-            ? "Compra guardada."
-            : "No se realizó la compra. Comprueba el saldo y tu conexión.";
-        if (view === "jardin") render();
-      });
+      void garden(
+        panel,
+        state,
+        available ? user : null,
+        async function purchase(key) {
+          const ok = await change((prev) => {
+            const owned = prev.compras || [];
+            if (owned.includes(key) || prev.saldo < precios[key]) return prev;
+            return {
+              ...prev,
+              saldo: prev.saldo - precios[key],
+              compras: [...owned, key],
+            };
+          });
+          message =
+            ok && state.compras?.includes(key)
+              ? ""
+              : "No se realizó la compra. Comprueba el saldo y tu conexión.";
+          if (view === "jardin" && panel.isConnected) {
+            byId("aulaNotice").textContent = message;
+            await garden(panel, state, available ? user : null, purchase);
+          }
+        },
+      );
     else if (view === "ranking") void ranking(panel, available ? user : null);
     else if (view === "retos") {
+      panel.dataset.week = lunes(dia());
       const week = lunes(dia()),
         days = new Set(
           (state.historial || [])
@@ -324,7 +333,7 @@ export async function renderAula(root, user, active, registeredCourse) {
               !available ||
               equipped ||
               (!owned && (!next || state.saldo < cost));
-            return `<article>${titleBadge(index)}
+            return `<article class="${equipped ? "equipped" : ""}">${titleBadge(index)}
             <p>${owned ? "En tu colección" : cost + " Puntos Viva"}</p>
             <button type="button" class="btn" data-title="${index}" ${disabled ? "disabled" : ""}>${label}</button></article>`;
           })
@@ -588,17 +597,40 @@ export async function renderAula(root, user, active, registeredCourse) {
           titulo: index,
         };
       });
-      message =
-        saved && state.titulo === index
-          ? `Ahora llevas el título ${titles[index].name}.`
-          : "No se pudo activar el título. Comprueba tu saldo y vuelve a intentarlo.";
+      if (!active() || view !== "titulos" || !button.isConnected) return;
+      if (saved && state.titulo === index) {
+        const top = button.getBoundingClientRect().top;
+        root.querySelector(".aula-summary .aula-badge").outerHTML =
+          titleBadge(index);
+        root.querySelector(
+          ".aula-summary div:nth-child(2) strong",
+        ).textContent = state.saldo;
+        renderTitles(byId("aulaView"));
+        const next = root.querySelector(`[data-title="${index}"]`);
+        window.scrollBy({
+          top: next.getBoundingClientRect().top - top,
+          behavior: "instant",
+        });
+        next.parentElement.tabIndex = -1;
+        next.parentElement.focus({ preventScroll: true });
+      } else {
+        button.disabled = false;
+        button.textContent = "Reintentar";
+      }
+      return;
     } else return;
     render(true);
   };
   render();
   const clock = setInterval(() => {
-    if (active()) updatePause();
-    else {
+    if (active()) {
+      if (
+        view === "retos" &&
+        Number(byId("aulaView")?.dataset.week) !== lunes(dia())
+      )
+        render();
+      else updatePause();
+    } else {
       stopRanking?.();
       clearInterval(clock);
     }

@@ -1,3 +1,4 @@
+import { iniciarAudio, sonar } from "./efectos.js";
 import { app } from "/js/firebase-client.js?v=menu-editor1";
 import {
   getDatabase,
@@ -78,7 +79,6 @@ export async function iniciar(user, active) {
         </svg><i></i><i></i><i></i>
       </div>
       <div><h1>Vivi</h1><p class="estado" role="status">Asistente de IA</p></div>
-      <a href="/bienestar#ayuda" class="chat-help">Ayuda</a>
       <button class="limpiar" type="button" title="Borrar conversación" aria-label="Borrar conversación">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>
       </button>
@@ -87,7 +87,7 @@ export async function iniciar(user, active) {
     <div class="chat-base">
       <div class="sugeridas" aria-label="Preguntas rápidas"></div>
       <div class="entrada"></div>
-      <small>Chat guardado en este dispositivo · IA externa · Evita datos personales.</small>
+      <small>Vivi puede equivocarse.</small>
     </div>`;
   const log = root.querySelector(".charla"),
     input = root.querySelector(".entrada"),
@@ -149,7 +149,7 @@ export async function iniciar(user, active) {
       else localStorage.removeItem(memoryKey);
     } catch {
       root.querySelector("small").textContent =
-        "Memoria local no disponible · IA externa · Evita datos personales.";
+        "Vivi puede equivocarse. No se pudo guardar el chat.";
     }
   };
   try {
@@ -157,7 +157,7 @@ export async function iniciar(user, active) {
     if (
       Array.isArray(saved) &&
       saved.length &&
-      saved.length <= 12 &&
+      saved.length <= 40 &&
       saved.length % 2 === 0 &&
       saved.every(
         (m, i) =>
@@ -209,12 +209,13 @@ export async function iniciar(user, active) {
       avatar.dataset.mood = "triste";
       return;
     }
+    iniciarAudio();
     const controller = new AbortController();
     pending = controller;
     avatar.dataset.mood = emotion(q);
     avatar.classList.add("thinking");
     const current = () => active() && pending === controller;
-    const messages = [...history.slice(-6), { role: "user", content: q }];
+    const messages = [...history.slice(-16), { role: "user", content: q }];
     send.disabled = true;
     state.textContent = "Vivi está escribiendo…";
     message(log, q, true);
@@ -237,7 +238,7 @@ export async function iniciar(user, active) {
       typing.remove();
       message(log, reply);
       history = [
-        ...history.slice(-10),
+        ...history.slice(-38),
         { role: "user", content: q },
         { role: "assistant", content: reply },
       ];
@@ -246,6 +247,7 @@ export async function iniciar(user, active) {
         ? emotion(q)
         : emotion(reply + " " + q);
       state.textContent = "Asistente de IA";
+      sonar(avatar.dataset.mood, "vivi");
       if (educativo(messages)) {
         const day = Math.floor((Date.now() - 18000000) / 86400000);
         void set(ref(db, "bonusVivi/" + user.uid + "/" + day), true).catch(

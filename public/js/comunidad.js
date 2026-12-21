@@ -38,41 +38,26 @@ export async function participacion(user, active) {
   const buzon = !!main?.querySelector("#buzon");
   if (!temas.includes(tema) && !buzon) return;
   main.querySelector("[data-reflexion]")?.remove();
+  if (!buzon) {
+    if (user && active()) {
+      try {
+        const key = "temas/" + tema;
+        if (!(await leer(user, key)) && active())
+          await guardar(user, key, true);
+      } catch {
+        /* Se vuelve a comprobar al abrir el tema. */
+      }
+    }
+    return;
+  }
   const box = document.createElement("section");
   box.className = "respuesta-viva wrap";
   box.dataset.reflexion = "";
-  (buzon ? main.querySelector("#buzon") : main).append(box);
-  if (buzon)
-    box.innerHTML =
-      "<h2>Buzón de sugerencias</h2><p>Solo el equipo administrador verá tu sugerencia. Puedes actualizarla cuando quieras.</p>";
+  main.querySelector("#buzon").append(box);
+  box.innerHTML =
+    "<h2>Buzón de sugerencias</h2><p>Solo el equipo administrador verá tu sugerencia. Puedes actualizarla cuando quieras.</p>";
   if (!user) {
-    if (buzon) login(box, "Inicia sesión para enviar una sugerencia");
-    else box.hidden = true;
-    return;
-  }
-  if (!buzon) {
-    const mark = document.createElement("button");
-    mark.className = "btn";
-    mark.textContent = "Marcar tema como revisado";
-    mark.onclick = async () => {
-      mark.disabled = true;
-      try {
-        await guardar(user, "temas/" + tema, true);
-        mark.textContent = "✓ Tema revisado";
-      } catch {
-        mark.disabled = false;
-        mark.textContent = "Reintentar guardar el tema";
-      }
-    };
-    box.append(mark);
-    leer(user, "temas/" + tema)
-      .then((ok) => {
-        if (ok) {
-          mark.disabled = true;
-          mark.textContent = "✓ Tema revisado";
-        }
-      })
-      .catch(() => {});
+    login(box, "Inicia sesión para enviar una sugerencia");
     return;
   }
   const form = document.createElement("form");
@@ -123,16 +108,22 @@ export async function resumen(box, user, course, p, catalog) {
  ${r.recuperar ? '<button class="btn">Recuperar ayer</button>' : ""}</section>
  <h3>Resumen semanal</h3><p>${week / 5} ejercicios nuevos · +${week} Puntos Viva</p>
  <div class="avance">Consultando tus temas…</div><h3>Mis insignias</h3><div class="insignias">${[
-   [p.resueltos?.length, "🌟 Primer acierto"],
-   [r.mejor >= 3, "🔥 Tres días"],
-   [r.mejor >= 7, "🏅 Una semana"],
-   [p.compras?.length, "🌱 Jardín propio"],
-   [week >= 25, "🚀 Cinco en una semana"],
-   [done === bank.length, "🏆 Curso completo"],
+   [p.resueltos?.length || 0, 1, "⭐", "Primer acierto", "acierto"],
+   [r.mejor, 3, "🔥", "En marcha", "días seguidos"],
+   [r.mejor, 7, "🏅", "Semana perfecta", "días seguidos"],
+   [
+     p.compras?.includes("terreno") ? 1 : 0,
+     1,
+     "🌱",
+     "Jardín propio",
+     "terreno",
+   ],
+   [week / 5, 5, "🚀", "Impulso", "aciertos esta semana"],
+   [done, bank.length, "🏆", "Curso completo", "ejercicios"],
  ]
    .map(
-     ([ok, label]) =>
-       `<span class="${ok ? "hecho" : ""}">${ok ? "" : "🔒 "}${label}</span>`,
+     ([n, max, icon, name, unit]) =>
+       `<span class="${n >= max ? "hecho" : ""}"><b aria-hidden="true">${icon}</b><strong>${name}</strong><small>${n >= max ? "✓ Conseguida" : Math.min(n, max) + " / " + max + " " + unit}</small><progress aria-label="${name}" value="${Math.min(n, max)}" max="${max}"></progress></span>`,
    )
    .join("")}</div>`;
   const recover = box.querySelector(".racha button");
