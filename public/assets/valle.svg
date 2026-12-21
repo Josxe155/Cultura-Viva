@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" preserveAspectRatio="xMidYMin slice">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#84ddef"/><stop offset=".4" stop-color="#ffefd0"/></linearGradient>
+  <linearGradient id="lawn" x2="0" y2="1"><stop stop-color="#c9e771"/><stop offset="1" stop-color="#54b17a"/></linearGradient>
+  <g id="tree"><path d="M-7 0L-4-74H4L7 0" fill="#875231"/><ellipse cy="-84" rx="35" ry="62" fill="#208565"/><ellipse cx="-9" cy="-96" rx="26" ry="47" fill="#48ad68"/><ellipse cx="-16" cy="-114" rx="10" ry="18" fill="#99d956"/></g>
+  <pattern id="petals" width="93" height="95" patternUnits="userSpaceOnUse"><path d="M13 15l4 9 6-13M72 67l5 6 3-9" fill="none" stroke="#307947" opacity=".4" stroke-width="3"/><path d="M27 72v10m-5-5h10" stroke="#fffbd5" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="77" r="2.5" fill="#ffba39"/></pattern>
+ </defs>
+ <path fill="url(#sky)" d="M0 0H900V560H0z"/>
+ <circle cx="586" cy="68" r="49" fill="#fff4b6" opacity=".6"/><circle cx="586" cy="68" r="35" fill="#ffdf69"/>
+ <g fill="#fff" opacity=".8"><path d="M261 61q5-19 23-15c10-37 64-34 66 1q30-4 32 14zM657 88q5-24 27-18c9-28 54-28 57 2q19 1 21 16z"/></g>
+ <path d="M0 189L127 54l124 96L408 48q16-9 31 2l145 103 115-45L900 180V300H0" fill="#66b9a4"/>
+ <path d="M358 81l50-33q16-9 31 2l44 31-34-8-12 10-20-18-21 19-9-10z" fill="#f6ffff"/>
+ <path d="M0 106Q178 56 551 206Q783 54 900 120V414H0" fill="#419d69"/>
+ <path d="M0 183Q200 127 460 186Q730 90 900 155V560H0" fill="url(#lawn)"/>
+ <path d="M0 225Q420 128 900 227V560H0" fill="url(#petals)"/>
+ <use href="#tree" x="99" y="208"/><use href="#tree" x="241" y="219"/><use href="#tree" x="185" y="249"/>
+ <use href="#tree" x="778" y="211"/><use href="#tree" x="668" y="224"/><use href="#tree" x="714" y="257"/>
+</svg>

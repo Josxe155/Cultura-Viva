@@ -950,3 +950,4 @@ body#inicio:focus { outline: none; }
 .quick-links a[href="/vivi"]{display:inline-flex;align-items:center;gap:6px}
 #siteNav a[href="/vivi"] .nav-icon-tile{background:transparent;border:0}
 #siteNav a[href="/vivi"] .nav-icon{width:31px;height:31px}
+body>header .brand{margin-right:auto}

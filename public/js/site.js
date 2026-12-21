@@ -25,7 +25,7 @@ const nav = document.querySelector("#siteNav");
 const hamburger = document.querySelector("#hamb");
 const academicLinks = [
   ["Vivi", "/vivi"],
-  ["Valora tu vida", "/bienestar.html"],
+  ["Bienestar y autoestima", "/bienestar.html"],
   ["Estilo personal", "/estilo.html"],
   ["Aportes de docentes", "/aportes"],
   ["Invierno", "/invierno.html"],

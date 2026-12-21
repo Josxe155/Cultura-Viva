@@ -30,6 +30,7 @@
           "$other": { ".validate": false }
         },
         "jardin": {
+          "cesta": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0" },
           "$i": {
             ".validate": "$i.matches(/^[0-8]$/) && newData.isString() && newData.val().matches(/^(surco|brote|girasol|manzano|naranjo|fuente|regado|flor|huerto)$/)"
           }

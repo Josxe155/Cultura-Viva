@@ -1,4 +1,4 @@
-import { guardar, observar, leer } from "./viva-db.js";
+import { guardar, observar } from "./viva-db.js";
 import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
 import {
   guestCourse,
@@ -22,14 +22,10 @@ export function watchSession(reset, ready) {
   const header = document.querySelector("body > header"),
     menu = header.querySelector("#siteNav"),
     toggle = header.querySelector("#hamb");
-  const links = document.createElement("div");
-  links.className = "quick-links";
-  links.innerHTML =
-    '<a href="/">Inicio</a><a href="/aula">Aula</a><a href="/recursos">Recursos</a><a href="/vivi"><img src="/assets/vivi.svg" alt="" width="28" height="28">Vivi</a>';
   const account = document.createElement("div");
   account.className = "nav-auth";
   header.querySelector(".header-actions")?.remove();
-  header.append(links, toggle, account);
+  header.append(toggle, account);
   toggle.setAttribute("aria-controls", "siteNav");
   toggle.innerHTML =
     '<svg class="cv-lines" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 6h15"/><path d="M4.5 12h11"/><path d="M4.5 18h15"/></svg><span class="cv-menu-name">Menú</span>';
@@ -81,28 +77,6 @@ export function watchSession(reset, ready) {
         note.textContent = "No se pudo sincronizar. Inténtalo de nuevo.";
       }
     };
-    if (current) {
-      const account = current;
-      leer(account, "preferencias/vivi").then((accepted) => {
-        if (!accepted || !modal.isConnected || account !== current) return;
-        const revoke = document.createElement("button");
-        revoke.type = "button";
-        revoke.className = "btn";
-        revoke.textContent = "Retirar permiso de Vivi";
-        revoke.onclick = async () => {
-          revoke.disabled = true;
-          try {
-            await guardar(account, "preferencias/vivi", false);
-            revoke.remove();
-            note.textContent = "Vivi volverá a pedir permiso antes de enviar mensajes.";
-          } catch {
-            revoke.disabled = false;
-            note.textContent = "No se pudo retirar el permiso. Inténtalo de nuevo.";
-          }
-        };
-        modal.querySelector("form").before(revoke);
-      }).catch(() => {});
-    }
     document.body.append(modal);
     modal.onclose = () => modal.remove();
     modal.showModal();

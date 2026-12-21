@@ -47,6 +47,9 @@ function account(uid, verified = true) {
       /permission.denied/i,
     );
     await mine.root.child(bonus + day).set(true);
+    const plot=mine.parent.child("jardin");
+    await plot.set({0:"flor",1:"regado",cesta:2});
+    await assert.rejects(plot.child("cesta").set(-1),/permission.denied/i);
     await mine.child("vivi").set(true);
     await assert.rejects(other.child("vivi").get(), /permission.denied/i);
     await assert.rejects(mine.child("vivi").set("sí"), /permission.denied/i);

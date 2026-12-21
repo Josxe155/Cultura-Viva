@@ -1,4 +1,3 @@
-import { guardar, observar } from "./viva-db.js";
 import { app } from "/js/firebase-client.js?v=menu-editor1";
 import {
   getDatabase,
@@ -51,11 +50,33 @@ function message(log, str, mine = false) {
   log.append(line);
   log.scrollTop = log.scrollHeight;
 }
+function emotion(text) {
+  if (/triste|llor|pérdida|duelo|deprim|lo siento|😢|💔/i.test(text))
+    return "triste";
+  if (/miedo|temor|asust|pánico|nervios|ansiedad|😨/i.test(text))
+    return "miedo";
+  if (
+    /feliz|alegr|logré|genial|excelente|felicidades|gracias|😊|🎉/i.test(text)
+  )
+    return "feliz";
+  if (/[¿?]|curios|explica|aprender/i.test(text)) return "curiosa";
+  return "calma";
+}
+
 export async function iniciar(user, active) {
   const root = document.querySelector("#vivi");
   root.innerHTML = `
     <div class="chat-top">
-      <img class="avatar-vivi" src="/assets/vivi.svg" alt="">
+      <div class="rostro" aria-hidden="true" data-mood="calma">
+        <img class="avatar-vivi" src="/assets/vivi.svg" alt="">
+        <svg viewBox="0 0 96 96" fill="none" stroke="#aaffef" stroke-width="6" stroke-linecap="round">
+          <rect x="21" y="41" width="54" height="29" rx="13" fill="#092f42" stroke="none"/>
+          <path class="feliz" d="M26 54q6-13 12 0m20 0q6-13 12 0M41 59q7 11 14 0"/>
+          <path class="triste" d="M27 52l9-4m24 0 9 4M42 64q6-8 12 0"/>
+          <g class="miedo"><circle cx="32" cy="51" r="5"/><circle cx="64" cy="51" r="5"/><ellipse cx="48" cy="61" rx="2" ry="3"/></g>
+          <path class="curiosa" d="M31 50v6m29-10 9-1m-4 8v4M44 61q5 4 10-2"/>
+        </svg><i></i><i></i><i></i>
+      </div>
       <div><h1>Vivi</h1><p class="estado" role="status">Asistente de IA</p></div>
       <a href="/bienestar#ayuda" class="chat-help">Ayuda</a>
       <button class="limpiar" type="button" title="Borrar conversación" aria-label="Borrar conversación">
@@ -66,7 +87,7 @@ export async function iniciar(user, active) {
     <div class="chat-base">
       <div class="sugeridas" aria-label="Preguntas rápidas"></div>
       <div class="entrada"></div>
-      <small>Vivi puede equivocarse. Evita compartir datos personales.</small>
+      <small>Chat guardado en este dispositivo · IA externa · Evita datos personales.</small>
     </div>`;
   const log = root.querySelector(".charla"),
     input = root.querySelector(".entrada"),
@@ -84,13 +105,12 @@ export async function iniciar(user, active) {
     return;
   }
   input.innerHTML = `<form>
-    <label hidden><input type="checkbox"> Acepto que servicios externos procesen mis últimos mensajes y puedan conservarlos según sus políticas. Puedes retirar el permiso en Configuración.</label>
     <div class="escribir"><textarea aria-label="Tu mensaje" required rows="1" maxlength="900" placeholder="Escribe un mensaje…"></textarea>
       <button type="submit" aria-label="Enviar" title="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h14"/></svg><span>Enviar</span></button>
     </div>
   </form>`;
   const field = input.querySelector("textarea"),
-    check = input.querySelector("input"),
+    avatar = root.querySelector(".rostro"),
     send = input.querySelector("button");
   for (const prompt of prompts) {
     const button = document.createElement("button");
@@ -119,8 +139,40 @@ export async function iniciar(user, active) {
     }
   };
   const db = getDatabase(app, url);
+  const memoryKey = "cv:vivi:" + user.uid;
   let history = [],
     pending;
+  const remember = () => {
+    try {
+      if (history.length)
+        localStorage.setItem(memoryKey, JSON.stringify(history));
+      else localStorage.removeItem(memoryKey);
+    } catch {
+      root.querySelector("small").textContent =
+        "Memoria local no disponible · IA externa · Evita datos personales.";
+    }
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(memoryKey));
+    if (
+      Array.isArray(saved) &&
+      saved.length &&
+      saved.length <= 12 &&
+      saved.length % 2 === 0 &&
+      saved.every(
+        (m, i) =>
+          m?.role === (i % 2 ? "assistant" : "user") &&
+          typeof m.content === "string" &&
+          m.content.length <= 1800,
+      )
+    ) {
+      history = saved;
+      log.replaceChildren();
+      for (const m of history) message(log, m.content, m.role === "user");
+      avatar.dataset.mood = emotion(history.at(-1).content);
+    }
+  } catch {}
+
   const reset = () => {
     pending?.abort();
     pending = null;
@@ -131,36 +183,14 @@ export async function iniciar(user, active) {
     send.disabled = false;
     state.textContent = "Asistente de IA";
   };
-  clear.onclick = reset;
-  const permission = "preferencias/vivi";
-  let accepted = false;
-  const showConsent = (value) => {
-    if (!active()) return;
-    accepted = value === true;
-    check.checked = accepted;
-    check.parentElement.hidden = accepted;
-    if (!accepted) {
-      pending?.abort();
-      history = [];
-    }
-  };
-  const unsubscribe = observar(user, permission, showConsent, () => showConsent(false));
-  check.onchange = async () => {
-    if (!check.checked || !active()) return;
-    check.disabled = true;
-    state.textContent = "Asistente de IA";
-    try {
-      await guardar(user, permission, true);
-    } catch {
-      showConsent(false);
-      state.textContent = "No se pudo guardar el permiso. Vuelve a intentarlo.";
-    } finally {
-      check.disabled = false;
-    }
+  clear.onclick = () => {
+    reset();
+    remember();
+    avatar.classList.remove("thinking");
+    avatar.dataset.mood = "calma";
   };
   const cleanup = new MutationObserver(() => {
     if (state.isConnected && active()) return;
-    unsubscribe();
     reset();
     cleanup.disconnect();
   });
@@ -175,15 +205,14 @@ export async function iniciar(user, active) {
       message(log, q, true);
       message(log, help);
       history = [];
-      return;
-    }
-    if (!accepted) {
-      state.textContent = check.parentElement.hidden ? "Comprobando el permiso…" : "Acepta el aviso para enviar tu mensaje";
-      check.focus();
+      remember();
+      avatar.dataset.mood = "triste";
       return;
     }
     const controller = new AbortController();
     pending = controller;
+    avatar.dataset.mood = emotion(q);
+    avatar.classList.add("thinking");
     const current = () => active() && pending === controller;
     const messages = [...history.slice(-6), { role: "user", content: q }];
     send.disabled = true;
@@ -207,7 +236,15 @@ export async function iniciar(user, active) {
       if (!reply || controller.signal.aborted) throw Error();
       typing.remove();
       message(log, reply);
-      history = [...messages, { role: "assistant", content: reply }];
+      history = [
+        ...history.slice(-10),
+        { role: "user", content: q },
+        { role: "assistant", content: reply },
+      ];
+      remember();
+      avatar.dataset.mood = ["triste", "miedo"].includes(emotion(q))
+        ? emotion(q)
+        : emotion(reply + " " + q);
       state.textContent = "Asistente de IA";
       if (educativo(messages)) {
         const day = Math.floor((Date.now() - 18000000) / 86400000);
@@ -228,6 +265,7 @@ export async function iniciar(user, active) {
     } finally {
       typing.remove();
       if (current()) {
+        avatar.classList.remove("thinking");
         pending = null;
         send.disabled = false;
       }

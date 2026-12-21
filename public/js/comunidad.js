@@ -9,29 +9,21 @@ import {
 import { guardar, leer, bonus } from "./viva-db.js";
 import { dia, lunes, moneda, rachas, valorRacha } from "./avance.mjs";
 import { schoolCourses } from "/js/cursos-escolares.mjs?v=cursos1";
-const temas = {
-  estilo:
-    "¿Qué le dirías al grupo para detener la burla y apoyar a tu compañera?",
-  uniforme:
-    "Tu compañero no tiene el uniforme completo. ¿Cómo puedes ayudarlo sin avergonzarlo?",
-  convivencia:
-    "En el grupo del curso comparten una foto sin permiso. ¿Cómo intervendrías?",
-  valores: "Un amigo quiere copiar tu tarea. ¿Cómo lo ayudarías a aprender?",
-  festividades:
-    "¿Cómo organizarías una celebración en la que nadie se quede fuera?",
-  navidad: "¿Qué podrías regalarle a alguien sin gastar dinero?",
-  reciclaje: "¿Qué residuo de tu recreo podrías evitar mañana?",
-  areas: "¿Cómo recuperarías una zona verde descuidada del colegio?",
-  embarazo:
-    "¿Qué harías si alguien difunde rumores sobre la vida privada de una compañera?",
-  invierno: "¿Qué harías si el camino habitual al colegio está inundado?",
-  pirotecnia:
-    "Un amigo quiere encender un petardo en un parque. ¿Qué alternativa propondrías?",
-  recursos:
-    "¿Cómo comprobarías si la información que encontraste es confiable?",
-  bienestar:
-    "¿Qué frase amable podrías decirle a alguien que se compara con otras personas?",
-};
+const temas = [
+  "estilo",
+  "uniforme",
+  "convivencia",
+  "valores",
+  "festividades",
+  "navidad",
+  "reciclaje",
+  "areas",
+  "embarazo",
+  "invierno",
+  "pirotecnia",
+  "recursos",
+  "bienestar",
+];
 export function login(box, text) {
   const b = document.createElement("button");
   b.className = "btn";
@@ -44,22 +36,18 @@ export async function participacion(user, active) {
   const main = document.querySelector("main"),
     tema = main?.dataset.topic;
   const buzon = !!main?.querySelector("#buzon");
-  if (!temas[tema] && !buzon) return;
+  if (!temas.includes(tema) && !buzon) return;
   main.querySelector("[data-reflexion]")?.remove();
   const box = document.createElement("section");
   box.className = "respuesta-viva wrap";
   box.dataset.reflexion = "";
   (buzon ? main.querySelector("#buzon") : main).append(box);
-  box.innerHTML = buzon
-    ? "<h2>Buzón de sugerencias</h2><p>Solo el equipo administrador verá tu sugerencia. Puedes actualizarla cuando quieras.</p>"
-    : `<p class="eyebrow">REFLEXIÓN PERSONAL</p><h2>${temas[tema]}</h2><p>Solo tú puedes leer tu respuesta. Evita incluir nombres o información privada.</p>`;
+  if (buzon)
+    box.innerHTML =
+      "<h2>Buzón de sugerencias</h2><p>Solo el equipo administrador verá tu sugerencia. Puedes actualizarla cuando quieras.</p>";
   if (!user) {
-    login(
-      box,
-      buzon
-        ? "Inicia sesión para enviar una sugerencia"
-        : "Inicia sesión para responder",
-    );
+    if (buzon) login(box, "Inicia sesión para enviar una sugerencia");
+    else box.hidden = true;
     return;
   }
   if (!buzon) {
@@ -85,18 +73,17 @@ export async function participacion(user, active) {
         }
       })
       .catch(() => {});
+    return;
   }
   const form = document.createElement("form");
   form.className = "school-form";
-  form.innerHTML = `<label>${buzon ? "Mi sugerencia" : "Mi respuesta"}<textarea rows="4" required maxlength="800"></textarea></label><button class="btn" disabled>${buzon ? "Enviar sugerencia" : "Guardar respuesta"}</button><p role="status"></p>`;
+  form.innerHTML = `<label>Mi sugerencia<textarea rows="4" required maxlength="800"></textarea></label><button class="btn" disabled>Enviar sugerencia</button><p role="status"></p>`;
   box.append(form);
   const [input, send, status] = form.children;
   const field = input.firstElementChild;
-  const key = "respuestas/" + tema,
-    ref = doc(db, "buzon", user.uid);
+  const ref = doc(db, "buzon", user.uid);
   try {
-    field.value =
-      (buzon ? (await getDoc(ref)).data()?.texto : await leer(user, key)) || "";
+    field.value = (await getDoc(ref)).data()?.texto || "";
     send.disabled = false;
   } catch {
     status.textContent =
@@ -107,15 +94,11 @@ export async function participacion(user, active) {
     if (!active() || send.disabled || !field.value.trim()) return;
     send.disabled = true;
     try {
-      if (buzon)
-        await setDoc(ref, {
-          texto: field.value.trim(),
-          fecha: serverTimestamp(),
-        });
-      else await guardar(user, key, field.value.trim());
-      status.textContent = buzon
-        ? "Gracias por tu sugerencia."
-        : "Respuesta guardada en tu cuenta.";
+      await setDoc(ref, {
+        texto: field.value.trim(),
+        fecha: serverTimestamp(),
+      });
+      status.textContent = "Gracias por tu sugerencia.";
     } catch {
       status.textContent = "No se guardó. Comprueba tu conexión.";
     } finally {
@@ -186,17 +169,15 @@ export async function resumen(box, user, course, p, catalog) {
       extraBadge.textContent = "🌿 Constancia";
       if (meter.isConnected) box.querySelector(".insignias").append(extraBadge);
     }
-    const keys = Object.keys(temas),
+    const keys = temas,
       count = keys.length,
-      read = keys.filter((k) => extra.temas?.[k]).length,
-      answers = keys.filter((k) => extra.respuestas?.[k]).length;
+      read = keys.filter((k) => extra.temas?.[k]).length;
     const percent = Math.floor(
       (60 * done) / bank.length +
-        (20 * read) / count +
-        (15 * answers) / count +
+        (35 * read) / count +
         (extra.compromiso ? 5 : 0),
     );
-    meter.innerHTML = `<h3>Progreso general · ${percent}%</h3><progress max="100" value="${percent}"></progress><p>Temas ${read}/${count} · Reflexiones ${answers}/${count} · Compromiso ${extra.compromiso ? "✓" : "pendiente"}</p><small>Ejercicios 60 % · Temas 20 % · Reflexiones 15 % · Compromiso 5 %</small>`;
+    meter.innerHTML = `<h3>Progreso general · ${percent}%</h3><progress max="100" value="${percent}"></progress><p>Temas ${read}/${count} · Compromiso ${extra.compromiso ? "✓" : "pendiente"}</p><small>Ejercicios 60 % · Temas 35 % · Compromiso 5 %</small>`;
   } catch {
     meter.textContent = "No se pudo consultar el progreso general.";
   }

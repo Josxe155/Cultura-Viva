@@ -15,7 +15,7 @@
 
 | Sección | Qué puedes hacer |
 | --- | --- |
-| 🌎 [Temas](https://cultura-viva-ec.web.app/#temas) | Filtra contenidos sobre escuela, cultura, ambiente y prevención. Hay videos de YouTube y reflexiones privadas. |
+| 🌎 [Temas](https://cultura-viva-ec.web.app/#temas) | Filtra contenidos sobre escuela, cultura, ambiente y prevención. Hay videos de YouTube y puedes marcar los temas revisados. |
 | 🎯 [Aula de práctica](https://cultura-viva-ec.web.app/aula) | Resuelve ejercicios por asignatura y dificultad, gana Puntos Viva y desbloquea títulos. |
 | 💬 [Compromisos](https://cultura-viva-ec.web.app/compromiso) | Publica una acción durante siete días. Puedes firmarla con tu nombre y tu foto de Google si está disponible. |
 | 🧑‍🏫 [Aportes de docentes](public/aportes.html) | Comparte imágenes, textos, videos por enlace y otros recursos. Cada aporte pasa por revisión antes de publicarse con su autor. |
@@ -44,18 +44,18 @@ Cada acierto se acredita una vez por cuenta. Los errores consumen vidas y, al pe
 
 ### 🌳 Jardín, rachas y ranking
 
-Ganas cinco Puntos Viva al resolver un ejercicio nuevo. El primer acierto de cada día, incluso en un repaso, mantiene la racha en horario de Ecuador continental. Si faltaste ayer y practicaste anteayer, puedes usar una de tus tres recuperaciones en el perfil. El historial conserva las últimas 400 entradas.
+Ganas cinco Puntos Viva al resolver un ejercicio nuevo. El primer acierto de cada día, incluso en un repaso, mantiene la racha en horario de Ecuador continental. Si faltaste ayer y practicaste anteayer, puedes usar una de tus tres recuperaciones en el perfil. Los retos cambian cada lunes y el cálculo de las rachas usa los últimos 400 registros de actividad.
 
-- [Jardín virtual](https://cultura-viva-ec.web.app/aula) · Compra el terreno por 15 puntos y la azada por 5. Prepara una parcela, planta una semilla y riégala dos veces. Las compras son permanentes. Firestore valida los gastos y Realtime Database guarda las nueve parcelas por cuenta.
+- [Jardín virtual](https://cultura-viva-ec.web.app/aula) · Compra el terreno por 15 puntos y la azada por 5. Prepara una parcela, planta una semilla y riégala dos veces. Cosecha las plantas con estrella. A las dos cosechas aparecen mariposas, a las cinco puedes regar todo y a las diez llegan las luciérnagas. Las compras son permanentes. Firestore valida los gastos y Realtime Database guarda las nueve parcelas por cuenta.
 - **Ranking voluntario** · Al participar compartes el nombre y la foto de Google con otros usuarios registrados. El ranking muestra hasta 30 participantes por puntos ganados. La semana comienza el lunes y las compras no reducen la clasificación.
-- **Perfil** · El progreso combina ejercicios del curso, temas marcados, reflexiones y publicación de un compromiso. Las respuestas son privadas. El buzón de Contacto permite guardar una sugerencia por cuenta y actualizarla.
+- **Perfil** · El progreso combina ejercicios del curso (60 %), temas marcados (35 %) y la publicación de un compromiso (5 %). El buzón de Contacto permite guardar una sugerencia por cuenta y actualizarla.
 - **Docentes** · Si ya elegiste otro perfil, solicita verificación en Aportes de docentes. El equipo revisa estas solicitudes en Aportes → Revisión administrativa. Los registros docentes iniciales se aprueban desde Administración escolar.
 
 ### 💚 Vivi y bienestar
 
-Abre el [chat de Vivi](https://cultura-viva-ec.web.app/vivi) desde el menú principal o la barra superior de escritorio. El enlace **Ayuda** del chat te lleva a los recursos de apoyo humano.
+Abre el [chat de Vivi](https://cultura-viva-ec.web.app/vivi) desde el menú principal. El enlace **Ayuda** del chat te lleva a los recursos de apoyo humano.
 
-Vivi conversa directamente desde el navegador sin un proceso propio. El permiso se guarda una vez por cuenta y se puede retirar desde **Configuración → Retirar permiso de Vivi**. Al enviar un mensaje con el permiso activo, se envían la pregunta y hasta seis mensajes anteriores a Groq. Si falla, el navegador intenta la misma consulta con OpenRouter. El chat se mantiene en memoria. Los servicios externos pueden conservar las consultas según sus políticas.
+Vivi conversa directamente desde el navegador sin un proceso propio. El navegador envía la pregunta y hasta seis mensajes anteriores a Groq. Si falla, intenta la misma consulta con OpenRouter. Conserva hasta doce mensajes por cuenta en el almacenamiento local. Usa la papelera al terminar si compartes el dispositivo, ya que cerrar sesión no borra el texto guardado. Los servicios externos pueden conservar las consultas según sus políticas.
 
 **Límite de seguridad**. Las cuentas verificadas pueden leer y copiar las dos claves compartidas de Realtime Database y agotar su cuota. Usa solo cuentas gratuitas sin facturación, controla el consumo y rota las claves si hay abuso. Quedan fuera del repositorio y del sitio estático. El cliente registra el bono educativo del día y las reglas limitan la escritura a la cuenta propia, sin poder verificar el contenido de la conversación.
 

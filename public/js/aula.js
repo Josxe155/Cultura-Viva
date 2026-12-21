@@ -136,7 +136,7 @@ export async function renderAula(root, user, active, registeredCourse) {
     const all = bank();
     return all.filter((q) => completed.has(q[0])).length + " / " + all.length;
   };
-  function startRound(daily = false) {
+  function startRound() {
     const [id] = selected;
     const questions = questionsForCourse(selected, course.id);
     const historyKey = course.id + ":" + id;
@@ -151,11 +151,7 @@ export async function renderAula(root, user, active, registeredCourse) {
       Array.isArray(recent) ? recent : [],
     );
     reviewRound = review;
-    const pool = bank();
-    const today = pool[dia() % pool.length];
-    if (daily)
-      selected = subjects.find((s) => s[4].some((q) => q[0] === today[0]));
-    round = (daily ? [today] : next).map((question) => {
+    round = next.map((question) => {
       const [key, prompt, answer, options, reason, level] = question;
       const isChoice = Array.isArray(options) && !Array.isArray(options[0]);
       return {
@@ -168,7 +164,7 @@ export async function renderAula(root, user, active, registeredCourse) {
         format: isChoice ? "choice" : options === "number" ? "number" : "order",
       };
     });
-    if (!daily) memory.history[historyKey] = history;
+    memory.history[historyKey] = history;
     saveMemory();
     number = 0;
     view = "ejercicio";
@@ -181,9 +177,7 @@ export async function renderAula(root, user, active, registeredCourse) {
       ${Object.entries({
         jardin: "Jardín virtual",
         ranking: "Ranking",
-        dia: "Pregunta del día",
         retos: "Retos semanales",
-        historia: "Historial",
       })
         .map(
           ([id, label]) =>
@@ -197,13 +191,13 @@ export async function renderAula(root, user, active, registeredCourse) {
     root.innerHTML = `<div class="aula-summary">
       <div>${titleBadge(state.titulo)}<small>Título activo</small></div>
       <div>${moneda}<strong>${state.saldo}</strong><small>Puntos Viva</small></div>
-      <div><strong>${progress()}</strong><small>Ejercicios acreditados</small></div>
-      <div class="aula-lives"><strong>${remaining(state)} / 3</strong><small>Vidas disponibles</small></div>
+      <div><svg class="metric" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="26" rx="6" fill="#168c83"/><rect x="10" y="2" width="12" height="6" rx="3" fill="#82e6cc"/><path d="m10 17 4 4 8-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>${progress()}</strong><small>Ejercicios acreditados</small></div>
+      <div class="aula-lives"><svg class="metric" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ed525c" d="M16 29C10 24 1 18 1 10a8 8 0 0 1 15-3 8 8 0 0 1 15 3c0 8-9 14-15 19"/><path d="M6 11q0-4 4-4" stroke="#ffcecf" stroke-width="3" fill="none" stroke-linecap="round"/></svg><strong>${remaining(state)} / 3</strong><small>Vidas disponibles</small></div>
     </div>
-    <p class="aula-note">${
+    <p class="aula-note" ${ref && available ? "hidden" : ""}>${
       ref
         ? available
-          ? "Cada ejercicio correcto suma 5 Puntos Viva la primera vez."
+          ? ""
           : "No pudimos cargar tu progreso. Puedes practicar y recargar la página para reintentar."
         : "Explora las asignaturas. Inicia sesión para responder, guardar tu progreso y ganar Puntos Viva."
     }</p>
@@ -262,25 +256,7 @@ export async function renderAula(root, user, active, registeredCourse) {
         if (view === "jardin") render();
       });
     else if (view === "ranking") void ranking(panel, available ? user : null);
-    else if (view === "historia") {
-      panel.innerHTML =
-        '<h2 tabindex="-1">Historial de actividades</h2><p>Últimos ejercicios acreditados y primer repaso de cada día. Las actividades anteriores a esta actualización conservan sus puntos.</p>';
-      const names = new Map(
-        subjects.flatMap((s) => s[4].map((q) => [q[0], q[1]])),
-      );
-      for (const entry of [...(state.historial || [])].reverse()) {
-        const line = document.createElement("p");
-        line.textContent =
-          new Date(entry.dia * 86400000).toLocaleDateString("es-EC", {
-            timeZone: "UTC",
-          }) +
-          " · " +
-          names.get(entry.id);
-        panel.append(line);
-      }
-      if (!state.historial?.length)
-        panel.append("Aún no tienes actividades registradas.");
-    } else if (view === "retos") {
+    else if (view === "retos") {
       const week = lunes(dia()),
         days = new Set(
           (state.historial || [])
@@ -288,12 +264,24 @@ export async function renderAula(root, user, active, registeredCourse) {
             .map((x) => x.dia),
         ).size;
       const count = state.semana === week ? state.semanal / 5 : 0;
+      const [practice, first, goal] = [
+        [3, 5, 12],
+        [4, 6, 15],
+        [3, 8, 18],
+        [5, 4, 14],
+      ][Math.floor(week / 7) % 4];
+      const date = (d) =>
+        new Date(d * 86400000).toLocaleDateString("es-EC", {
+          day: "numeric",
+          month: "short",
+          timeZone: "UTC",
+        });
       panel.innerHTML =
-        '<h2 tabindex="-1">Retos semanales</h2><p>De lunes a domingo · Ecuador continental</p>' +
+        `<h2 tabindex="-1">Retos semanales</h2><p>${date(week)} – ${date(week + 6)} · Nuevas metas cada lunes en Ecuador continental</p>` +
         [
-          [days, 3, "Practica en tres días distintos"],
-          [count, 5, "Completa cinco ejercicios nuevos"],
-          [count, 12, "Resuelve doce ejercicios nuevos"],
+          [days, practice, `Practica en ${practice} días distintos`],
+          [count, first, `Completa ${first} ejercicios nuevos`],
+          [count, goal, `Alcanza ${goal} aciertos nuevos esta semana`],
         ]
           .map(
             ([n, max, label]) =>
@@ -579,15 +567,7 @@ export async function renderAula(root, user, active, registeredCourse) {
     if (!button || button.disabled) return;
     const data = button.dataset;
     message = "";
-    if (data.view === "dia") {
-      selected = subjects[0];
-      startRound(true);
-      message =
-        "Pregunta del día · " +
-        new Date().toLocaleDateString("es-EC", {
-          timeZone: "America/Guayaquil",
-        });
-    } else if ("view" in data) view = data.view;
+    if ("view" in data) view = data.view;
     else if ("step" in data) number += Number(data.step);
     else if ("subject" in data) {
       selected = subjects.find(([id]) => id === data.subject);

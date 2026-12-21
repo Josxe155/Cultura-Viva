@@ -62,17 +62,63 @@ export async function garden(panel, state, user, buy) {
     return;
   }
   let tool = owns.includes("azada") ? "surco" : "";
+  const ready = ["flor", "girasol", "manzano", "naranjo", "huerto"];
+  const water = { brote: "regado", regado: "flor" };
+  const symbols = {
+    surco: "⛏️",
+    brote: "🌱",
+    agua: "💧",
+    cosecha: "🧺",
+    quitar: "✕",
+    girasol: "🌻",
+    manzano: "🍎",
+    naranjo: "🍊",
+    fuente: "⛲",
+  };
   const tools = {
     surco: "Azada",
     brote: "Semilla",
     agua: "Agua",
+    cosecha: "Cosechar",
     quitar: "Retirar",
   };
-  function draw(note = "") {
-    panel.innerHTML = `<h2 tabindex="-1">Mi jardín</h2><p>${owns.includes("azada") ? "Prepara la tierra con la azada, planta y riega dos veces para ver florecer tu semilla." : "Compra la azada en la tienda para preparar la tierra."}</p>
-   <div class="campo"><div class="parcelas">${Array.from({ length: 9 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""}" aria-label="Parcela ${i + 1}, ${nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}</button>`).join("")}</div></div>
-   <p role="status"></p><div class="utensilios">${owns.includes("azada") ? [...Object.keys(tools), ...owns.filter((k) => k !== "terreno" && k !== "azada")].map((k) => `<button data-tool="${k}" aria-pressed="${tool === k}">${tools[k] || nombres[k]}</button>`).join("") : ""}</div>
-   <h3>Tienda del jardín</h3><p>Compra cada artículo una sola vez y úsalo en todas tus parcelas.</p>
+  function draw(note = "", changed = -1, effect = "") {
+    const total = cells.cesta || 0;
+    const level =
+      total >= 10
+        ? "Valle en flor"
+        : total >= 5
+          ? "Bosque vivo"
+          : total >= 2
+            ? "Huerto joven"
+            : "Primera siembra";
+    const goal = [2, 5, 10].find((n) => total < n);
+    const hint = !owns.includes("azada")
+      ? "Consigue la azada en la tienda para comenzar."
+      : goal === 2
+        ? "Cosecha dos veces para atraer mariposas."
+        : goal === 5
+          ? "Con cinco cosechas desbloqueas la lluvia."
+          : goal === 10
+            ? "Llega a diez para descubrir las luciérnagas."
+            : "¡Tu jardín ya tiene todos los visitantes!";
+    const list = [
+      ...Object.keys(tools),
+      ...owns.filter((k) => k !== "terreno" && k !== "azada"),
+    ];
+    panel.innerHTML = `<div class="garden-head"><div><h2 tabindex="-1">${level}</h2><p>${hint}</p></div>
+      <strong>🧺 ${total} ${total === 1 ? "cosecha" : "cosechas"}${goal ? `<progress aria-label="Progreso de cosechas" value="${total}" max="${goal}"></progress>` : ""}</strong></div>
+    <div class="garden-layout"><div class="campo valley ${effect}">
+      ${total >= 2 ? '<span class="butterfly" aria-hidden="true">🦋</span>' : ""}
+      ${total >= 10 ? '<div class="fireflies" aria-hidden="true"></div>' : ""}
+      <div class="parcelas">${Array.from({ length: 9 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""} ${i === changed ? "bloom" : ""}" aria-label="Parcela ${i + 1}, ${nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}${ready.includes(cells[i]) ? '<span aria-hidden="true">✦</span>' : ""}</button>`).join("")}</div></div>
+    <div class="tools-panel"><h3>Herramientas</h3>
+      <div class="utensilios">${owns.includes("azada") ? list.map((k) => `<button data-tool="${k}" aria-pressed="${tool === k}"><span aria-hidden="true">${symbols[k]}</span>${tools[k] || nombres[k]}</button>`).join("") : ""}</div>
+      ${total >= 5 ? '<button class="btn" data-rain>🌦️ Regar todo</button>' : ""}
+      <p role="status"></p>
+      <details><summary>Cómo jugar</summary><p>Prepara la tierra con la azada. Siembra y riega dos veces. Usa la cesta en las parcelas con una estrella para cosechar. Los árboles y girasoles de la tienda se plantan en un surco y se cosechan al instante. La fuente es decorativa.</p></details>
+    </div></div>
+    <h3>Tienda del jardín</h3><p>Cada compra se puede usar en todas las parcelas.</p>
    <div class="tienda">${Object.keys(precios)
      .slice(1)
      .map(
@@ -81,14 +127,64 @@ export async function garden(panel, state, user, buy) {
      )
      .join("")}</div>`;
     const status = panel.querySelector("[role=status]");
-    status.textContent = note || "Elige una herramienta y luego una parcela.";
+    const tips = {
+      surco: "Toca una parcela vacía para preparar la tierra.",
+      brote: "Elige un surco para sembrar.",
+      agua: "Riega un brote dos veces hasta que florezca.",
+      cosecha:
+        "Recoge una planta con estrella. El surco quedará listo para sembrar.",
+      quitar: "Retira una planta o un surco sin cosechar.",
+    };
+    const tip = () =>
+      tips[tool] ||
+      (tool
+        ? "Elige un surco para colocar tu compra."
+        : "Primero necesitas una azada.");
+    status.textContent = note || tip();
     panel.querySelectorAll("[data-tool]").forEach(
       (b) =>
         (b.onclick = () => {
           tool = b.dataset.tool;
-          draw(b.textContent + " · Elige una parcela.");
+          for (const btn of panel.querySelectorAll("[data-tool]"))
+            btn.setAttribute("aria-pressed", btn === b);
+          status.textContent = tip();
         }),
     );
+    async function apply(update, i, fx) {
+      panel.inert = true;
+      try {
+        const result = await cambiar(user, "jardin", (current) =>
+          update({ ...(current ?? cells) }),
+        );
+        cells = result.snapshot.val() || {};
+        draw(
+          result.committed ? "" : "La parcela cambió. Comprueba tu jardín.",
+          i,
+          fx,
+        );
+      } catch {
+        status.textContent = "No se guardó el cambio. Revisa tu conexión.";
+      } finally {
+        panel.inert = false;
+      }
+    }
+    const rain = panel.querySelector("[data-rain]");
+    if (rain)
+      rain.onclick = () => {
+        if (!Object.values(cells).some((c) => water[c])) {
+          status.textContent = "Siembra primero para aprovechar la lluvia.";
+          return;
+        }
+        apply(
+          (map) => {
+            for (const key of Object.keys(map))
+              if (water[map[key]]) map[key] = water[map[key]];
+            return map;
+          },
+          -1,
+          "rain",
+        );
+      };
     panel
       .querySelectorAll("[data-buy]")
       .forEach((b) => (b.onclick = () => buy(b.dataset.buy)));
@@ -98,33 +194,28 @@ export async function garden(panel, state, user, buy) {
           const i = b.dataset.cell,
             old = cells[i] || null;
           let next;
-          if (tool === "quitar" && old) next = null;
+          if (tool === "cosecha" && ready.includes(old)) next = "surco";
+          else if (tool === "quitar" && old) next = null;
           else if (tool === "surco" && !old) next = "surco";
-          else if (tool === "agua")
-            next = { brote: "regado", regado: "flor" }[old];
+          else if (tool === "agua") next = water[old];
           else if (old === "surco" && (tool === "brote" || owns.includes(tool)))
             next = tool;
           if (next === undefined) {
-            status.textContent =
-              "Usa la azada en tierra vacía. Planta en un surco y riega los brotes.";
+            status.textContent = tip();
             return;
           }
-          panel.inert = true;
-          try {
-            const result = await cambiar(user, "jardin/" + i, (v) =>
-              v === old || v === null ? next : undefined,
-            );
-            cells[i] = result.snapshot.val();
-            draw(
-              result.committed
-                ? "Jardín guardado."
-                : "La parcela cambió en otro dispositivo. Intenta de nuevo.",
-            );
-          } catch {
-            status.textContent = "No se guardó el cambio. Revisa tu conexión.";
-          } finally {
-            panel.inert = false;
-          }
+          const harvest = tool === "cosecha";
+          await apply(
+            (map) => {
+              if ((map[i] || null) !== old) return undefined;
+              if (next === null) delete map[i];
+              else map[i] = next;
+              if (harvest) map.cesta = (map.cesta || 0) + 1;
+              return map;
+            },
+            Number(i),
+            harvest ? "picked" : tool === "agua" ? "rain" : "",
+          );
         }),
     );
   }
