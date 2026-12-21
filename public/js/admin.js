@@ -1,3 +1,4 @@
+import { moderation } from "./aportes.js?v=aportes1";
 import { renderRegistry } from "/js/registro.js?v=cursos1";
 import { watchPrivatePanel } from "/js/panel-privado.js?v=cursos1";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
@@ -26,7 +27,30 @@ const groups = [
   ["pendiente", "Solicitudes pendientes", "text-lines"],
 ];
 
+const review = document.querySelector("#revision");
+const queue = review.querySelector(".cv-review-list");
+const decision = review.querySelector("[role=status]");
 function openPanel(active) {
+  let version = 0;
+  async function loadQueue(message = "") {
+    if (!active()) return;
+    if (message) void updateSummary();
+    if (!review.open) return;
+    const ticket = ++version;
+    const current = () => active() && review.open && ticket === version;
+    decision.textContent = message || "Consultando solicitudes y materiales…";
+    try {
+      await moderation(queue, current, loadQueue);
+      if (current()) decision.textContent = message;
+    } catch {
+      if (current()) decision.textContent = "No se pudo cargar la revisión. Pulsa Actualizar para reintentar.";
+    }
+  }
+  review.ontoggle = () => {
+    if (review.open) void loadQueue();
+    else { version++; queue.replaceChildren(); }
+  };
+  if (location.hash === "#revision") review.open = true;
   document.querySelector("#sugerenciasAdmin")?.remove();
   const inbox = document.createElement("details");
   inbox.id = "sugerenciasAdmin";
@@ -141,13 +165,19 @@ function openPanel(active) {
     directory();
   };
   refresh.onclick = () => {
+    if (review.open) void loadQueue();
     directory();
     void updateSummary();
   };
-  refresh.onclick();
+  directory();
+  void updateSummary();
 }
 
 watchPrivatePanel(openPanel, () => {
+  review.ontoggle = null;
+  review.open = false;
+  queue.replaceChildren();
+  decision.textContent = "";
   document.querySelector("#sugerenciasAdmin")?.remove();
   form.onsubmit =
     form.onreset =

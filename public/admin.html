@@ -26,10 +26,11 @@
       </div>
     </section>
     <section class="section wrap" data-panel-content id="adminPanel" hidden>
-      <div class="dashboard-title">
-        <h2>Directorio de cuentas</h2>
-        <a href="/aportes#revision" class="dashboard-review">Revisar aportes docentes <strong id="pendingResources"></strong></a>
-      </div>
+      <details id="revision" class="cv-note">
+        <summary>Revisar aportes docentes <strong id="pendingResources"></strong></summary>
+        <p role="status"></p><div class="cv-review-list"></div>
+      </details>
+      <div class="dashboard-title"><h2>Directorio de cuentas</h2></div>
       <form id="registryFilters" role="search" aria-label="Buscar cuentas">
         <label>Mostrar<select name="group">
           <option value="">Todas las cuentas</option>

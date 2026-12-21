@@ -575,7 +575,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
         rol: "docente", estado: "aprobado", nombre: "María Andrade", funcion: "Biología",
       });
     });
-    await p.goto("https://localhost/aportes#revision");
+    await p.goto("https://localhost/aportes");
     await p.getByLabel("Título del aporte").fill("Guía de biodiversidad");
     await p.getByLabel("Descripción o material escrito").fill("Observa las especies de tu comunidad.");
     await p.locator('input[name="imagen"]').setInputFiles({
@@ -590,6 +590,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByRole("button", { name: "Enviar a revisión" }).click();
     await p.getByText("Aporte enviado a revisión.").waitFor();
     assert.equal(await p.locator(".cv-aporte-grid article").count(), 0);
+    assert.equal(await p.locator("#revision").count(), 0);
+    await p.goto("https://localhost/admin#revision");
     await p.getByRole("button", { name: "Publicar aporte" }).click();
     await p.getByText("Aporte publicado.").waitFor();
     await p.goto("https://localhost/aportes?guest");
@@ -654,6 +656,20 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click("[data-screen]");
     await p.locator('[data-screen][aria-pressed=true]').waitFor();
     await p.click("[data-screen]");
+    await p.evaluate(()=>localStorage["viva/test/jardin"]=JSON.stringify({cesta:60,vendidas:60,ampliacion:5,0:"fuente"}));
+    await p.reload();
+    await p.click('[data-view="jardin"]');
+    await p.click("[data-expand]");
+    await p.locator('[data-cell="35"]').waitFor();
+    await p.click('[data-batch="till"]');
+    await p.click('[data-tool="lavanda1"]');
+    await p.click('[data-batch="plant"]');
+    await p.click("[data-rain]");
+    await p.click("[data-rain]");
+    assert.equal(await p.locator('[data-cell][aria-label*="Lavanda"]').count(),35);
+    await p.click('[data-batch="pick"]');
+    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"]).cesta===95);
+    assert.equal(await p.locator('[data-cell="0"] .chorro').count(),1);
     for(const view of ['retos','ranking'])await p.click('[data-view="'+view+'"]');
     await p.click('#hamb');await p.click('.cv-config');
     assert.equal(await p.locator(".preferencias select").count(), 0);
@@ -663,7 +679,16 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(await p.evaluate(()=>localStorage["viva/test/preferencias/noche"]),"true");
     await p.evaluate(()=>window.remoteUpdate("viva/test/preferencias/noche",false));
     assert.equal(await p.locator("html.noche").count(),0);
+    await p.goto("https://localhost/contacto#buzon");
+    await p.selectOption("#buzon select","Error");
+    await p.fill("#buzon textarea","No carga el material");
+    await p.click("#buzon button");
+    await p.getByText(/Gracias por tu sugerencia/).waitFor();
+    await p.reload();
+    await p.waitForFunction(()=>document.querySelector("#buzon textarea")?.value==="No carga el material");
+    assert.equal(await p.inputValue("#buzon select"),"Error");
     await p.goto('https://localhost/bienestar');
+    assert.equal(await p.locator('iframe[src*="mT8qVzEhiEA"]').count(),1);
     assert.equal(await p.locator('#vivi').count(),0);
     assert.equal(await p.locator('main a[href="/vivi"], #chat-vivi').count(),0);
     await p.locator('#hamb').click();
@@ -705,7 +730,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.ok(await p.isHidden("#vivi-restantes"));
     await speaker.click();
     await p.waitForFunction(()=>window.voiceBuffers[0]);
-    assert.ok(Math.abs(await p.evaluate(()=>window.voiceRate) - 1.19) < .001);
+    const factor = await p.evaluate(()=>({feliz:1.06,triste:.94,curiosa:1.03}[document.querySelector(".rostro").dataset.mood] || 1));
+    assert.ok(Math.abs(await p.evaluate(()=>window.voiceRate) - 1.15 * factor) < .001);
     await p.locator("#vivi .sugeridas button").first().click();
     await p.locator(".rostro.thinking[data-mood=curiosa]").waitFor();
     await p.locator('.vivi-typing').waitFor();

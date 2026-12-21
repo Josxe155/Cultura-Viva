@@ -68,8 +68,9 @@ export function lectorVivi(root) {
       /.{1,210}(?:[.!?]\s+|$)|.{1,210}(?:\s+|$)|.{1,210}/gu,
     );
     if (!chunks) return;
-    // Una sola voz para Vivi. Pico cambia tono y velocidad al reproducir.
-    const rate = 1.19;
+    // Recupera el ritmo de Ágil y la entonación según la expresión de Vivi.
+    const mood = root.querySelector(".rostro").dataset.mood;
+    const rate = 1.15 * ({ feliz: 1.06, triste: 0.94, curiosa: 1.03 }[mood] || 1);
     button.classList.add("speaking");
     const next = () => {
       if (id !== generation) return;

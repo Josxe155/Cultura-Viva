@@ -210,7 +210,7 @@ function formFor(parent, author, user, refresh, active) {
   };
 }
 
-async function moderation(root, active, refresh) {
+export async function moderation(root, active, refresh) {
   root.replaceChildren();
   const applications = await getDocs(
     query(
@@ -328,8 +328,8 @@ async function libraryFor(parent, active) {
   await load();
 }
 
-export async function renderAportes(root, user, admin, active) {
-  let reviewOpen = location.hash === "#revision";
+export async function renderAportes(root, user, active) {
+
   const refresh = async (message = "") => {
     if (!active()) return;
     root.replaceChildren();
@@ -345,25 +345,6 @@ export async function renderAportes(root, user, admin, active) {
       prompt.className = "btn";
       prompt.onclick = () => document.querySelector(".nav-login")?.click();
       return;
-    }
-    if (admin) {
-      const review = append(tools, "details");
-      review.id = "revision";
-      append(review, "summary", "Revisión administrativa");
-      const queue = append(review, "div");
-      review.ontoggle = () => {
-        reviewOpen = review.open;
-        if (review.open)
-          void moderation(queue, active, refresh).catch(() => {
-            queue.replaceChildren();
-            append(
-              queue,
-              "p",
-              "No se pudo cargar la revisión. Cierra y vuelve a abrir este panel.",
-            );
-          });
-      };
-      review.open = reviewOpen;
     }
     try {
       let credential = (

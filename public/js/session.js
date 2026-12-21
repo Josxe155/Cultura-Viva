@@ -110,6 +110,7 @@ export function watchSession(reset, ready) {
   };
   for (const [href, label] of [
     ["/aula", "Aula de práctica"],
+    ["/aportes", "Aportes de docentes"],
     ["/compromiso", "Mi compromiso"],
     ["/contacto", "Contacto"],
     ["/contacto#buzon", "Buzón de sugerencias"],

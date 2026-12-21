@@ -796,3 +796,53 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 :is(main,dialog) :is(form,.respuesta-viva) :is(input,textarea,select):not(#vivi textarea):focus-visible {
   outline:2px solid #109064;outline-offset:1px;box-shadow:0 0 0 6px #2cae851e;
 }
+
+.cv-library,.cv-note,.cv-practice details {
+  border:1px solid #67aa8c69;border-radius:22px;padding:clamp(16px,3vw,30px);
+  background:linear-gradient(120deg,#55c69c21,#f2cc6714);overflow-wrap:anywhere;
+}
+.cv-library {display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-block:28px}
+.cv-library :is(p,h2),.cv-note :is(h2,h3){margin:0 0 6px}
+.cv-library h2{font-size:clamp(1.45rem,3vw,2.1rem)}
+.cv-library .btn {flex:none;max-width:100%}
+.cv-note blockquote{margin:18px 0;padding-inline-start:18px;border-inline-start:4px solid #39a679;font-size:1.13em}
+.cv-practice details{margin:12px 0;padding:0 19px}
+.cv-practice details[open]{background:#60c19e1a}
+:is(.cv-practice,#revision) summary {padding:15px 0;cursor:pointer;font-weight:800}
+.uniformes .card {border-top:5px solid #24567c}
+.uniformes .card:nth-child(2){border-color:#169674}
+.uniformes .card:last-child{border-color:#d19a35}
+.uniformes ul {padding-inline-start:20px}
+.uniformes li+li {margin-top:9px}
+.uniformes+.cv-note {margin-top:18px}
+.cv-contact {display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.cv-contact aside {display:grid;gap:18px}
+#buzon {scroll-margin-top:100px;min-width:0}
+#buzon .respuesta-viva {width:100%;margin:0;padding:clamp(16px,3vw,30px)}
+#buzon h2 {margin-top:0}
+#buzon form,#buzon label {display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+#buzon select {font:inherit;border-radius:13px;padding:10px;border:1px solid #83aa98;background:transparent;color:inherit}
+#buzon small{text-align:right}
+#revision {padding-block:4px;margin-bottom:22px}
+#revision strong {display:inline-block;background:#17614b;color:white;border-radius:18px;padding:2px 12px}
+.cv-review-list article {border-top:1px solid #74978670;padding-block:18px}
+.cv-review-list button {margin:4px}
+@media(max-width:740px){.cv-contact{grid-template-columns:minmax(0,1fr)}}
+
+/* Expansiones del valle */
+.garden-batch {display:flex;gap:8px;flex-wrap:wrap}
+.garden-batch .btn {font-size:.88rem;padding:10px 14px}
+.seed-book {border:1px solid #57ac8566;border-radius:24px;padding:clamp(10px,2vw,24px);background:linear-gradient(150deg,#6bca9d21,#eed87814);margin-block:20px}
+.seed-book h3 {margin:0 0 14px}
+.seed-book>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.seed-book article {display:grid;justify-items:center;align-content:start;gap:3px;text-align:center;background:#7bbb8217;border-radius:16px;padding:10px 3px;overflow-wrap:anywhere}
+.seed-book svg {width:min(88px,94%);filter:drop-shadow(0 4px 2px #5d483028)}
+.seed-book p {text-align:center;margin:14px 0 0}
+@media(min-width:560px){
+ .valley .parcelas:is([data-fields="24"],[data-fields="28"],[data-fields="32"],[data-fields="36"]) {grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+}
+@media(max-width:559px){
+ .seed-book article {font-size:.84rem}
+ .garden-batch button {flex:1 1 110px;justify-content:center}
+ .valley .parcelas[data-fields] {transform:perspective(1600px) rotateX(7deg)}
+}

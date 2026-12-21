@@ -55,39 +55,64 @@ export async function participacion(user, active) {
   box.dataset.reflexion = "";
   main.querySelector("#buzon").append(box);
   box.innerHTML =
-    "<h2>Buzón de sugerencias</h2><p>Solo el equipo administrador verá tu sugerencia. Puedes actualizarla cuando quieras.</p>";
+    "<h2>Buzón de sugerencias</h2><p>Tu cuenta guarda una sugerencia privada. Puedes actualizarla y solo el equipo administrador podrá leerla. Evita incluir datos personales.</p>";
   if (!user) {
     login(box, "Inicia sesión para enviar una sugerencia");
     return;
   }
   const form = document.createElement("form");
   form.className = "school-form";
-  form.innerHTML = `<label>Mi sugerencia<textarea rows="4" required maxlength="800"></textarea></label><button class="btn" disabled>Enviar sugerencia</button><p role="status"></p>`;
+  const types = {
+    "Idea": "¿Qué actividad te gustaría añadir y cómo ayudaría a tu curso?",
+    "Error": "¿En qué sección ocurrió? Describe qué hiciste y qué pasó.",
+    "Contenido": "¿Qué tema te gustaría ampliar o corregir?",
+  };
+  form.innerHTML = `<label>Tipo de sugerencia<select>${Object.keys(types).map(k=>`<option>${k}</option>`).join("")}</select></label>
+    <label>Mi sugerencia<textarea rows="5" required disabled></textarea></label>
+    <small></small><button class="btn" disabled>Enviar sugerencia</button><p role="status"></p>`;
   box.append(form);
-  const [input, send, status] = form.children;
-  const field = input.firstElementChild;
+  const type = form.querySelector("select"), field = form.querySelector("textarea");
+  const count = form.querySelector("small"), send = form.querySelector("button"), status = form.querySelector("p");
   const ref = doc(db, "buzon", user.uid);
+  let saved = "";
+  const prefix = () => type.value ? "[" + type.value + "] " : "";
+  const text = () => prefix() + field.value.trim();
+  function update() {
+    field.placeholder = types[type.value] || "Escribe tu sugerencia";
+    const remaining = 800 - prefix().length;
+    field.maxLength = remaining;
+    count.textContent = field.value.length + " / " + remaining + " caracteres";
+    send.disabled = field.disabled || !field.value.trim() || field.value.length > remaining || saved === text();
+    send.textContent = saved ? "Actualizar sugerencia" : "Enviar sugerencia";
+  }
+  type.onchange = field.oninput = () => {status.textContent = ""; update();};
+  type.disabled = true;
   try {
-    field.value = (await getDoc(ref)).data()?.texto || "";
-    send.disabled = false;
+    saved = (await getDoc(ref)).data()?.texto || "";
+    if (!active()) return;
+    const tag = Object.keys(types).find(k=>saved.startsWith("[" + k + "] "));
+    if (saved && !tag) type.add(new Option("General", ""));
+    type.value = tag || (saved ? "" : "Idea");
+    field.value = saved.slice(prefix().length);
+    field.disabled = type.disabled = false;
+    update();
   } catch {
-    status.textContent =
-      "No se pudo cargar tu texto. Recarga para volver a intentarlo.";
+    status.textContent = "No se pudo cargar tu texto. Recarga para volver a intentarlo.";
   }
   form.onsubmit = async (e) => {
     e.preventDefault();
     if (!active() || send.disabled || !field.value.trim()) return;
-    send.disabled = true;
+    field.disabled = type.disabled = send.disabled = true;
+    status.textContent = "Enviando…";
     try {
-      await setDoc(ref, {
-        texto: field.value.trim(),
-        fecha: serverTimestamp(),
-      });
-      status.textContent = "Gracias por tu sugerencia.";
+      await setDoc(ref, { texto: text(), fecha: serverTimestamp() });
+      saved = text();
+      status.textContent = "Gracias por tu sugerencia. El equipo escolar ya puede leerla.";
     } catch {
       status.textContent = "No se guardó. Comprueba tu conexión.";
     } finally {
-      send.disabled = false;
+      field.disabled = type.disabled = false;
+      update();
     }
   };
 }

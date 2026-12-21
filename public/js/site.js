@@ -28,7 +28,6 @@ const academicLinks = [
   ["Vivi", "/vivi"],
   ["Bienestar y autoestima", "/bienestar.html"],
   ["Estilo personal", "/estilo.html"],
-  ["Aportes de docentes", "/aportes"],
   ["Invierno", "/invierno.html"],
   ["Prevención adolescente", "/embarazo.html"],
   ["Navidad", "/navidad.html"],
@@ -893,7 +892,7 @@ watchSession(
     const contributions = document.querySelector("#aporteContenido");
     if (contributions) {
       const { renderAportes } = await import("/js/aportes.js?v=aportes1");
-      if (active()) await renderAportes(contributions, user, admin, active);
+      if (active()) await renderAportes(contributions, user, active);
     }
   },
 );
