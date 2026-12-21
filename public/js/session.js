@@ -98,15 +98,6 @@ export function watchSession(reset, ready) {
       row.append(input," "+label);
       options.append(row);
     }
-    const voice = document.createElement("label");
-    voice.innerHTML = 'Ritmo de voz de Vivi <select><option value="0.85">Pausado</option><option value="1" selected>Natural</option><option value="1.15">Ágil</option></select>';
-    const rate = voice.querySelector("select");
-    try {rate.value=localStorage.getItem("cv-voz-ritmo")||"1"} catch {}
-    rate.onchange=()=>{
-      try { localStorage.setItem("cv-voz-ritmo",rate.value); }
-      catch {note.textContent="No se pudo guardar el ritmo de voz.";}
-    };
-    options.append(voice);
     modal.querySelector("form").before(options);
     document.body.append(modal);
     modal.onclose = () => modal.remove();

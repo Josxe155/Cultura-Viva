@@ -110,9 +110,9 @@ export async function iniciar(user, active) {
     return;
   }
   input.innerHTML = `<form>
-    <div class="escribir"><textarea aria-label="Tu mensaje" required rows="1" maxlength="900" placeholder="Escribe un mensaje…"></textarea>
+    <div class="escribir"><textarea aria-label="Tu mensaje" aria-describedby="vivi-restantes" required rows="1" maxlength="900" placeholder="Escribe un mensaje…"></textarea>
       <button type="submit" aria-label="Enviar" title="Enviar"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4l17 8-17 8 3-8zM7 12h14"/></svg><span>Enviar</span></button>
-    </div>
+    </div><small id="vivi-restantes" hidden></small>
   </form>`;
   const field = input.querySelector("textarea"),
     avatar = root.querySelector(".rostro"),
@@ -128,7 +128,11 @@ export async function iniciar(user, active) {
     };
     suggestions.append(button);
   }
+  const counter = input.querySelector("#vivi-restantes");
   field.oninput = () => {
+    const remaining = field.maxLength - field.value.length;
+    counter.hidden = remaining > 100;
+    counter.textContent = remaining === 1 ? "Queda 1 carácter" : "Quedan " + remaining + " caracteres";
     field.style.height = "auto";
     field.style.height = Math.min(field.scrollHeight, 100) + "px";
   };
@@ -185,7 +189,7 @@ export async function iniciar(user, active) {
     history = [];
     log.replaceChildren();
     field.value = "";
-    field.style.height = "auto";
+    field.oninput();
     send.disabled = false;
     state.textContent = "Asistente de IA";
   };
@@ -208,7 +212,7 @@ export async function iniciar(user, active) {
     speech.stop();
     if (crisis.test(q)) {
       field.value = "";
-      field.style.height = "auto";
+      field.oninput();
       message(log, q, true);
       message(log, help);
       speech.read();
@@ -235,7 +239,7 @@ export async function iniciar(user, active) {
     log.append(typing);
     log.scrollTop = log.scrollHeight;
     field.value = "";
-    field.style.height = "auto";
+    field.oninput();
     try {
       let timer;
       const limit = new Promise((_, reject) => {

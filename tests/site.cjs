@@ -631,6 +631,12 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.reload();
     await p.click('[data-view="jardin"]');
     await p.locator('.butterfly').waitFor();
+    await p.evaluate(() => {
+      const butterfly = document.querySelector(".butterfly i");
+      window.flight = butterfly.getAnimations()[0];
+      window.wing = butterfly.getAnimations({subtree:true}).find(a=>a.animationName==="alas");
+      window.flightStart = window.flight.currentTime;
+    });
     await p.click("[data-sell]");
     await p.getByText("🪙 4 fichas").waitFor();
     assert.equal(await p.locator("[data-cell]").count(),12);
@@ -640,11 +646,17 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click("[data-expand]");
     await p.waitForFunction(()=>document.querySelectorAll("[data-cell]").length===16);
     assert.equal(await p.locator('.aula-summary strong').first().innerText(),'0');
+    assert.ok(await p.evaluate(() => {
+      const animations = document.querySelector(".butterfly i").getAnimations({subtree:true});
+      return animations.includes(window.flight) && animations.includes(window.wing)
+        && window.flight.currentTime > window.flightStart;
+    }));
     await p.click("[data-screen]");
     await p.locator('[data-screen][aria-pressed=true]').waitFor();
     await p.click("[data-screen]");
     for(const view of ['retos','ranking'])await p.click('[data-view="'+view+'"]');
     await p.click('#hamb');await p.click('.cv-config');
+    assert.equal(await p.locator(".preferencias select").count(), 0);
     await p.getByLabel("Modo oscuro").check();await p.getByText("Listo",{exact:true}).click();
     await p.click(".cv-avatar-link");await p.locator(".racha").waitFor();
     assert.equal(await p.locator("html.noche").count(),1);
@@ -679,14 +691,21 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.ok(await speaker.evaluate(el=>el.nextElementSibling.matches(".limpiar")));
     await p.evaluate(()=>{
       const start=AudioBufferSourceNode.prototype.start;
+      localStorage["cv-voz-ritmo"]="0.85";
       window.voiceBuffers=[];
       AudioBufferSourceNode.prototype.start=function(...args){
+        window.voiceRate = this.playbackRate.value;
         window.voiceBuffers.push(this.buffer.getChannelData(0).some(x=>Math.abs(x)>.01));
         return start.apply(this,args);
       };
     });
+    await p.fill("#vivi textarea", "a".repeat(899));
+    assert.equal(await p.innerText("#vivi-restantes"), "Queda 1 carácter");
+    await p.fill("#vivi textarea", "");
+    assert.ok(await p.isHidden("#vivi-restantes"));
     await speaker.click();
     await p.waitForFunction(()=>window.voiceBuffers[0]);
+    assert.ok(Math.abs(await p.evaluate(()=>window.voiceRate) - 1.19) < .001);
     await p.locator("#vivi .sugeridas button").first().click();
     await p.locator(".rostro.thinking[data-mood=curiosa]").waitFor();
     await p.locator('.vivi-typing').waitFor();

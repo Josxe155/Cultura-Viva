@@ -129,3 +129,17 @@ body.chat-page {
 .noche #vivi .chat-top .altavoz[aria-pressed=true]{background:#8aebca;color:#103e34}
 .noche #vivi .chat-top .limpiar{background:transparent!important}
 .noche #vivi .chat-top .limpiar:hover{background:#702d36!important}
+
+#vivi .entrada .escribir {
+  padding:7px 8px 7px 16px;border-radius:26px;gap:8px;
+  box-shadow:0 3px 12px #103d3410;transition:box-shadow .2s,border-color .2s;
+}
+#vivi .entrada .escribir:focus-within {
+  border-color:#11946a;box-shadow:0 0 0 3px #20b08538;
+}
+#vivi .escribir textarea {caret-color:#12a174;scrollbar-width:thin}
+#vivi .escribir button[type=submit] {min-height:44px;min-width:44px;justify-content:center;flex:none;margin:0;align-self:flex-end;border-radius:24px}
+#vivi #vivi-restantes {text-align:right;margin:5px 10px 0;font-variant-numeric:tabular-nums}
+#vivi .sugeridas button {min-height:40px}
+#vivi .chat-top button {min-width:40px;min-height:40px}
+#vivi button:not(:disabled):active {transform:scale(.95)}

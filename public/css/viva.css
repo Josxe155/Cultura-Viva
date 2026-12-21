@@ -532,7 +532,6 @@ html.noche {
 .valley .bloom svg{animation:germina .46s ease-out}
 .valley.picked .bloom:after{content:"+1";position:absolute;font:bold 1.5rem Nunito;color:#fff5a8;text-shadow:0 2px 4px #593a10;animation:recoge .95s forwards}
 .valley.rain:after{content:"";pointer-events:none;position:absolute;inset:-35% 0;background:repeating-linear-gradient(105deg,transparent 0 30px,#dcffff 31px 32px,transparent 33px 60px) 0 0/60px 14px space;animation:riega .6s forwards}
-.butterfly{position:absolute;top:12%;left:10%;font-size:1.7rem;animation:vuelo 6s ease-in-out alternate infinite}
 .fireflies{position:absolute;top:45%;left:6%;width:7px;height:7px;background:#fffd93;box-shadow:0 0 14px 5px #fff680,8px 100px 6px 4px #fff680,26px -50px 4px 4px #fff680,16px -15px 8px 2px #fff680;border-radius:50%;animation:glint 1.8s infinite alternate}
 .tools-panel{min-width:0;padding:20px;border:1px solid #79b69466;border-radius:23px;background:#a5d6b21a}
 .tools-panel .utensilios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
@@ -541,7 +540,6 @@ html.noche {
 .tools-panel summary{cursor:pointer;font-weight:800}
 .tools-panel p{font-size:.95rem}
 @keyframes glint{from{opacity:.55;transform:scale(.7)}to{opacity:1;transform:scale(1.15)}}
-@keyframes vuelo{0%{transform:rotate(-20deg)}50%{transform:translate(60px,-20px) rotate(15deg)}100%{transform:translate(110px,8px) rotate(-10deg)}}
 @keyframes germina{0%{transform:scale(.36)}68%{transform:scale(1.13)}}
 @keyframes recoge{to{opacity:0;transform:translateY(-55px)}}
 @keyframes riega{from{transform:translateY(-25%);opacity:.7}to{transform:translateY(25%);opacity:0}}
@@ -699,3 +697,102 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 #siteNav{overscroll-behavior:contain}
 #siteNav a:focus-visible{outline-offset:-3px}
 @media(max-width:500px){.topic-search{gap:8px}.topic-search [role=status]{font-size:.83rem}.topic-controls{margin-top:8px}}
+
+/* El molino comparte las coordenadas del paisaje de 900 × 560. */
+.campo.valley {
+  background: url('/assets/valle.svg') center top / 100% auto no-repeat,
+    radial-gradient(ellipse at 11% 50%,#eaff98 0 2px,transparent 3px) 0 0 / 38px 47px,
+    linear-gradient(#59b37b,#59b37b 55%,#298959);
+  padding: 30% 0 34px;
+  box-shadow: inset 0 -7px #135f4744,0 9px 24px #1f573518;
+}
+.brisa {position:absolute;inset:0 0 auto;aspect-ratio:900/560;pointer-events:none}
+.brisa svg {position:absolute;left:28.22%;top:4.11%;width:20.89%;animation:molino 17s linear infinite}
+@keyframes molino {to{transform:rotate(360deg)}}
+.valley .parcelas {
+  width:min(84%,550px);margin:0;gap:clamp(4px,.6vw,9px);padding:clamp(6px,1vw,12px);
+  background:#744128;transform:perspective(1200px) rotateX(12deg);
+  box-shadow:0 0 0 4px #ffe1a0,0 6px 0 4px #bf733d,0 11px 0 4px #87492b,0 21px 12px #104a365c;
+}
+.valley .parcelas button {
+  aspect-ratio:1.28;
+  background:radial-gradient(ellipse at 15% 65%,#b1663d 0 3%,transparent 4%),
+    radial-gradient(ellipse at 85% 20%,#ffe4ac 0 2%,transparent 3%),
+    radial-gradient(ellipse at 28% 26%,#ebae71,#ca7c4a);
+  transition:transform .16s,box-shadow .16s;
+}
+.valley .parcelas .arada {
+  background:repeating-linear-gradient(166deg,#95522f,#af6940 7px,#80442b 12px,#733d27 14px);
+}
+.valley .parcelas button.eligible {box-shadow:inset 0 0 0 2px #ffdf86,inset 0 -6px #6933164d}
+.valley .parcelas button:focus-visible {outline:3px solid #fff;outline-offset:1px;z-index:2}
+.valley .parcelas button:active {transform:scale(.95)}
+.valley .parcelas svg {bottom:1%;height:119%}
+.valley .parcelas button span {font-size:clamp(.85rem,2vw,1.3rem);color:#fff7ae}
+.butterfly {
+  pointer-events:none;position:absolute;inset:3% 3% 8%;z-index:2;
+  filter:drop-shadow(1px 4px 2px #123a4540);
+}
+.butterfly i {
+  position:absolute;width:clamp(24px,6%,40px);aspect-ratio:1;left:8%;top:18%;
+  animation:vuelo 15s ease-in-out infinite;
+}
+.butterfly i:before,.butterfly i:after {
+  content:"";position:absolute;inset:0 50% 0 0;transform-origin:right;
+  background:radial-gradient(circle at 32% 18%,white 0 5%,transparent 6%),
+    radial-gradient(ellipse at 68% 56%,#94faff,#09bde9 38%,#2176e7 60%,#262669 64%);
+  clip-path:polygon(100% 39%,86% 22%,43% 3%,9% 0,0 16%,8% 42%,37% 57%,14% 68%,20% 88%,48% 98%,80% 87%,100% 64%);
+  animation:alas .21s ease-in-out infinite alternate;
+}
+.butterfly i:after {left:50%;right:0;transform-origin:left;animation-name:ala-derecha}
+@keyframes alas {from{transform:scaleX(.29)}to{transform:scaleX(1)}}
+@keyframes ala-derecha {from{transform:scaleX(-.29) translateX(-100%)}to{transform:scaleX(-1) translateX(-100%)}}
+@keyframes vuelo {
+  0%{left:8%;top:18%;transform:rotate(24deg)}
+  100%{left:8%;top:18%;transform:rotate(384deg)}
+  13%{left:41%;top:6%;transform:rotate(58deg)}
+  26%{left:82%;top:22%;transform:rotate(105deg)}
+  39%{left:91%;top:54%;transform:rotate(165deg)}
+  53%{left:72%;top:70%;transform:rotate(218deg)}
+  67%{left:41%;top:39%;transform:rotate(310deg)}
+  82%{left:3%;top:65%;transform:rotate(245deg)}
+  93%{left:1%;top:33%;transform:rotate(340deg)}
+}
+.tools-panel {background:linear-gradient(155deg,#68ba8621,#55a17c08);padding:clamp(12px,2vw,24px)}
+.tools-panel [role=status] {border-inline-start:4px solid #44ae81;padding:6px 12px;margin:14px 0;line-height:1.45}
+.tools-panel summary {padding:11px 12px;border-radius:13px;background:#469b8221}
+.tools-panel .utensilios button {min-height:50px;box-shadow:0 3px #27715127}
+.tools-panel .utensilios button[aria-pressed=true] {background:#116750;color:white;border-color:#12664e}
+.tienda button:disabled {opacity:.87}
+.garden-bar button {min-height:42px}
+@media(max-width:800px){
+ .valley .parcelas{width:88%;gap:4px;padding:5px}
+ .garden-bar{gap:6px}
+ .garden-bar [data-screen]{margin-inline-start:auto}
+ .tools-panel .utensilios{grid-template-columns:repeat(auto-fit,minmax(min(78px,100%),1fr))}
+ .tools-panel .utensilios button{overflow-wrap:anywhere}
+}
+
+/* Acciones y campos de escritura */
+:is(main,dialog) :is(.btn,.topic-controls button,.aula-nav button,.garden-bar button,.utensilios button,.tienda button) {
+  transition:box-shadow .18s,transform .18s,background-color .18s;
+  touch-action:manipulation;
+}
+:is(main,dialog) :is(.btn,.topic-controls button,.aula-nav button) {min-height:44px}
+@media(hover:hover){
+ :is(main,dialog) :is(.btn,.topic-controls button,.garden-bar button,.utensilios button):not(:disabled):hover {
+   transform:translateY(-2px);box-shadow:0 5px 12px #174b3926;
+ }
+}
+:is(main,dialog) :is(.btn,.topic-controls button,.aula-nav button,.garden-bar button,.utensilios button,.tienda button):not(:disabled):active {transform:scale(.97)}
+:is(main,dialog) :is(button,.btn,summary):focus-visible {outline:3px solid #118460;outline-offset:3px}
+.noche :is(main,dialog) :is(button,.btn,summary):focus-visible {outline-color:#78e3bc}
+:is(main,dialog) :is(form,.respuesta-viva) :is(textarea,input:not([type]),input[type=text],input[type=email],input[type=url]):not(#vivi textarea) {
+  min-height:46px;min-width:0;max-width:100%;padding:12px 15px;
+  line-height:1.5;font-size:1rem;border:1px solid #87ab9f;border-radius:15px;
+  box-shadow:inset 0 2px 4px #18423408;caret-color:#13a16e;
+}
+:is(main,dialog) :is(form,.respuesta-viva) textarea:not(#vivi textarea) {min-height:116px;resize:vertical}
+:is(main,dialog) :is(form,.respuesta-viva) :is(input,textarea,select):not(#vivi textarea):focus-visible {
+  outline:2px solid #109064;outline-offset:1px;box-shadow:0 0 0 6px #2cae851e;
+}

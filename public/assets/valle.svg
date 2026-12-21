@@ -1,10 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" preserveAspectRatio="xMidYMin slice">
  <defs>
   <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#84ddef"/><stop offset=".4" stop-color="#ffefd0"/></linearGradient>
-  <linearGradient id="lawn" x2="0" y2="1"><stop stop-color="#c9e771"/><stop offset="1" stop-color="#54b17a"/></linearGradient>
+  <linearGradient id="lawn" x2="0" y2="1"><stop stop-color="#c9e771"/><stop offset="1" stop-color="#59b37b"/></linearGradient>
   <g id="tree"><path d="M-7 0L-4-74H4L7 0" fill="#875231"/><ellipse cy="-84" rx="35" ry="62" fill="#208565"/><ellipse cx="-9" cy="-96" rx="26" ry="47" fill="#48ad68"/><ellipse cx="-16" cy="-114" rx="10" ry="18" fill="#99d956"/></g>
   <pattern id="petals" width="93" height="95" patternUnits="userSpaceOnUse"><path d="M13 15l4 9 6-13M72 67l5 6 3-9" fill="none" stroke="#307947" opacity=".4" stroke-width="3"/><path d="M27 72v10m-5-5h10" stroke="#fffbd5" stroke-width="5" stroke-linecap="round"/><circle cx="27" cy="77" r="2.5" fill="#ffba39"/></pattern>
- </defs>
+ <pattern id="fence" width="34" height="60" patternUnits="userSpaceOnUse">
+ <path fill="#bd7849" d="M0 19h34v9H0zm0 22h34v8H0z"/>
+ <path fill="#ffe2a2" stroke="#b77443" stroke-width="2" d="M8 57V12l9-9 9 9v45z"/>
+ <path fill="#fff2c7" d="M9 55V13l8-8v50z"/>
+ <path stroke="#b67340" stroke-width="4" stroke-linecap="round" d="M17 22v1m0 19v1"/>
+ </pattern></defs>
  <path fill="url(#sky)" d="M0 0H900V560H0z"/>
  <circle cx="586" cy="68" r="49" fill="#fff4b6" opacity=".6"/><circle cx="586" cy="68" r="35" fill="#ffdf69"/>
  <g fill="#fff" opacity=".8"><path d="M261 61q5-19 23-15c10-37 64-34 66 1q30-4 32 14zM657 88q5-24 27-18c9-28 54-28 57 2q19 1 21 16z"/></g>
@@ -15,4 +20,12 @@
  <path d="M0 225Q420 128 900 227V560H0" fill="url(#petals)"/>
  <use href="#tree" x="99" y="208"/><use href="#tree" x="241" y="219"/><use href="#tree" x="185" y="249"/>
  <use href="#tree" x="778" y="211"/><use href="#tree" x="668" y="224"/><use href="#tree" x="714" y="257"/>
+<path d="M0 240H900V299H0z" fill="url(#fence)"/>
+ <g transform="translate(348 117)">
+ <ellipse cx="0" cy="106" rx="70" ry="12" fill="#266437" opacity=".35"/>
+ <path fill="#fff3ce" d="M-31 0h62l17 106h-96z"/><path fill="#f6c58d" d="M14 0h17l17 106H22z"/>
+ <path fill="#ca553d" d="M-45 6L0-38 45 6z"/><path fill="#f88554" d="M-45 6L0-38 8 6z"/>
+ <path fill="#734638" d="M-13 106V82a13 13 0 0 1 26 0v24z"/>
+ <circle cy="46" r="11" fill="#48818e" stroke="#d39e62" stroke-width="5"/>
+ </g>
 </svg>

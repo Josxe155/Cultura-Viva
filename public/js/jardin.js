@@ -52,13 +52,13 @@ export async function garden(panel, state, user, buy) {
     panel.querySelector("button").onclick = () => buy("terreno");
     return;
   }
-  panel.innerHTML =
+  if (!panel.querySelector(".valley")) panel.innerHTML =
     '<h2 tabindex="-1">Mi jardín</h2><p role="status">Abriendo tu terreno…</p>';
   let cells;
   try {
     cells = (await leer(user, "jardin")) || {};
   } catch {
-    panel.lastChild.textContent =
+    panel.querySelector("[role=status]").textContent =
       "No se pudo leer tu jardín. Vuelve a abrir la pestaña para reintentar.";
     return;
   }
@@ -117,7 +117,8 @@ export async function garden(panel, state, user, buy) {
       ...Object.keys(tools),
       ...owns.filter((k) => k !== "terreno" && k !== "azada"),
     ];
-    panel.innerHTML = `<div class="garden-head"><div><h2 tabindex="-1">${level}</h2><p>${hint}</p></div>
+    const preview = document.createElement("template");
+    preview.innerHTML = `<div class="garden-head"><div><h2 tabindex="-1">${level}</h2><p>${hint}</p></div>
       <strong>🧺 ${total} ${total === 1 ? "cosecha" : "cosechas"}${goal ? `<progress aria-label="Progreso de cosechas" value="${total}" max="${goal}"></progress>` : ""}</strong></div>
     <div class="garden-bar">
       <span>🧺 ${stock} en cesta</span><span>🪙 ${balance(cells)} fichas</span>
@@ -126,7 +127,8 @@ export async function garden(panel, state, user, buy) {
       <button data-screen aria-pressed="${wasFull}">${wasFull ? "Salir de pantalla completa" : "⛶ Pantalla completa"}</button>
     </div>
     <div class="garden-layout"><div class="campo valley ${effect}">
-      ${total >= 2 ? '<span class="butterfly" aria-hidden="true">🦋</span>' : ""}
+      <div class="brisa" aria-hidden="true"><svg viewBox="-94 -94 188 188">${[0,90,180,270].map(angle=>`<g transform="rotate(${angle})"><path fill="#fff8df" stroke="#8c5334" stroke-width="4" d="M0 0V-87h24l-6 56H0"/><path stroke="#cc9057" stroke-width="3" d="M0-70h22M0-51h20"/></g>`).join("")}<circle r="12" fill="#e7a753" stroke="#78472c" stroke-width="5"/></svg></div>
+      ${total >= 2 ? '<div class="butterfly" aria-hidden="true"><i></i></div>' : ""}
       ${total >= 10 ? '<div class="fireflies" aria-hidden="true"></div>' : ""}
       <div class="parcelas">${Array.from({ length: 12 + size * 4 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""} ${i === changed ? "bloom" : ""}" aria-label="Parcela ${i + 1}, ${nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}${ready.includes(cells[i]) ? '<span aria-hidden="true">✦</span>' : ""}</button>`).join("")}</div></div>
     <div class="tools-panel"><h3>Herramientas</h3>
@@ -144,6 +146,36 @@ export async function garden(panel, state, user, buy) {
          `<button data-buy="${k}" ${owns.includes(k) || state.saldo < precios[k] || (!owns.includes("azada") && k !== "azada") ? "disabled" : ""}>${art(k)}<b>${nombres[k]}</b><span>${owns.includes(k) ? "En tu jardín" : cost(k)}</span></button>`,
      )
      .join("")}</div>`;
+    const stage = panel.querySelector(".valley");
+    const next = preview.content;
+    if (!stage) {
+      panel.replaceChildren(next);
+    } else {
+      // Conserva el paisaje, el vuelo y los cultivos que no cambiaron.
+      for (const selector of [".garden-head", ".garden-bar", ".tools-panel", ".tienda"]) {
+        panel.querySelector(selector).replaceWith(next.querySelector(selector));
+      }
+      for (const selector of [".butterfly", ".fireflies"]) {
+        const visitor = next.querySelector(selector);
+        if (!visitor) stage.querySelector(selector)?.remove();
+        else if (!stage.querySelector(selector)) stage.append(visitor);
+      }
+      const plot = stage.querySelector(".parcelas");
+      const tiles = next.querySelectorAll("[data-cell]");
+      for (const tile of tiles) {
+        const old = plot.children[Number(tile.dataset.cell)];
+        if (!old) plot.append(tile);
+        else if (old.getAttribute("aria-label") !== tile.getAttribute("aria-label") || tile.classList.contains("bloom"))
+          old.replaceWith(tile);
+        else old.classList.remove("bloom");
+      }
+      while (plot.children.length > tiles.length) plot.lastElementChild.remove();
+      stage.className = "campo valley";
+      if (effect) {
+        void stage.offsetWidth;
+        stage.classList.add(effect);
+      }
+    }
     panel.scrollTop = position;
     const screen = panel.querySelector("[data-screen]");
     const screenLabel = () => {
@@ -214,10 +246,21 @@ export async function garden(panel, state, user, buy) {
         ? "Elige un surco para colocar tu compra."
         : "Primero necesitas una azada.");
     status.textContent = note || tip();
+    function highlight() {
+      for (const tile of panel.querySelectorAll("[data-cell]")) {
+        const crop = cells[tile.dataset.cell];
+        const eligible = tool === "surco" ? !crop : tool === "agua" ? !!water[crop]
+          : tool === "cosecha" ? ready.includes(crop) : tool === "quitar" ? !!crop
+          : !!tool && crop === "surco";
+        tile.classList.toggle("eligible", eligible);
+      }
+    }
+    highlight();
     panel.querySelectorAll("[data-tool]").forEach(
       (b) =>
         (b.onclick = () => {
           tool = b.dataset.tool;
+          highlight();
           for (const btn of panel.querySelectorAll("[data-tool]"))
             btn.setAttribute("aria-pressed", btn === b);
           status.textContent = tip();
@@ -225,6 +268,8 @@ export async function garden(panel, state, user, buy) {
     );
     async function apply(update, i, fx) {
       iniciarAudio();
+      const focused = document.activeElement;
+      const action = ["sell", "expand", "rain"].find(k => focused?.hasAttribute("data-" + k));
       panel.inert = true;
       try {
         const result = await cambiar(user, "jardin", (current) =>
@@ -244,13 +289,17 @@ export async function garden(panel, state, user, buy) {
           );
         draw(
           result.committed ? "" : "La parcela cambió. Comprueba tu jardín.",
-          i,
-          fx,
+          result.committed ? i : -1,
+          result.committed ? fx : "",
         );
       } catch {
         status.textContent = "No se guardó el cambio. Revisa tu conexión.";
       } finally {
         panel.inert = false;
+        const target = i >= 0 ? panel.querySelector('[data-cell="' + i + '"]')
+          : action && panel.querySelector("[data-" + action + "]");
+        if (target && !target.disabled && document.activeElement === document.body)
+          target.focus({ preventScroll: true });
       }
     }
     const rain = panel.querySelector("[data-rain]");
@@ -286,7 +335,12 @@ export async function garden(panel, state, user, buy) {
           else if (old === "surco" && (tool === "brote" || owns.includes(tool)))
             next = tool;
           if (next === undefined) {
-            status.textContent = tip();
+            status.textContent = !old ? "Prepara esta parcela con la azada."
+              : old === "surco" ? "La tierra está lista. Elige una semilla o una planta."
+              : ready.includes(old) ? "¡Ya maduró! Selecciona Cosechar."
+              : old === "fuente" ? "Usa Retirar si quieres mover la fuente."
+              : old === "regado" ? "Riega una vez más para que florezca."
+              : "Elige Agua para regar el brote.";
             return;
           }
           const harvest = tool === "cosecha";
