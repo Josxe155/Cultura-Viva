@@ -1,7 +1,7 @@
 const sprite = "/assets/icons.svg?v=menu-editor1";
 const routeIcons = {
   "/": "home",
-  "/vivi": "sparkles",
+  "/vivi": "vivi",
   "/bienestar": "heart-pulse",
   "/valores": "heart-handshake",
   "/estilo": "sparkles",
@@ -24,6 +24,13 @@ const routeIcons = {
 };
 
 export function makeIcon(name, className = "icon-svg") {
+  if (name === "vivi") {
+    const logo = document.createElement("img");
+    logo.src = "/assets/vivi.svg";
+    logo.alt = "";
+    logo.className = className;
+    return logo;
+  }
   const namespace = "http://www.w3.org/2000/svg";
   const icon = document.createElementNS(namespace, "svg");
   icon.classList.add(className);

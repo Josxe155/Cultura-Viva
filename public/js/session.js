@@ -25,7 +25,7 @@ export function watchSession(reset, ready) {
   const links = document.createElement("div");
   links.className = "quick-links";
   links.innerHTML =
-    '<a href="/">Inicio</a><a href="/aula">Aula</a><a href="/recursos">Recursos</a><a href="/vivi">Vivi</a>';
+    '<a href="/">Inicio</a><a href="/aula">Aula</a><a href="/recursos">Recursos</a><a href="/vivi"><img src="/assets/vivi.svg" alt="" width="28" height="28">Vivi</a>';
   const account = document.createElement("div");
   account.className = "nav-auth";
   header.querySelector(".header-actions")?.remove();

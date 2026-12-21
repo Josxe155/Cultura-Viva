@@ -216,6 +216,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
               (f === "pagina.html" ? "?slug=test" : ""),
           );
           if (f === "aula.html") await p.locator(".aula-summary .moneda").waitFor();
+          if (f === "vivi.html") await p.locator("#vivi .avatar-vivi").waitFor();
           await p.evaluate(async () => {
             await Promise.all([...document.images].map((img) => {
               img.loading = "eager";
@@ -603,8 +604,14 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(await p.locator("html.noche").count(),0);
     await p.goto('https://localhost/bienestar');
     assert.equal(await p.locator('#vivi').count(),0);
-    await p.locator('#chat-vivi a').click();
+    assert.equal(await p.locator('main a[href="/vivi"], #chat-vivi').count(),0);
+    await p.locator('#hamb').click();
+    await p.locator('#siteNav a[href="/vivi"] img[src="/assets/vivi.svg"]').waitFor();
+    await p.locator('#siteNav a[href^="/estilo"] use[href$="#sparkles"]').waitFor();
+    await p.locator('#siteNav a[href="/vivi"]').click();
     await p.waitForURL('https://localhost/vivi');
+    await p.locator('#vivi img.avatar-vivi[src="/assets/vivi.svg"]').waitFor();
+    assert.equal(await p.locator('.quick-links a[href="/vivi"] img[src="/assets/vivi.svg"]').count(),1);
     await p.locator('#hamb').click();
     await p.locator('#siteNav a[href="/vivi"]').waitFor();
     await p.locator('#hamb').click();

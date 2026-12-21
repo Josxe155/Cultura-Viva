@@ -946,3 +946,7 @@ body#inicio:focus { outline: none; }
 }
 #registryFilters :is(input, select):focus-visible { outline: 2px solid #16644a; }
 .dashboard-totals button:first-child svg { filter: brightness(0) invert(1); }
+
+.quick-links a[href="/vivi"]{display:inline-flex;align-items:center;gap:6px}
+#siteNav a[href="/vivi"] .nav-icon-tile{background:transparent;border:0}
+#siteNav a[href="/vivi"] .nav-icon{width:31px;height:31px}

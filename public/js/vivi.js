@@ -55,12 +55,7 @@ export async function iniciar(user, active) {
   const root = document.querySelector("#vivi");
   root.innerHTML = `
     <div class="chat-top">
-      <svg class="avatar-vivi" viewBox="0 0 56 56" aria-hidden="true">
-        <circle cx="28" cy="28" r="28" fill="#a5f1e3"/>
-        <path d="M28 23Q29 8 43 9Q41 20 28 21Q15 21 14 12Q24 10 28 23" fill="#087650"/>
-        <path d="M12 34Q12 20 28 20T44 34Q44 46 28 46Q24 46 21 45L14 48L15 41Q12 38 12 34" fill="#fff"/>
-        <path d="M22 31v2m12-2v2m-9 4q3 4 6 0" stroke="#104638" stroke-width="2.7" stroke-linecap="round" fill="none"/>
-      </svg>
+      <img class="avatar-vivi" src="/assets/vivi.svg" alt="">
       <div><h1>Vivi</h1><p class="estado" role="status">Asistente de IA</p></div>
       <a href="/bienestar#ayuda" class="chat-help">Ayuda</a>
       <button class="limpiar" type="button" title="Borrar conversación" aria-label="Borrar conversación">

@@ -53,7 +53,7 @@ Ganas cinco Puntos Viva al resolver un ejercicio nuevo. El primer acierto de cad
 
 ### 💚 Vivi y bienestar
 
-Abre el [chat de Vivi](https://cultura-viva-ec.web.app/vivi) desde el menú principal o desde [Valora tu vida](https://cultura-viva-ec.web.app/bienestar). El enlace **Ayuda** del chat te lleva a los recursos de apoyo humano.
+Abre el [chat de Vivi](https://cultura-viva-ec.web.app/vivi) desde el menú principal o la barra superior de escritorio. El enlace **Ayuda** del chat te lleva a los recursos de apoyo humano.
 
 Vivi conversa directamente desde el navegador sin un proceso propio. El permiso se guarda una vez por cuenta y se puede retirar desde **Configuración → Retirar permiso de Vivi**. Al enviar un mensaje con el permiso activo, se envían la pregunta y hasta seis mensajes anteriores a Groq. Si falla, el navegador intenta la misma consulta con OpenRouter. El chat se mantiene en memoria. Los servicios externos pueden conservar las consultas según sus políticas.
 
