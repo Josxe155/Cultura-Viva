@@ -179,6 +179,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByLabel("Carrera", { exact: true }).selectOption("Informática");
     await p.getByText("Guardar carrera").click();
     await p.locator(".profile-role").getByText(/Bachillerato · Informática/).waitFor();
+    await p.goto("https://localhost/aula");
+    await p.waitForSelector("[data-subject]");
+    assert.equal(await p.locator("[data-subject]").count(), 16);
+    assert.equal(await p.locator("#aulaCourse").count(), 0);
     await p.evaluate(() => localStorage.removeItem("registroEscolar/test"));
     await p.evaluate(() => {
       for (const key of Object.keys(localStorage)) {
@@ -187,6 +191,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       localStorage["registroEscolar/test"] = JSON.stringify({rol:"estudiante",estado:"activo",curso:"Octavo",nombreCuenta:"María Andrade",correo:"first@example.org"});
       localStorage["registroEscolar/profesor"] = JSON.stringify({rol:"docente",estado:"pendiente",funcion:"Matemáticas",nombreCuenta:"Luis Torres",correo:"luis@example.org"});
     });
+    await p.goto("https://localhost/aula");
+    await p.waitForSelector("[data-subject]");
+    assert.equal(await p.locator("[data-subject]").count(), 7);
+    assert.equal(await p.locator("#aulaCourse").count(), 0);
     await p.goto("https://localhost/admin");
     const total = p.locator("#accountTotals strong").first();
     await p.getByText(/Una cuenta por registro escolar/).waitFor();
@@ -304,7 +312,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       { rol: "estudiante" },
     );
     assert.equal(await p.evaluate(() => JSON.parse(localStorage["registroEscolar/another"]).especialidad), "Informática");
-    const { subjects: catalog } = await import("../public/js/aula-catalogo.mjs");
+    const { subjects: catalog, questionsForCourse } = await import("../public/js/aula-catalogo.mjs");
     const exercises = new Map(catalog.flatMap((subject) => subject[4]).map((item) => [item[0], item]));
     const exerciseId = () => p.locator(".aula-exercise").getAttribute("data-exercise");
     async function answerExercise(right = true) {
@@ -344,6 +352,21 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.match(await p.locator(".aula-subject-label").innerText(), /Intermedio/);
     assert.equal(firstRound.includes(await exerciseId()), false);
     await p.goto("https://localhost/aula?guest");
+    const basic = ["matematicas", "ingles", "lengua", "naturales", "sociales", "arte", "fisica-ed"];
+    const allSubjects = catalog.map(([id]) => id);
+    assert.equal(allSubjects.length, 16);
+    for (const course of ["octavo", "noveno", "decimo", "primero-bgu", "segundo-bgu", "tercero-bgu", "octavo"]) {
+      await p.selectOption("#aulaCourse", course);
+      const ids = await p.locator("[data-subject]").evaluateAll(nodes => nodes.map(n => n.dataset.subject));
+      assert.deepEqual(ids, course.endsWith("-bgu") ? allSubjects : basic);
+      const bank = catalog.flatMap(subject => {
+        const questions = questionsForCourse(subject, course);
+        assert.equal(questions.length > 0, ids.includes(subject[0]));
+        return questions;
+      });
+      assert.equal(new Set(bank.map(([id]) => id)).size, bank.length);
+      assert.ok((await p.locator(".aula-summary > div:nth-child(3) strong").innerText()).endsWith(" / " + bank.length));
+    }
     await p.getByRole("button", { name: /Inglés/ }).click();
     const previousExercise = await exerciseId();
     await p.getByRole("button", { name: "Nueva ronda" }).click();

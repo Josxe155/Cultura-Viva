@@ -13,6 +13,7 @@ import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
   questionsForCourse,
   subjects,
+  subjectsForCourse,
   titleBadge,
   titles,
 } from "/js/aula-catalogo.mjs?v=cursos1";
@@ -130,7 +131,7 @@ export async function renderAula(root, user, active, registeredCourse) {
     new Set(available ? state.resueltos : practice);
 
   const bank = () =>
-    subjects.flatMap((subject) => questionsForCourse(subject, course.id));
+    subjectsForCourse(course.id).flatMap((subject) => questionsForCourse(subject, course.id));
   const progress = () => {
     const completed = new Set(state.resueltos);
     const all = bank();
@@ -222,15 +223,15 @@ export async function renderAula(root, user, active, registeredCourse) {
       panel.innerHTML = `<h2 tabindex="-1">Elige una asignatura</h2>
         <p>Practica en rondas de hasta tres ejercicios. Al acertar tres ejercicios distintos de un nivel, pasas al siguiente.</p>
         <div class="aula-subjects">
-        ${subjects
-          .map((subject, index) => {
+        ${subjectsForCourse(course.id)
+          .map((subject) => {
             const [id, name, , color] = subject;
             const questions = questionsForCourse(subject, course.id);
             const completed = questions.filter(([key]) =>
               completedIds.has(key),
             ).length;
             return `<button type="button" data-subject="${id}" style="--accent:${color}">
-            <span>${subjectIcon(index)}</span><strong>${name}</strong>
+            <span>${subjectIcon(subjects.indexOf(subject))}</span><strong>${name}</strong>
             <small>${difficulty[roundLevel(questions, completedIds)]} · ${completed} de ${questions.length} completados</small>
             ${id === "matematicas" ? `<small>${course.math}</small>` : ""}
             <progress aria-label="Progreso en ${name}" value="${completed}" max="${questions.length}"></progress>
@@ -579,7 +580,8 @@ export async function renderAula(root, user, active, registeredCourse) {
     if ("view" in data) view = data.view;
     else if ("step" in data) number += Number(data.step);
     else if ("subject" in data) {
-      selected = subjects.find(([id]) => id === data.subject);
+      selected = subjectsForCourse(course.id).find(([id]) => id === data.subject);
+      if (!selected) return;
       startRound();
     } else if ("newRound" in data) {
       startRound();

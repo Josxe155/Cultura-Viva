@@ -16,7 +16,7 @@
 | Sección | Qué puedes hacer |
 | --- | --- |
 | 🌎 [Temas](https://cultura-viva-ec.web.app/#temas) | Explora 13 temas con guías prácticas y una biblioteca docente independiente. Filtra contenidos sobre escuela, cultura, ambiente y prevención. Hay videos de YouTube y los temas se marcan al abrirlos con una cuenta. |
-| 🎯 [Aula de práctica](https://cultura-viva-ec.web.app/aula) | Practica con 787 ejercicios distribuidos en 16 asignaturas y seis cursos, gana Puntos Viva y desbloquea títulos. |
+| 🎯 [Aula de práctica](https://cultura-viva-ec.web.app/aula) | De octavo a décimo practica siete asignaturas. En bachillerato accede a las 16 con cualquier carrera. Gana Puntos Viva y desbloquea títulos. |
 | 💬 [Compromisos](https://cultura-viva-ec.web.app/compromiso) | Publica una acción durante siete días. Revisa el texto, tu nombre y tu foto de perfil antes de publicar. Las entradas privadas antiguas no se convierten en publicaciones. |
 | 🧑‍🏫 [Aportes de docentes](public/aportes.html) | Comparte imágenes, textos, videos por enlace y otros recursos. Cada aporte pasa por revisión antes de publicarse con su autor. |
 | 🛠️ [Administración](https://cultura-viva-ec.web.app/admin) | Consulta las cuentas registradas, busca por correo, filtra solicitudes y revisa los aportes pendientes. |

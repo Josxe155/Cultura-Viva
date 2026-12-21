@@ -202,9 +202,35 @@ subjects.forEach(([id, , , , questions], index) => {
 });
 
 
+const basicIds = new Set([
+  "matematicas", "ingles", "lengua", "naturales", "sociales", "arte", "fisica-ed",
+]);
+const basicSubjects = subjects.filter(([id]) => basicIds.has(id));
+const basicCourses = schoolCourses.filter(({ id }) => !id.endsWith("-bgu"));
+const highSchool = schoolCourses.filter(({ id }) => id.endsWith("-bgu"));
+
+export function subjectsForCourse(course) {
+  if (basicCourses.some(({ id }) => id === course)) return basicSubjects;
+  return highSchool.some(({ id }) => id === course) ? subjects : [];
+}
+
+export function questionsForCourse(subject, course) {
+  if (!subjectsForCourse(course).includes(subject)) return [];
+  const bank = courseBank(subject, course);
+  if (basicIds.has(subject[0])) return bank;
+
+  // Reutiliza como repaso las actividades de las materias trasladadas a
+  // bachillerato. Conserva sus identificadores y evita acreditar duplicados.
+  const year = highSchool.findIndex(({ id }) => id === course);
+  const previous = basicCourses[year];
+  if (!previous) return bank;
+  const ids = new Set(bank.map(([id]) => id));
+  return bank.concat(courseBank(subject, previous.id).filter(([id]) => !ids.has(id)));
+}
+
 // General-bank questions stay eligible for credit and are reused as supporting
 // practice, with later courses starting further into the difficulty sequence.
-export function questionsForCourse(subject, course) {
+function courseBank(subject, course) {
   const [id, , , , questions] = subject;
   const index = schoolCourses.findIndex(({ id }) => id === course);
   const own = questions.filter((item) => item[6] === course || item[6] === "taller");
