@@ -87,6 +87,43 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     const assert = require("node:assert/strict");
     const verification = fs.readFileSync("public/index.html","utf8").match(/<meta name="google-site-verification" content="([^"]+)"/g);
     assert.equal(verification?.length,1);
+    // Comprueba también las páginas tal como llegan, antes de ejecutar JavaScript.
+    const origin = "https://cultura-viva-ec.web.app";
+    const sitemap = fs.readFileSync("public/sitemap.xml","utf8");
+    const robots = fs.readFileSync("public/robots.txt","utf8");
+    assert.ok(robots.split(/\r?\n/).includes("Sitemap: " + origin + "/sitemap.xml"));
+    const html = Object.fromEntries(fs.readdirSync("public")
+      .filter(file => file.endsWith(".html") && !["admin.html","edicion.html","pagina.html"].includes(file))
+      .map(file => [file === "index.html" ? "/" : "/" + file.slice(0,-5), fs.readFileSync("public/"+file,"utf8")]));
+    const audit = await p.evaluate(({html,sitemap}) => {
+      const parser = new DOMParser();
+      const xml = parser.parseFromString(sitemap,"application/xml");
+      const locations = [...xml.querySelectorAll("url > loc")].map(loc=>loc.textContent);
+      const pages = Object.entries(html).map(([path,source])=>{
+        const doc = parser.parseFromString(source,"text/html");
+        return {
+          path, title:doc.title, headings:doc.querySelectorAll("h1").length,
+          description:doc.querySelector('meta[name="description"]')?.content,
+          blocked:[...doc.querySelectorAll('meta[name="robots"],meta[name="googlebot"]')]
+            .some(meta=>/noindex|none/i.test(meta.content)),
+          links:[...doc.querySelectorAll("a[href]")].map(a=>a.getAttribute("href"))
+            .filter(href=>href.startsWith("/")).map(href=>href.split(/[?#]/)[0])
+        };
+      });
+      return {locations,pages};
+    },{html,sitemap});
+    assert.deepEqual(audit.locations.sort(),Object.keys(html).map(path=>origin+path).sort());
+    const reachable = new Set(["/"]);
+    for (const page of audit.pages) {
+      assert.ok(page.title.includes("Cultura Viva") && page.description?.trim(),page.path);
+      assert.equal(page.headings,1,page.path);
+      assert.equal(page.blocked,false,page.path);
+      for (const link of page.links) assert.ok(Object.hasOwn(html,link),page.path+" → "+link);
+    }
+    for (const path of reachable)
+      for (const link of audit.pages.find(page=>page.path===path).links) reachable.add(link);
+    assert.equal(reachable.size,audit.pages.length);
+    assert.equal(new Set(audit.pages.map(page=>page.title)).size,audit.pages.length);
     const metrics = () => p.evaluate(() => {
       const layer = document.querySelector('iframe[title="Estadísticas"]').contentWindow.dataLayer;
       return layer.filter(entry => entry[0] === "event").map(entry => [entry[1], entry[2]]);

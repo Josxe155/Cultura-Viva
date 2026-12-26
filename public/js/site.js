@@ -8,13 +8,13 @@ const nav = document.querySelector("#siteNav");
 const hamburger = document.querySelector("#hamb");
 const academicLinks = [
   ["Vivi", "/vivi"],
-  ["Bienestar y autoestima", "/bienestar.html"],
-  ["Estilo personal", "/estilo.html"],
-  ["Invierno", "/invierno.html"],
-  ["Prevención adolescente", "/embarazo.html"],
-  ["Navidad", "/navidad.html"],
-  ["Pirotecnia", "/pirotecnia.html"],
-  ["Áreas públicas", "/areas.html"],
+  ["Bienestar y autoestima", "/bienestar"],
+  ["Estilo personal", "/estilo"],
+  ["Invierno", "/invierno"],
+  ["Prevención adolescente", "/embarazo"],
+  ["Navidad", "/navidad"],
+  ["Pirotecnia", "/pirotecnia"],
+  ["Áreas públicas", "/areas"],
 ];
 academicLinks.forEach(([label, href]) => {
   if (nav && !nav.querySelector(`a[href="${href}"]`)) {

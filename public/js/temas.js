@@ -158,7 +158,7 @@ export function setupTopics(user = null, active = () => true) {
   const link = document.querySelector(".hero .btn");
   if (
     link?.textContent.trim() === "Explorar la página →" &&
-    link.pathname === "/valores.html"
+    link.pathname === "/valores"
   ) {
     link.href = "#temas";
     link.textContent = "Explorar los temas →";
