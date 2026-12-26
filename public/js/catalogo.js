@@ -126,8 +126,34 @@ async function menu(nav, admin, active) {
     }
   }
   decorateNavigation(nav);
+  if (document.querySelector("[data-managed-page]")) {
+    const slug = new URLSearchParams(location.search).get("slug");
+    for (const link of nav?.querySelectorAll('a[href^="/pagina?"]') || []) {
+      if (new URL(link.href).searchParams.get("slug") === slug)
+        link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+  }
   return added;
 }
+function categoryMessage(main, retry = false) {
+  main.replaceChildren();
+  const panel = node("section", main, "", "wrap cv-feed");
+  const card = node("div", panel, "", "cv-publication");
+  const title = retry ? "No se pudo cargar la categoría" : "Categoría no disponible";
+  document.title = title + " | Cultura Viva";
+  node("h1", card, title);
+  node("p", card, retry
+    ? "Comprueba tu conexión y vuelve a intentarlo."
+    : "Revisa el enlace o elige otro tema de Cultura Viva.");
+  if (retry) {
+    const button = node("button", card, "Reintentar", "btn");
+    button.type = "button";
+    button.onclick = () => location.reload();
+  }
+  node("a", retry ? node("p", card) : card, "Explorar los temas", retry ? "" : "btn").href = "/#temas";
+}
+
 async function publications(main, admin, active) {
   let key = main.dataset.topic;
   if (main.hasAttribute("data-managed-page")) {
@@ -138,7 +164,7 @@ async function publications(main, admin, active) {
       (await getDoc(doc(db, "paginas", slug)));
     if (!active()) return;
     if (!page || !page.exists()) {
-      heading.textContent = "Categoría no disponible.";
+      categoryMessage(main);
       return;
     }
     const data = page.data();
@@ -175,8 +201,10 @@ export async function loadCatalog(nav, admin, active) {
       await publications(main, admin, active);
     } catch {
       if (active()) {
-        if (main.hasAttribute("data-managed-page") && !main.querySelector("h1"))
-          main.replaceChildren();
+        if (main.hasAttribute("data-managed-page") && !main.querySelector("h1")) {
+          categoryMessage(main, true);
+          return added;
+        }
         node(
           "p",
           main,

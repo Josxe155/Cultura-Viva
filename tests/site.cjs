@@ -616,11 +616,16 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByText("Material adicional").waitFor();
     await p.locator('main iframe[src*="abcdefghijk"]').waitFor({state:"attached"});
     assert.equal(await p.textContent("main h1"), "Mi página");
+    await p.locator('#siteNav a[href="/pagina?slug=mi-pagina"][aria-current="page"]').waitFor({state:"attached"});
     await p.waitForFunction(() =>
       document
         .querySelector("main img")
         ?.currentSrc.startsWith("data:image/webp"),
     );
+    await p.goto("https://localhost/pagina?slug=no-existe");
+    await p.getByRole("heading",{name:"Categoría no disponible"}).waitFor();
+    await p.locator('main a[href="/#temas"]').click();
+    await p.waitForURL("https://localhost/#temas");
     await p.goto("https://localhost/");
     assert.equal(await p.locator("#chatLaunch,#chatPanel").count(), 0);
     await p.locator(".site-card").getByText("Mi página").waitFor();
