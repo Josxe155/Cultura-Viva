@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin$
+Disallow: /edicion$
+
+Sitemap: https://cultura-viva-ec.web.app/sitemap.xml
