@@ -101,13 +101,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByRole("button", { name: "Continuar", exact: true }).click();
     const levels = ["Octavo", "Noveno", "Décimo", "Primero de Bachillerato",
       "Segundo de Bachillerato", "Tercero de Bachillerato"];
-    assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso", ...levels]);
-    await p.getByLabel("Curso", { exact: true }).selectOption("Noveno");
-    await p.getByLabel("Paralelo").selectOption("B");
+    assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso y paralelo", ...levels.flatMap(level => ["A","B","C"].map(letter => level+" "+letter))]);
+    await p.getByLabel("Curso y paralelo").selectOption("Noveno B");
     assert.equal(await p.getByLabel("Carrera de bachillerato", { exact: true }).isVisible(), false);
-    await p.getByLabel("Curso", { exact: true }).selectOption("Primero de Bachillerato");
-    assert.ok(await p.getByLabel("Paralelo").isVisible());
-    await p.getByLabel("Paralelo").selectOption("C");
+    await p.getByLabel("Curso y paralelo").selectOption("Primero de Bachillerato C");
     assert.equal(await p.getByLabel("Carrera de bachillerato", { exact: true }).locator("option").count(), 6);
     await p.getByLabel("Carrera de bachillerato", { exact: true }).selectOption("Química");
     await p.getByRole("button", { name: "Entrar a Cultura Viva" }).click();
@@ -122,6 +119,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(entry.rol, "estudiante");
     assert.equal((await metrics()).filter(([name])=>name==="page_view").length,0);
     await p.click(".cv-avatar-link");
+    assert.equal(await p.innerText(".profile-role strong"), "Primero de Bachillerato C");
     await recorded("abrir_perfil");
     await p.click(".cv-dismiss");
     await p.click(".cv-avatar-link");
@@ -145,6 +143,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.evaluate(() => {
       sessionStorage.removeItem("cv-registro-entrada");
       localStorage.setItem("cv-registro-entrada-completa", "1");
+      localStorage["registroEscolar/test"] = JSON.stringify({rol:"estudiante", estado:"activo", curso:"Octavo"});
     });
     await p.goto("https://localhost/compromiso");
     await p.locator("#commitmentIdentity strong").waitFor();
@@ -154,7 +153,9 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
 
     await p.getByRole("button", { name: "Abrir mi perfil" }).click();
     await p.locator(".profile-stats").waitFor();
-    assert.match(await p.locator(".profile-role").innerText(), /Octavo/);
+    await p.getByLabel("Curso y paralelo").selectOption("B");
+    await p.locator(".profile-role").getByText("Octavo B",{exact:true}).waitFor();
+    assert.equal(await p.innerText(".profile-role"), "Octavo B");
     assert.equal(await p.locator(".cv-profile input[type=checkbox]").count(), 0);
     await p.click(".cv-dismiss");
     const { currentGrade, canChooseCareer } = await import("../public/js/cursos-escolares.mjs");
@@ -179,9 +180,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(currentGrade(base, new Date("2031-08-01")), null);
     await p.click(".cv-avatar-link");
     await p.getByText("Confirmar edad y curso").click();
-    assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso", ...levels]);
-    await p.getByLabel("Curso", { exact: true }).selectOption("Octavo");
-    await p.getByLabel("Paralelo").selectOption("A");
+    assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso y paralelo", ...levels.flatMap(level => ["A","B","C"].map(letter => level+" "+letter))]);
+    await p.getByLabel("Curso y paralelo").selectOption("Octavo A");
     await p.getByLabel("Edad actual en años").fill("12");
     await p.getByLabel("Confirmo que mi edad y curso son correctos.").check();
     await Promise.all([p.waitForEvent("load"), p.getByText("Guardar registro").click()]);
@@ -205,7 +205,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByText("Cambiar carrera").click();
     await p.getByLabel("Carrera", { exact: true }).selectOption("Informática");
     await p.getByText("Guardar carrera").click();
-    await p.locator(".profile-role").getByText(/Bachillerato · Informática/).waitFor();
+    await p.locator(".profile-role").getByText("Informática").waitFor();
     await p.goto("https://localhost/aula");
     await p.waitForSelector("[data-subject]");
     assert.equal(await p.locator("[data-subject]").count(), 16);
@@ -343,8 +343,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     });
     await p.getByText("Estudiante", { exact: true }).click();
     await p.click(".cv-choice .btn");
-    await p.getByLabel("Curso", { exact: true }).selectOption("Tercero de Bachillerato");
-    await p.getByLabel("Paralelo").selectOption("B");
+    await p.getByLabel("Curso y paralelo").selectOption("Tercero de Bachillerato B");
     await p.getByLabel("Carrera de bachillerato", { exact: true }).selectOption("Informática");
     await p.getByRole("button", { name: "Guardar registro" }).click();
     await p.waitForSelector(".cv-avatar-link");
@@ -449,7 +448,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
         }),
       );
       assert.equal(await p.innerText(".nav-login"), "Cerrar sesión");
-      assert.equal(await p.textContent(".cv-profile-link .cv-admin-badge"),path==="/"?"Creador":"Administrador");
+      assert.equal(await p.locator("#siteNav .cv-admin-badge").count(),0);
+      await p.click(".cv-avatar-link");
+      assert.equal(await p.textContent(".cv-identity .cv-admin-badge"),path==="/"?"Creador":"Administrador");
+      await p.click(".cv-dismiss");
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
       assert.equal(
         await p.locator(".edit-page,[data-admin-link],.gjs-shell").count(),

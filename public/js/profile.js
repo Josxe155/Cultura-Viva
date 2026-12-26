@@ -6,6 +6,7 @@ import {
 } from "/js/cursos-escolares.mjs?v=cursos1";
 import { googleAvatar, googlePhoto } from "/js/google-photo.js?v=perfil-foto1";
 import {
+  parallels,
   specialties,
   readRegistration,
   registerSchool,
@@ -157,7 +158,7 @@ export function guestEntry(force = false) {
   return { completed, destroy };
 }
 
-export function profileSession(user, active, logout, onBadgeChange, admin) {
+export function profileSession(user, active, logout, admin) {
   const ref = doc(db, "perfiles", user.uid);
   const dialog = document.createElement("dialog");
   dialog.className = "cv-profile";
@@ -169,7 +170,6 @@ export function profileSession(user, active, logout, onBadgeChange, admin) {
     badge = value;
     const identity = dialog.querySelector(".cv-identity");
     if (identity) paintBadge(identity, badge);
-    onBadgeChange(badge);
   });
   const completed = new Promise((done) => (resolve = done));
   dialog.addEventListener("cancel", (event) => {
@@ -397,44 +397,46 @@ export function profileSession(user, active, logout, onBadgeChange, admin) {
       show();
       return;
     }
-    identity.querySelector("strong").textContent = roles[role];
-    const student = role === "estudiante";
     const course = currentGrade(registration);
-    identity.querySelector(".profile-role span").textContent = student
-      ? course
-        ? [course, registration.especialidad].filter(Boolean).join(" · ")
-        : ""
-      : registration.funcion;
+    const student = role === "estudiante";
+    const label = identity.querySelector(".profile-role strong");
+    const detail = identity.querySelector(".profile-role span");
+    label.textContent = roles[role];
+    if (!student) detail.textContent = registration.funcion;
     if (student && course) {
-      const row=document.createElement("label");
-      row.innerHTML='Paralelo <select aria-label="Paralelo" required><option value="" disabled>Elige tu paralelo</option><option>A</option><option>B</option><option>C</option></select>';
-      const select=row.querySelector("select"), status=document.createElement("small");
-      status.setAttribute("role","status");
-      select.value=registration.paralelos?.[course] || "";
-      select.onchange=async()=>{
-        const next={...registration.paralelos};
-        if(select.value)next[course]=select.value;
-        else delete next[course];
-        select.disabled=true;
-        try {
-          await updateDoc(doc(db,"registroEscolar",user.uid),{paralelos:next});
-          registration.paralelos=next;
-          status.textContent="Paralelo guardado.";
-        } catch {
-          select.value=registration.paralelos?.[course] || "";
-          status.textContent="No se pudo guardar.";
-        } finally {select.disabled=false;}
-      };
-      identity.append(row,status);
+      const letter = registration.paralelos?.[course];
+      label.textContent = [course, letter].filter(Boolean).join(" ");
+      // Registros antiguos y cambios de año sin paralelo asignado.
+      if (!letter) {
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", "Curso y paralelo");
+        select.add(new Option(course, ""));
+        select.options[0].disabled = true;
+        for (const value of parallels) select.add(new Option(course + " " + value, value));
+        select.value = "";
+        label.replaceChildren(select);
+        const status = document.createElement("small");
+        status.setAttribute("role", "status");
+        identity.append(status);
+        select.onchange = async () => {
+          const next = {...registration.paralelos, [course]: select.value};
+          select.disabled = true;
+          try {
+            await updateDoc(doc(db, "registroEscolar", user.uid), {paralelos: next});
+            registration.paralelos = next;
+            label.textContent = course + " " + next[course];
+            status.remove();
+          } catch {
+            select.value = "";
+            select.disabled = false;
+            status.textContent = "No se pudo guardar. Inténtalo de nuevo.";
+          }
+        };
+      }
     }
     if (canChooseCareer(registration)) {
       const career = registration.carrera || registration.especialidad;
-      identity.querySelector(".profile-role span").textContent = [
-        course,
-        career,
-      ]
-        .filter(Boolean)
-        .join(" · ");
+      detail.textContent = career || "";
       const edit = document.createElement("button");
       edit.className = "cv-text";
       edit.textContent = career ? "Cambiar carrera" : "Elegir carrera";
@@ -530,7 +532,6 @@ export function profileSession(user, active, logout, onBadgeChange, admin) {
   read();
   return {
     completed,
-    get badge() { return badge; },
     course: () => currentGrade(registration),
     avatar: () => avatar(user),
     open: details,

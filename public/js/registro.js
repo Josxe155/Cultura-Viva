@@ -6,6 +6,7 @@ import {
   collection, doc, getDocFromServer, getDocs, limit, query, serverTimestamp, setDoc, startAfter, updateDoc, where,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+export const parallels = ["A", "B", "C"];
 const school = "Educación en valores y convivencia";
 
 export const specialties = ["Informática", "Mecánica", "Química", "Agropecuaria", "Contabilidad"];
@@ -87,9 +88,10 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
     form.elements.nombre.value = fieldsFrom?.nombre || user?.displayName || "";
     form.elements.funcion.value = fieldsFrom?.funcion || "";
   } else {
-    form.innerHTML = `<label>Curso<select name="curso" aria-label="Curso" required><option value="">Elige tu curso</option>
-      ${schoolCourses.map(({ name }) => `<option>${name}</option>`).join("")}</select></label>
-      <label hidden>Paralelo<select name="paralelo" required><option value="">Elige tu paralelo</option><option>A</option><option>B</option><option>C</option></select></label>
+    form.innerHTML = `<label>Curso y paralelo<select name="curso" required><option value="">Elige tu curso y paralelo</option>
+      ${schoolCourses.flatMap(({ name }) => parallels.map(letter =>
+        `<option data-grade="${name}" data-parallel="${letter}">${name} ${letter}</option>`
+      )).join("")}</select></label>
       <label hidden>Carrera de bachillerato<select name="especialidad" aria-label="Carrera de bachillerato"><option value="">Elige tu carrera</option>
       ${specialties.map((name) => `<option>${name}</option>`).join("")}</select></label>`;
     const grade = form.elements.curso;
@@ -99,16 +101,12 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
       grade.parentElement.hidden = true;
       grade.add(new Option(previous.curso, previous.curso));
     }
-    grade.value = fieldsFrom?.curso || "";
+    const initial = fieldsFrom?.curso;
+    grade.value = [initial, fieldsFrom?.paralelos?.[initial]].filter(Boolean).join(" ");
     if (grade.selectedIndex < 0) grade.value = "";
     specialty.value = fieldsFrom?.especialidad || "";
-    const parallel = form.elements.paralelo;
-    const saved = {...fieldsFrom?.paralelos};
-    parallel.onchange=()=>{ saved[grade.value]=parallel.value; };
     const updateGrade = () => {
-      parallel.disabled=parallel.parentElement.hidden=!schoolCourses.some(c=>c.name===grade.value);
-      parallel.value=saved[grade.value] || "";
-      const bachillerato = grade.value.endsWith("Bachillerato");
+      const bachillerato = grade.selectedOptions[0]?.dataset.grade?.endsWith("Bachillerato") ?? false;
       specialty.parentElement.hidden = !bachillerato;
       specialty.required = bachillerato;
       if (!bachillerato) specialty.value = "";
@@ -146,8 +144,11 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
   form.onsubmit = async (event) => {
     event.preventDefault();
     const fields = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
-    if (fields.paralelo) fields.paralelos={...fieldsFrom?.paralelos,[fields.curso]:fields.paralelo};
-    delete fields.paralelo;
+    const choice = form.elements.curso?.selectedOptions[0]?.dataset;
+    if (choice?.grade) {
+      fields.curso = choice.grade;
+      fields.paralelos = { ...fieldsFrom?.paralelos, [choice.grade]: choice.parallel };
+    }
     if (fields.edadInicial) {
       fields.edadInicial = Number(fields.edadInicial);
     }
@@ -236,7 +237,7 @@ export function renderRegistry(root, active, { group, email, onReview }) {
           const details = append(card, "dl");
           details.className = "school-details";
           for (const [label, value, icon] of role === "estudiante"
-            ? [["Curso", [course,data.paralelos?.[course]].filter(Boolean).join(" · "), gradeIcons[course] || "aula"],
+            ? [["Curso", [course,data.paralelos?.[course]].filter(Boolean).join(" "), gradeIcons[course] || "aula"],
               ["Carrera", canChooseCareer(data) && (data.carrera || data.especialidad),
                 specialtyIcons[data.carrera || data.especialidad] || "book-open"]]
             : [["Nombre declarado", data.nombre], ["Función", data.funcion, staffIcon(data.funcion)]]) {
