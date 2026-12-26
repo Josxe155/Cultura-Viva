@@ -226,12 +226,16 @@ service cloud.firestore {
         let teacher = verifiedTeacher(request.auth.uid)
           ? get(/databases/$(database)/documents/registroEscolar/$(request.auth.uid)).data
           : get(/databases/$(database)/documents/solicitudesDocentes/$(request.auth.uid)).data;
+        let badgePath = /databases/$(database)/documents/distintivos/$(request.auth.uid);
+        let badge = exists(badgePath) ? get(badgePath).data.tipo : '';
         let picture = request.auth.token.get('picture', '');
         let hasGooglePhoto = picture is string && picture.size() <= 2048
           && picture.matches('https://([a-zA-Z0-9-]+[.])*googleusercontent[.]com/[^\\s]+');
         return teacher.estado == "aprobado" && data.autorUid == request.auth.uid
           && textField(data.nombre, 120) && data.nombre == teacher.nombre
-          && textField(data.funcion, 120) && data.funcion == teacher.funcion
+          && data.get('distintivo', '') == badge
+          && (badge == 'creador' ? data.funcion == ''
+            : (textField(data.funcion, 120) && data.funcion == teacher.funcion))
           && data.foto == (hasGooglePhoto ? picture : '');
       }
       function validLink(url) {
@@ -252,7 +256,7 @@ service cloud.firestore {
         || isOwner(resource.data.autorUid) || isAdmin();
       allow create: if googleVerified()
         && request.resource.data.keys().hasOnly([
-          'autorUid','nombre','funcion','foto','titulo','texto','imagen','imagenAlt',
+          'autorUid','nombre','funcion','foto','distintivo','titulo','texto','imagen','imagenAlt',
           'video','enlace','creadoEn','estado'
         ])
         && validAuthor(request.resource.data)

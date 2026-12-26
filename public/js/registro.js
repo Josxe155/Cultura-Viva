@@ -1,3 +1,4 @@
+import { staffIcon } from "./profesiones.mjs";
 import { schoolCourses, canChooseCareer, currentGrade } from "/js/cursos-escolares.mjs?v=cursos1";
 import { googlePhoto, supportedPhoto } from "/js/google-photo.js?v=perfil-foto1";
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
@@ -18,26 +19,6 @@ const specialtyIcons = {
   Informática: "computing", Mecánica: "mechanics", Química: "chemistry",
   Agropecuaria: "leaf", Contabilidad: "accounting",
 };
-const staffIcons = [
-  [/\b(?:vicerrector\w*|subdirector\w*)\b/, "users"],
-  [/\b(?:rector\w*|director\w*|autoridad\w*)\b/, "authority"],
-  [/\b(?:inspector\w*|prefect\w*)\b/, "shield"],
-  [/\b(?:coordinador\w*|coordinacion)\b/, "layout"],
-  [/\b(?:secretari\w*|administrativ\w*)\b/, "text-lines"],
-  [/\b(?:dece|psicolog\w*|orientador\w*|bienestar|consejer\w*|enfermer\w*)\b/, "heart-pulse"],
-  [/\b(?:informatica|computacion|tecnologia|programacion)\b/, "computing"],
-  [/\bmecanica\b/, "mechanics"],
-  [/\b(?:quimica|laboratorio|ciencias)\b/, "chemistry"],
-  [/\b(?:contabilidad|matematicas|economia)\b/, "accounting"],
-  [/\b(?:agropecuari\w*|biologia|agricultura)\b/, "leaf"],
-  [/\b(?:lengua|literatura|ingles|idiomas)\b/, "book-open"],
-];
-
-function staffIcon(value) {
-  const text = (value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  return staffIcons.find(([match]) => match.test(text))?.[1] || "teacher";
-}
-
 function append(parent, tag, text = "") {
   const element = document.createElement(tag);
   element.textContent = text;

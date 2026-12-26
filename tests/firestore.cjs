@@ -254,7 +254,13 @@ async function request(method, path, auth, body, expected) {
     { ...data, video: "javascript:alert(1)" },
     403,
   );
+  await create("fake-admin", token("teacher"), {...data,distintivo:"administrador"},403);
+  await create("fake-creator", token("teacher"), {...data,distintivo:"creador",funcion:""},403);
+  await create("badge-only", user, {...data,autorUid:"student",distintivo:"creador",funcion:""},403);
   await create("valid", token("teacher"), data, 200);
+  await request("PATCH","/distintivos/teacher","owner",{fields:fields({tipo:"administrador"})},200);
+  await create("real-admin",token("teacher"),{...data,distintivo:"administrador"},200);
+  await create("wrong-type",token("teacher"),{...data,distintivo:"creador",funcion:""},403);
   const teacher = {
     nombre: data.nombre,
     funcion: data.funcion,
@@ -276,7 +282,8 @@ async function request(method, path, auth, body, expected) {
     { fields: fields({ ...teacher, estado: "aprobado" }) },
     200,
   );
-  await create("approved", user, { ...data, autorUid: "student" }, 200);
+  await create("creator-with-subject", user, {...data, autorUid:"student",distintivo:"creador"},403);
+  await create("approved", user, { ...data, autorUid: "student",distintivo:"creador",funcion:"" }, 200);
   const path = "/aportesEducativos/valid";
   await request("GET", path, null, null, 403);
   await request(

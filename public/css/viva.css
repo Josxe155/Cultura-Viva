@@ -1134,3 +1134,34 @@ html { -webkit-tap-highlight-color: transparent; }
 }
 ::selection { background: #bcebd5; color: #103e32; }
 .noche ::selection { background: #246650; color: #f0fff8; }
+
+/* Firma del aporte. La insignia ocupa su propia línea sobre el nombre. */
+.cv-aporte-author {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  gap:5px 12px;
+  align-items:center;
+  overflow-wrap:anywhere;
+}
+.cv-aporte-author > .cv-avatar {grid-column:1;grid-row:1 / 3}
+.cv-aporte-author > .cv-admin-badge {grid-column:2;grid-row:1;align-self:end}
+.cv-aporte-author > div {grid-column:2;grid-row:2;min-width:0}
+.cv-aporte-author:not(:has(.cv-admin-badge)) > div {grid-row:1 / 3}
+.cv-aporte-author div > .cv-subject {
+  display:flex;
+  gap:7px;
+  align-items:center;
+  margin-top:4px;
+  color:#225d49;
+  line-height:1.35;
+}
+.cv-aporte-author .cv-subject svg {
+  box-sizing:border-box;
+  flex:none;
+  width:26px;height:26px;padding:4px;
+  background:#dcf3e7;
+  border-radius:8px;
+  color:#116849;
+}
+.noche .cv-aporte-author div > .cv-subject {color:#c4ebdc}
+.noche .cv-aporte-author .cv-subject svg {background:#204b3e;color:#a5efce}

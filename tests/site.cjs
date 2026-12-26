@@ -692,11 +692,31 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await publication.getByText("Guía de biodiversidad").waitFor();
     assert.equal(await publication.locator(".cv-aporte-author strong").innerText(), "María Andrade");
     assert.equal(await publication.locator(".cv-aporte-author div span").innerText(), "Biología");
+    assert.equal(await publication.locator(".cv-admin-badge").count(),0);
+    assert.ok((await publication.locator(".cv-subject use").getAttribute("href")).endsWith("#leaf"));
     assert.equal(await publication.locator(".cv-avatar img").getAttribute("src"), "https://lh3.googleusercontent.com/mock-photo");
     assert.match(await publication.getByAltText("Imagen del material").getAttribute("src"), /^data:image\/webp;base64,/);
     assert.equal(await publication.locator("iframe").getAttribute("src"), "https://www.youtube-nocookie.com/embed/EiKEpstqGuw");
     assert.equal(await publication.getByRole("link", { name: "Abrir recurso en example.org" }).getAttribute("href"), "https://example.org/guia.pdf");
     assert.equal(await p.getByRole("button", { name: "Enviar a revisión" }).count(), 0);
+    await p.evaluate(()=>{
+      for(const distintivo of ["administrador","creador"]) {
+        localStorage["aportesEducativos/"+distintivo] = JSON.stringify({
+          nombre: "Autor de prueba",estado:"aprobado",titulo:"Material",distintivo,
+          funcion: distintivo==="creador"?"":"Docente de Informática",
+        });
+      }
+    });
+    await p.reload();
+    await p.locator(".cv-aporte-author [data-distintivo=administrador]").waitFor();
+    const adminPost = publication.filter({hasText:"Administrador"});
+    assert.ok((await adminPost.locator(".cv-subject use").getAttribute("href")).endsWith("#computing"));
+    const creatorPost = publication.filter({hasText:"Creador"});
+    assert.equal(await creatorPost.locator(".cv-aporte-author strong").innerText(),"Autor de prueba");
+    assert.equal(await creatorPost.locator(".cv-subject").count(),0);
+    await p.evaluate(()=>{
+      for(const key of ["administrador","creador"]) localStorage.removeItem("aportesEducativos/"+key);
+    });
     await p.setViewportSize({width:360,height:800});
     await p.goto("https://localhost/aula");
     await p.locator(".aula-summary").waitFor();

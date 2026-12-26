@@ -1,3 +1,6 @@
+import { staffIcon } from "./profesiones.mjs";
+import { makeIcon } from "/js/icons.js?v=menu-editor1";
+import { paintBadge } from "./distintivos.js";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import { googleAvatar, supportedPhoto } from "/js/google-photo.js";
 import { compressImage } from "/js/media.js?v=aportes1";
@@ -61,20 +64,25 @@ function link(parent, url, label) {
   return anchor;
 }
 
-function identity(parent, { nombre, funcion, foto }) {
+function identity(parent, { nombre, funcion, foto, distintivo }) {
   const author = append(parent, "div");
   author.className = "cv-aporte-author";
   author.append(googleAvatar(nombre, foto, { lazy: true }));
   const info = append(author, "div");
   append(info, "strong", nombre);
-  append(info, "span", funcion);
+  if (distintivo !== "creador" && funcion) {
+    const subject = append(info, "span", funcion);
+    subject.className = "cv-subject";
+    subject.prepend(makeIcon(staffIcon(funcion)));
+  }
+  paintBadge(author, distintivo);
 }
 
 function card(parent, data) {
   const node = append(parent, "article");
   node.className = "cv-resource cv-aporte-card";
   append(node, "h3", data.titulo);
-  if (data.nombre && data.funcion) identity(node, data);
+  if (data.nombre && (data.funcion || data.distintivo === "creador")) identity(node, data);
   else append(node, "p", "Aporte anterior sin ficha pública de autor.");
   if (data.texto) append(node, "p", data.texto);
   if (/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(data.imagen || "")) {
@@ -106,7 +114,9 @@ function formFor(parent, author, user, refresh, active) {
   append(
     parent,
     "p",
-    "Tu nombre, foto de perfil y asignatura o profesión serán públicos al aprobarse el aporte.",
+    author.distintivo === "creador"
+      ? "Al aprobarse el aporte se mostrarán tu nombre, tu foto y el distintivo de Creador. Tu asignatura quedará en tu ficha escolar."
+      : "Al aprobarse el aporte se mostrarán tu nombre, tu foto y tu asignatura o profesión.",
   );
   const form = append(parent, "form");
   for (const [name, label, type, maxLength, required] of [
@@ -391,7 +401,11 @@ export async function renderAportes(root, user, active) {
         );
         return;
       }
-      const { claims } = await user.getIdTokenResult();
+      const [{ claims }, badge] = await Promise.all([
+        user.getIdTokenResult(),
+        getDocFromServer(doc(db, "distintivos", user.uid)),
+      ]);
+      const distintivo = badge.data()?.tipo;
       if (!active()) return;
       const create = append(teacher, "button", "+ Agregar aporte");
       create.type = "button";
@@ -411,7 +425,8 @@ export async function renderAportes(root, user, active) {
         composer,
         {
           nombre: credential.nombre,
-          funcion: credential.funcion,
+          funcion: distintivo === "creador" ? "" : credential.funcion,
+          ...(distintivo ? { distintivo } : {}),
           foto: supportedPhoto(claims.picture) ? claims.picture : "",
         },
         user,
