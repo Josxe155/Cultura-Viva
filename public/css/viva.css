@@ -1221,10 +1221,36 @@ html { -webkit-tap-highlight-color: transparent; }
 .cv-aporte-author .cv-subject svg {
   box-sizing:border-box;
   flex:none;
-  width:26px;height:26px;padding:4px;
-  background:#dcf3e7;
-  border-radius:8px;
-  color:#116849;
+  width:30px;height:30px;padding:4px;
+  border-radius:9px;
 }
 .noche .cv-aporte-author div > .cv-subject {color:#c4ebdc}
-.noche .cv-aporte-author .cv-subject svg {background:#204b3e;color:#a5efce}
+/* Especialidades en aportes y fichas docentes */
+[data-staff="computing"] {--subject:#1655be;--tint:#dcecff;--accent:#6dd7ff}
+[data-staff="leaf"] {--subject:#167039;--tint:#def8d8;--accent:#87e86e}
+[data-staff="accounting"] {--subject:#963d08;--tint:#ffedce;--accent:#ffbd49}
+[data-staff="math"] {--subject:#6630c4;--tint:#eee5ff}
+[data-staff="chemistry"] {--subject:#087472;--tint:#ccfaf3;--accent:#55e9cd}
+[data-staff="mechanics"] {--subject:#304f72;--tint:#dfeafa;--accent:#9eb9de}
+[data-staff="sport"],[data-staff="utensils"] {--subject:#b43a0a;--tint:#ffe7d6;--accent:#ffa466}
+[data-staff="globe"],[data-staff="book-open"] {--subject:#075e96;--tint:#d9f4ff;--accent:#62d3ff}
+[data-staff="heart-pulse"],[data-staff="heart-handshake"] {--subject:#bb204c;--tint:#ffe3ec;--accent:#ff90a4}
+[data-staff="scale"],[data-staff="zap"] {--subject:#885104;--tint:#fff2be;--accent:#ffd53d}
+[data-staff="music"] {--subject:#a32386;--tint:#ffe2fb;--accent:#fa8bd6}
+[data-staff="palette"] {--subject:#a02755;--tint:#ffe5e6;--accent:#ffb18c}
+[data-staff="layout"],[data-staff="text-lines"] {--subject:#116868;--tint:#d4f6f7}
+[data-staff="users"],[data-staff="authority"],[data-staff="shield"] {--subject:#244f94;--tint:#dceaff}
+.cv-subject [data-staff],.school-detail-icon[data-staff] {
+  color:var(--subject,#126748);
+  background:var(--tint,#dcf3e7);
+}
+.noche .cv-subject [data-staff],.noche .school-detail-icon[data-staff] {
+  background:color-mix(in srgb,var(--subject,#126748) 42%,#091924);
+  color:color-mix(in srgb,var(--accent,var(--tint,#adf4d7)) 72%,white);
+}
+.cv-subject svg[data-staff],.school-detail-icon[data-staff] svg {
+  fill:var(--accent,none);
+}
+.noche .cv-subject svg[data-staff],.noche .school-detail-icon[data-staff] svg {
+  fill:color-mix(in srgb,var(--subject,#126748) 70%,black);
+}

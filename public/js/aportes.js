@@ -82,7 +82,10 @@ function identity(parent, { nombre, funcion, foto, distintivo }) {
   if (distintivo !== "creador" && funcion) {
     const subject = append(info, "span", funcion);
     subject.className = "cv-subject";
-    subject.prepend(makeIcon(staffIcon(funcion)));
+    const icon = staffIcon(funcion);
+    const symbol = makeIcon(icon);
+    symbol.dataset.staff = icon;
+    subject.prepend(symbol);
   }
 }
 

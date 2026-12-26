@@ -242,6 +242,7 @@ export function renderRegistry(root, active, { group, email, onReview }) {
             if (icon) {
               const badge = append(description, "span");
               badge.className = "school-detail-icon";
+              if (role === "docente") badge.dataset.staff = icon;
               badge.append(makeIcon(icon));
             }
             append(description, "span", value);
