@@ -78,20 +78,20 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
   const fieldsFrom = previous ?? draft;
   const guest = !user;
   root.innerHTML = `<h2 id="profile-title">Registro escolar</h2><p>${school}</p>
-    <p>${guest ? "Puedes explorar sin cuenta. Si luego inicias sesión, estos datos se vincularán a tu registro escolar." : "Tu ficha se comparte con las dos cuentas administradoras."}</p>`;
+    <p>${guest && role === "estudiante" ? "Puedes explorar sin cuenta. Si luego inicias sesión, estos datos se vincularán a tu registro escolar." : "Tu ficha se comparte con las dos cuentas administradoras."}</p>`;
   const form = append(root, "form");
   form.className = "school-form";
   if (role === "docente") {
     form.innerHTML = `<label>Nombre y apellido<input name="nombre" maxlength="120" autocomplete="name" required></label>
-      <label>Función en la institución<input name="funcion" maxlength="120" placeholder="Ej. Docente de Ciencias Naturales" required></label>
-      ${guest ? "" : "<p>El equipo administrador revisará tu solicitud.</p>"}`;
+      <label>Asignatura o función en la institución<input name="funcion" maxlength="120" placeholder="Ej. Docente de Lengua y Literatura" required></label>
+      <p>${guest ? "Al registrarte, iniciarás sesión con Google. " : ""}El equipo de administración revisará tu solicitud.</p>`;
     form.elements.nombre.value = fieldsFrom?.nombre || user?.displayName || "";
     form.elements.funcion.value = fieldsFrom?.funcion || "";
   } else {
-    form.innerHTML = `<label>Curso y paralelo<select name="curso" required><option value="">Elige tu curso y paralelo</option>
-      ${schoolCourses.flatMap(({ name }) => parallels.map(letter =>
-        `<option data-grade="${name}" data-parallel="${letter}">${name} ${letter}</option>`
-      )).join("")}</select></label>
+    form.innerHTML = `<label>Curso<select name="curso" aria-label="Curso" required><option value="">Elige tu curso</option>
+      ${schoolCourses.map(({name}) => `<option>${name}</option>`).join("")}</select></label>
+      <label>Paralelo<select name="paralelo" aria-label="Paralelo" required><option value="">Elige tu paralelo</option>
+      ${parallels.map(letter => `<option>${letter}</option>`).join("")}</select></label>
       <label hidden>Carrera de bachillerato<select name="especialidad" aria-label="Carrera de bachillerato"><option value="">Elige tu carrera</option>
       ${specialties.map((name) => `<option>${name}</option>`).join("")}</select></label>`;
     const grade = form.elements.curso;
@@ -102,11 +102,17 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
       grade.add(new Option(previous.curso, previous.curso));
     }
     const initial = fieldsFrom?.curso;
-    grade.value = [initial, fieldsFrom?.paralelos?.[initial]].filter(Boolean).join(" ");
+    grade.value = initial || "";
+    const parallel = form.elements.paralelo;
+    const groups = {...fieldsFrom?.paralelos};
+    parallel.onchange = () => { groups[grade.value] = parallel.value; };
+    parallel.parentElement.hidden = grade.parentElement.hidden;
     if (grade.selectedIndex < 0) grade.value = "";
     specialty.value = fieldsFrom?.especialidad || "";
     const updateGrade = () => {
-      const bachillerato = grade.selectedOptions[0]?.dataset.grade?.endsWith("Bachillerato") ?? false;
+      parallel.disabled = !grade.value || grade.parentElement.hidden;
+      parallel.value = groups[grade.value] || "";
+      const bachillerato = grade.value.endsWith("Bachillerato");
       specialty.parentElement.hidden = !bachillerato;
       specialty.required = bachillerato;
       if (!bachillerato) specialty.value = "";
@@ -135,7 +141,7 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
   }
   const status = append(form, "p");
   status.setAttribute("role", "status");
-  const submit = append(form, "button", guest ? "Entrar a Cultura Viva" : role === "docente" ? "Enviar a revisión" : "Guardar registro");
+  const submit = append(form, "button", role === "docente" ? "Registrarse" : guest ? "Entrar a Cultura Viva" : "Guardar registro");
   submit.className = "btn";
   const back = append(form, "button", guest ? "Volver a la elección" : previous ? "Volver al perfil" : "Cerrar sesión");
   back.type = "button";
@@ -144,10 +150,9 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
   form.onsubmit = async (event) => {
     event.preventDefault();
     const fields = Object.fromEntries([...new FormData(form)].map(([key, value]) => [key, value.trim()]));
-    const choice = form.elements.curso?.selectedOptions[0]?.dataset;
-    if (choice?.grade) {
-      fields.curso = choice.grade;
-      fields.paralelos = { ...fieldsFrom?.paralelos, [choice.grade]: choice.parallel };
+    if (fields.paralelo) {
+      fields.paralelos = { ...fieldsFrom?.paralelos, [fields.curso]: fields.paralelo };
+      delete fields.paralelo;
     }
     if (fields.edadInicial) {
       fields.edadInicial = Number(fields.edadInicial);
@@ -157,7 +162,15 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
       return;
     }
     if (guest) {
-      save({ rol: role, ...fields });
+      submit.disabled = back.disabled = true;
+      status.textContent = role === "docente" ? "Abriendo Google…" : "";
+      try {
+        await save({ rol: role, ...fields });
+      } catch (error) {
+        status.textContent = error.message;
+      } finally {
+        submit.disabled = back.disabled = false;
+      }
       return;
     }
     submit.disabled = true;

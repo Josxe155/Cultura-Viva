@@ -31,7 +31,7 @@ Con una cuenta, el modo claro u oscuro se sincroniza. La opción Sistema y los d
 
 Los estudiantes pueden entrar y resolver ejercicios sin cuenta. Seleccionan curso y paralelo A, B o C, y en bachillerato también su especialidad. El registro temporal dura lo que dure la pestaña y los aciertos de práctica se recuerdan en el navegador. El menú permite cambiar el curso del visitante. Se necesita una cuenta para acreditar puntos, sincronizar el progreso y publicar.
 
-Los docentes entran con Google antes de completar la ficha de verificación. La sesión se conserva en el navegador cuando el almacenamiento está disponible. En equipos compartidos conviene cerrar sesión al terminar. El acceso administrativo se valida por separado. Una cuenta autorizada puede entrar directamente sin crear un perfil escolar y conserva cualquier ficha anterior.
+Los docentes indican su nombre y asignatura o función. Al pulsar **Registrarse**, verifican su cuenta con Google y la solicitud pasa a revisión. La sesión se conserva en el navegador cuando el almacenamiento está disponible. En equipos compartidos conviene cerrar sesión al terminar. El acceso administrativo se valida por separado. Una cuenta autorizada puede entrar directamente sin crear un perfil escolar y conserva cualquier ficha anterior.
 
 Los estudiantes confirman su edad y curso una sola vez desde el perfil. Cultura Viva calcula el avance a partir del curso declarado y los ciclos transcurridos en el régimen Costa–Galápagos.
 

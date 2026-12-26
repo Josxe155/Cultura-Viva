@@ -5,6 +5,7 @@ import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
 import {
   guestCourse,
   guestEntry,
+  restoreTeacher,
   profileSession,
 } from "/js/profile.js?v=cursos1";
 import {
@@ -149,7 +150,7 @@ export function watchSession(reset, ready) {
     );
   }
   render(null, true);
-  redirectResult.catch((error) => report(authErrorMessage(error)));
+
   button.onclick = async () => {
     button.disabled = true;
     try {
@@ -191,7 +192,7 @@ export function watchSession(reset, ready) {
       const admin = user
         ? await isAdmin(user).catch(() => {
             if (!active()) return false;
-            report("No se pudieron verificar los permisos de edición.");
+            report("No se pudieron verificar los permisos de administración.");
             return false;
           })
         : false;
@@ -255,6 +256,11 @@ export function watchSession(reset, ready) {
   persistentSession
     .catch(() => {
       report("Este navegador no permitió conservar la sesión al cerrarlo.");
+    })
+    .then(() => redirectResult)
+    .then(restoreTeacher, error => {
+      restoreTeacher(null);
+      report(authErrorMessage(error));
     })
     .then(watch);
 }

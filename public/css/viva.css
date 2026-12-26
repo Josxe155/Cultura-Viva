@@ -1035,3 +1035,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
  .cv-studio .form{padding:16px}
  #review .row-actions button{width:100%}
 }
+
+.cv-identity .profile-role { flex-direction:column; margin-inline:auto; text-align:center }
+.cv-identity .profile-role span:empty { display:none }

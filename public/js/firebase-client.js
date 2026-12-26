@@ -47,7 +47,7 @@ function durablePersistence() {
 export const persistentSession = setPersistence(auth, durablePersistence());
 export const redirectResult = getRedirectResult(auth);
 
-export async function signInWithGoogle() {
+export async function signInWithGoogle(beforeRedirect) {
   const provider = new GoogleAuthProvider();
   provider.setCustomParameters({ prompt: "select_account" });
   try {
@@ -59,6 +59,7 @@ export async function signInWithGoogle() {
         "auth/operation-not-supported-in-this-environment",
       ].includes(error.code)
     ) {
+      beforeRedirect?.();
       return signInWithRedirect(auth, provider);
     }
     throw error;

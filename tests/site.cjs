@@ -44,7 +44,7 @@ set=async(path,v)=>{localStorage[path]=JSON.stringify(v);listeners.get(path)?.(s
 window.remoteUpdate=set;
 export const initializeApp=()=>({}), initializeAuth=()=>({authStateReady:async()=>{},currentUser:location.search.includes("guest")?null:testUser}),
 browserLocalPersistence={},indexedDBLocalPersistence={},setPersistence=async()=>{},browserSessionPersistence={},browserPopupRedirectResolver={},getRedirectResult=async()=>null,
-signInAnonymously=async()=>({user:{uid:"visitante"}}),GoogleAuthProvider=class {setCustomParameters(){}},signInWithPopup=()=>window.changeUser({...testUser,uid:"entry",email:"entry@example.org"}),signInWithRedirect=()=>{},getFirestore=()=>({}),
+signInAnonymously=async()=>({user:{uid:"visitante"}}),GoogleAuthProvider=class {setCustomParameters(){}},signInWithPopup=async()=>{if(window.cancelGoogle)throw {code:"auth/popup-closed-by-user"};return window.changeUser({...testUser,uid:"entry",email:"entry@example.org"})},signInWithRedirect=()=>{},getFirestore=()=>({}),
 getDocFromServer=async path=>{
  if(path.startsWith("perfiles/")){
    if(window.pendingProfileRead)await window.pendingProfileRead;
@@ -101,10 +101,12 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByRole("button", { name: "Continuar", exact: true }).click();
     const levels = ["Octavo", "Noveno", "Décimo", "Primero de Bachillerato",
       "Segundo de Bachillerato", "Tercero de Bachillerato"];
-    assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso y paralelo", ...levels.flatMap(level => ["A","B","C"].map(letter => level+" "+letter))]);
-    await p.getByLabel("Curso y paralelo").selectOption("Noveno B");
+    assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso", ...levels]);
+    await p.getByLabel("Curso", {exact:true}).selectOption("Noveno");
+    await p.getByLabel("Paralelo",{exact:true}).selectOption("B");
     assert.equal(await p.getByLabel("Carrera de bachillerato", { exact: true }).isVisible(), false);
-    await p.getByLabel("Curso y paralelo").selectOption("Primero de Bachillerato C");
+    await p.getByLabel("Curso", {exact:true}).selectOption("Primero de Bachillerato");
+    await p.getByLabel("Paralelo",{exact:true}).selectOption("C");
     assert.equal(await p.getByLabel("Carrera de bachillerato", { exact: true }).locator("option").count(), 6);
     await p.getByLabel("Carrera de bachillerato", { exact: true }).selectOption("Química");
     await p.getByRole("button", { name: "Entrar a Cultura Viva" }).click();
@@ -134,12 +136,28 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.goto("https://localhost/?guest&onboard");
     await p.getByText("Docente", { exact: true }).click();
     await p.getByRole("button", { name: "Continuar", exact: true }).click();
-    await p.locator(".cv-entry .btn").click();
-    await p.getByLabel("Función en la institución").fill("Inspector");
-    await p.getByRole("button", {name:"Enviar a revisión"}).click();
+    await p.getByLabel("Nombre y apellido").fill("María Gómez");
+    await p.getByLabel("Asignatura o función en la institución").fill("Docente de Lengua");
+    await p.evaluate(()=>window.cancelGoogle=true);
+    await p.getByRole("button", {name:"Registrarse"}).click();
+    await p.getByText(/debes verificar tu cuenta con Google/).waitFor();
+    assert.equal(await p.getByLabel("Nombre y apellido").inputValue(),"María Gómez");
+    assert.equal(await p.evaluate(()=>localStorage["registroEscolar/entry"]),undefined);
+    await p.evaluate(()=>window.cancelGoogle=false);
+    await p.getByRole("button", {name:"Registrarse"}).click();
     await p.waitForSelector(".cv-avatar-link");
     assert.equal(await p.evaluate(()=>JSON.parse(localStorage["registroEscolar/entry"]).estado),"pendiente");
-    await p.evaluate(()=>{localStorage.removeItem("registroEscolar/entry");localStorage.removeItem("perfiles/entry");});
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage["registroEscolar/entry"]).funcion),"Docente de Lengua");
+    await p.evaluate(()=>localStorage.removeItem("cv-registro-entrada-completa"));
+    await p.goto("https://localhost/?guest&onboard");
+    await p.getByText("Ya tengo una cuenta").click();
+    await p.waitForSelector(".cv-avatar-link");
+    assert.equal(await p.locator(".cv-choice").count(),0);
+    await p.evaluate(()=>{localStorage.removeItem("registroEscolar/entry");localStorage.removeItem("perfiles/entry");localStorage.removeItem("cv-registro-entrada-completa");});
+    await p.goto("https://localhost/?guest&onboard");
+    await p.getByText("Ya tengo una cuenta").click();
+    await p.getByText(/aún no tiene un perfil/).waitFor();
+    assert.equal(await p.locator(".cv-choice input").count(),2);
     await p.evaluate(() => {
       sessionStorage.removeItem("cv-registro-entrada");
       localStorage.setItem("cv-registro-entrada-completa", "1");
@@ -156,6 +174,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByLabel("Curso y paralelo").selectOption("B");
     await p.locator(".profile-role").getByText("Octavo B",{exact:true}).waitFor();
     assert.equal(await p.innerText(".profile-role"), "Octavo B");
+    const center = async selector => {const {x,width}=await p.locator(selector).boundingBox();return x+width/2};
+    assert.ok(Math.abs(await center(".profile-role strong")-await center(".cv-identity")) < 1);
     assert.equal(await p.locator(".cv-profile input[type=checkbox]").count(), 0);
     await p.click(".cv-dismiss");
     const { currentGrade, canChooseCareer } = await import("../public/js/cursos-escolares.mjs");
@@ -180,8 +200,9 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(currentGrade(base, new Date("2031-08-01")), null);
     await p.click(".cv-avatar-link");
     await p.getByText("Confirmar edad y curso").click();
-    assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso y paralelo", ...levels.flatMap(level => ["A","B","C"].map(letter => level+" "+letter))]);
-    await p.getByLabel("Curso y paralelo").selectOption("Octavo A");
+    assert.deepEqual(await p.locator('select[name="curso"] option').allTextContents(), ["Elige tu curso", ...levels]);
+    await p.getByLabel("Curso", {exact:true}).selectOption("Octavo");
+    await p.getByLabel("Paralelo",{exact:true}).selectOption("A");
     await p.getByLabel("Edad actual en años").fill("12");
     await p.getByLabel("Confirmo que mi edad y curso son correctos.").check();
     await Promise.all([p.waitForEvent("load"), p.getByText("Guardar registro").click()]);
@@ -313,8 +334,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByText(/No se pudo guardar. Revisa/).waitFor();
     await p.evaluate(() => (window.failSave = false));
     await p.click(".cv-choice .btn");
-    await p.getByLabel("Función en la institución").fill("Docente de Inglés");
-    await p.getByRole("button", { name: "Enviar a revisión" }).click();
+    await p.getByLabel("Asignatura o función en la institución").fill("Docente de Inglés");
+    await p.getByRole("button", { name: "Registrarse" }).click();
     await p.waitForSelector(".cv-avatar-link");
     await p.reload();
     await p.waitForSelector(".cv-avatar-link");
@@ -343,7 +364,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     });
     await p.getByText("Estudiante", { exact: true }).click();
     await p.click(".cv-choice .btn");
-    await p.getByLabel("Curso y paralelo").selectOption("Tercero de Bachillerato B");
+    await p.getByLabel("Curso", {exact:true}).selectOption("Tercero de Bachillerato");
+    await p.getByLabel("Paralelo",{exact:true}).selectOption("B");
     await p.getByLabel("Carrera de bachillerato", { exact: true }).selectOption("Informática");
     await p.getByRole("button", { name: "Guardar registro" }).click();
     await p.waitForSelector(".cv-avatar-link");

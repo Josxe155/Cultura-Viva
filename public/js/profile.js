@@ -37,7 +37,7 @@ function renderRoleChoice(dialog, guest) {
       <img src="/assets/logo.svg?v=2" alt="Cultura Viva" width="62" height="62">
       <p class="cv-kicker">Te damos la bienvenida</p>
       <h2 id="profile-title">¿Eres docente o eres estudiante?</h2>
-      <p>${guest ? "Si eres estudiante, puedes entrar sin cuenta. Para acceder como docente, inicia sesión con Google." : "Confirma tu perfil escolar. Esta elección será definitiva."}</p></div>
+      <p>${guest ? "Si eres estudiante, puedes entrar sin cuenta. Si eres docente, completa tu ficha y verifica tu cuenta con Google." : "Confirma tu perfil escolar. Esta elección será definitiva."}</p></div>
       <form class="cv-choice">
       <div class="cv-roles">${Object.entries(roles)
         .map(
@@ -52,6 +52,18 @@ function renderRoleChoice(dialog, guest) {
 
 const draftKey = "cv-registro-entrada";
 const seenKey = "cv-registro-entrada-completa";
+const teacherKey = "cv-docente-redireccion";
+const teacherNotice = "Para registrarte como docente, debes verificar tu cuenta con Google. Así podemos mantener tu sesión activa y vincular tu solicitud a tu identidad. Tus datos siguen aquí para que puedas volver a intentarlo.";
+let teacherRequest, interrupted;
+export function restoreTeacher(result) {
+  try {
+    const data = JSON.parse(sessionStorage.getItem(teacherKey) || "null");
+    sessionStorage.removeItem(teacherKey);
+    if (!data || Date.now() - data.time > 15 * 60 * 1000) return;
+    if (result?.user) teacherRequest = data.fields;
+    else interrupted = data.fields;
+  } catch {}
+}
 let draft;
 let seen = false;
 try {
@@ -75,7 +87,7 @@ export function guestCourse() {
 }
 
 export function guestEntry(force = false) {
-  if (!force && (seen || draft?.rol === "estudiante")) return null;
+  if (!force && !interrupted && (seen || draft?.rol === "estudiante")) return null;
   const dialog = document.createElement("dialog");
   dialog.className = "cv-profile cv-entry";
   dialog.setAttribute("aria-labelledby", "profile-title");
@@ -88,28 +100,23 @@ export function guestEntry(force = false) {
     dialog.remove();
     finish();
   }
-  function teacherLogin() {
-    dialog.innerHTML = `<h2 id="profile-title">Acceso docente</h2>
-      <p>Inicia sesión para completar tu ficha y solicitar la verificación. La sesión se mantendrá abierta en este navegador hasta que salgas.</p>
-      <button class="btn">Iniciar sesión con Google</button>
-      <button class="cv-text">Volver a la elección</button><p role="status"></p>`;
-    dialog.querySelector(".cv-text").onclick = () => {
-      draft = null;
-      try { sessionStorage.removeItem(draftKey); } catch {}
-      choose();
-    };
-    const login = dialog.querySelector(".btn");
-    login.onclick = async () => {
-      login.disabled = true;
-      draft = {rol:"docente"};
-      try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch {}
-      try { await signInWithGoogle(); }
-      catch (err) {
-        login.disabled = false;
-        dialog.querySelector("[role=status]").textContent = authErrorMessage(err);
+  function teacherForm(previous) {
+    registerSchool(dialog, null, "docente", null, async fields => {
+      teacherRequest = fields;
+      try {
+        await signInWithGoogle(() => {
+          sessionStorage.setItem(teacherKey, JSON.stringify({ fields, time: Date.now() }));
+        });
+      } catch (error) {
+        teacherRequest = null;
+        try { sessionStorage.removeItem(teacherKey); } catch {}
+        if (["auth/popup-closed-by-user", "auth/cancelled-popup-request", "auth/user-cancelled", "auth/redirect-cancelled", "auth/access-denied"].includes(error.code))
+          throw new Error(teacherNotice);
+        throw new Error(authErrorMessage(error));
       }
-    };
-    login.focus();
+    }, choose, previous);
+    if (previous) dialog.querySelector("[role=status]").textContent = teacherNotice;
+    dialog.scrollTop = 0;
   }
   function choose() {
     renderRoleChoice(dialog, true);
@@ -119,6 +126,8 @@ export function guestEntry(force = false) {
     adminLogin.textContent = "Ya tengo una cuenta";
     adminLogin.onclick = async () => {
       adminLogin.disabled = true;
+      draft = null;
+      try { sessionStorage.removeItem(draftKey); } catch {}
       try { await signInWithGoogle(); }
       catch (error) {
         adminLogin.disabled = false;
@@ -133,7 +142,7 @@ export function guestEntry(force = false) {
       event.preventDefault();
       const role = new FormData(form).get("rol");
       if (!Object.hasOwn(roles, role)) return;
-      if (role === "docente") return teacherLogin();
+      if (role === "docente") return teacherForm();
       registerSchool(
         dialog,
         null,
@@ -153,12 +162,17 @@ export function guestEntry(force = false) {
     };
     if (dialog.open) form.querySelector("input")?.focus();
   }
-  choose();
+  if (interrupted) {
+    teacherForm(interrupted);
+    interrupted = null;
+  } else choose();
   dialog.showModal();
   return { completed, destroy };
 }
 
 export function profileSession(user, active, logout, admin) {
+  const request = teacherRequest || draft;
+  teacherRequest = null;
   const ref = doc(db, "perfiles", user.uid);
   const dialog = document.createElement("dialog");
   dialog.className = "cv-profile";
@@ -185,8 +199,9 @@ export function profileSession(user, active, logout, admin) {
       submit = form.querySelector(".btn"),
       cancel = form.querySelector(".cv-text"),
       message = form.querySelector("[role=status]");
-    if (Object.hasOwn(roles, draft?.rol)) {
-      form.elements.rol.value = draft.rol;
+    message.textContent = "Esta cuenta de Google aún no tiene un perfil en Cultura Viva. Elige Docente o Estudiante para completar tu registro.";
+    if (Object.hasOwn(roles, request?.rol)) {
+      form.elements.rol.value = request.rol;
       submit.disabled = false;
     }
     form.onchange = () => (submit.disabled = false);
@@ -252,7 +267,7 @@ export function profileSession(user, active, logout, admin) {
         }
       },
       registration ? details : logout,
-      draft?.rol === role ? draft : null,
+      request?.rol === role ? request : null,
     );
     show();
   }
@@ -260,8 +275,10 @@ export function profileSession(user, active, logout, admin) {
     try {
       registration = await readRegistration(user);
       if (!active()) return;
-      if (!admin && !registration && draft?.rol === role && role === "estudiante" && draft.paralelos?.[draft.curso]) {
-        const { rol, ...fields } = draft;
+      if (!admin && !registration && request?.rol === role &&
+          ((role === "estudiante" && request.paralelos?.[request.curso]) ||
+           (role === "docente" && request.nombre && request.funcion))) {
+        const { rol, ...fields } = request;
         registration = await saveRegistration(user, rol, fields);
       }
     } catch {
@@ -509,8 +526,8 @@ export function profileSession(user, active, logout, admin) {
       } else if (Object.hasOwn(roles, saved)) {
         role = saved;
         await completeRegistration();
-      } else if (Object.hasOwn(roles, draft?.rol)) {
-        const selected = draft.rol;
+      } else if (Object.hasOwn(roles, request?.rol)) {
+        const selected = request.rol;
         await setDoc(ref, { rol: selected });
         if (!active()) return;
         role = selected;
