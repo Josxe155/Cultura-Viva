@@ -1,4 +1,3 @@
-import { badgeEditor } from "./distintivos.js";
 import { visitReady } from "./medicion.js";
 import { moderation } from "./aportes.js?v=aportes1";
 import { renderRegistry } from "/js/registro.js?v=cursos1";
@@ -33,9 +32,7 @@ const review = document.querySelector("#revision");
 const queue = review.querySelector(".cv-review-list");
 const decision = review.querySelector("[role=status]");
 const social=document.querySelector("#social-admin");
-const ownBadge = document.querySelector("#myBadge");
-function openPanel(active, user) {
-  badgeEditor(ownBadge, user.uid, "Mi distintivo");
+function openPanel(active) {
   social.ontoggle=async()=>{
     if (!social.open || !active() || social.lastElementChild.querySelector("form")) return;
     const {channelsView}=await import("./canales.js");
@@ -204,7 +201,6 @@ function openPanel(active, user) {
 }
 
 watchPrivatePanel(openPanel, () => {
-  ownBadge.replaceChildren();
   social.ontoggle=null;
   social.open=false;
   social.lastElementChild.replaceChildren();

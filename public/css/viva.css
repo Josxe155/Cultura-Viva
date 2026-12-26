@@ -646,7 +646,7 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .noche .cv-profile .profile-stats,.noche .cv-profile .profile-study .racha,
 .noche .cv-profile .profile-study .avance{background:var(--raised)!important;border:1px solid var(--line)}
 .noche .cv-profile .profile-study .dias b{background:#132b29;color:#c1d9d3}
-.noche .cv-profile .profile-study .dias b.hecho{background:#79e5b6;color:#0e342e}
+.noche .cv-profile .profile-study .dias b.hecho{background:#135a47;color:#dbfff1}
 .noche .cv-profile .insignias span:not(.hecho){background:#1a3432;border-color:#405c54}
 .noche .cv-profile .insignias span:not(.hecho) b{background:#405d57;box-shadow:none;opacity:1;filter:grayscale(.5)}
 .noche .cv-profile .insignias .hecho small{color:#ceffed!important}
@@ -967,14 +967,44 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
   #aulaView .garden-links button{font-size:clamp(.67rem,2.85vw,.76rem);min-height:32px;padding:3px 0;letter-spacing:-.015em}
 }
 
-.cv-badge-editor {padding:12px 14px;border:1px solid var(--line);border-radius:15px;min-width:0}
-#myBadge .cv-badge-editor {margin-bottom:14px}
-.cv-badge-editor summary {cursor:pointer;font-weight:850}
-.cv-badge-editor summary .cv-admin-badge {margin-inline-start:10px;vertical-align:middle}
-.cv-badge-editor p {margin:10px 0;font-size:.88rem}
-.cv-badge-editor label {display:grid;gap:5px;font-weight:800;max-width:340px}
-.cv-badge-editor select {min-width:0;width:100%;font:inherit;background:var(--paper);color:inherit;border:1px solid var(--line);border-radius:12px;padding:9px}
-.cv-badge-editor .btn {margin-top:10px;padding:9px 14px;font-size:.87rem}
-.cv-badge-editor small {display:block;margin-top:5px}
-
 .cv-identity .cv-admin-badge {display:flex;margin:0 auto 12px}
+
+/* Mantener los controles oscuros también al seleccionarlos. */
+.noche #siteNav a:not([href="/vivi"]) .nav-icon-tile {
+  background:#173431;
+  border-color:#365e53;
+}
+.noche #siteNav a .nav-icon {color:#9cd8c1}
+.noche #siteNav a:is(:hover,[aria-current]) .nav-icon-tile {background:#124f40}
+.noche .cv-footer-brand img {background:var(--panel-dark)}
+.noche .cv-profile .insignias .hecho b {background:#3f3925;box-shadow:inset 0 0 0 1px #786337}
+.noche .school-section {--school-tint:#17463d;--school-ink:#adebd2}
+.noche .school-section--docente {--school-tint:#3a3050;--school-ink:#e6caff}
+.noche .school-detail-icon {background:#102322}
+.noche .school-review-state {background:#48371e;color:#ffe0a1!important}
+.noche .school-review-state[data-state="aprobado"] {background:#17463d;color:#a8f1cb!important}
+.noche .school-review-state[data-state="rechazado"] {background:#572e31;color:#ffc7bf!important}
+.noche #pagePublished {background:var(--raised)}
+.noche .aula-subjects button > span {
+  background:color-mix(in srgb,var(--accent) 32%,#101d23);
+  color:color-mix(in srgb,var(--accent) 30%,white);
+}
+.noche #aulaView .garden-links {background:#102c29}
+.noche #aulaView .garden-links button {background:#193a35!important}
+.noche #aulaView .garden-links button:hover {background:#215349!important}
+.noche #aulaView .garden-links button[aria-pressed="true"] {
+  background:#11634c!important;color:#effff9!important;
+  box-shadow:inset 0 0 0 1px #4eac8b;
+}
+.noche .garden-head strong,.noche .garden-bar span {background:#403421;color:#ffdc96}
+.noche .forecast,.noche .canopy {color:#e4f6ee;border:1px solid #43605a}
+.noche .forecast {background:linear-gradient(120deg,#47351f,#1b3932)}
+.noche .forecast.sky-1,.noche .canopy {background:linear-gradient(115deg,#153649,#183b36)}
+.noche .forecast.sky-2 {background:linear-gradient(115deg,#2c2444,#183447)}
+.noche #aulaView .forecast p,.noche #aulaView .canopy p {color:#d0e3df!important}
+.noche .card .icon,.noche .site-card .icon-card {
+  background:var(--raised);
+  color:color-mix(in srgb,var(--accent,#278669) 32%,white)!important;
+}
+.noche .topic-page a.topic-video-link {background:#145744;color:#edfdf8!important}
+.noche #siteNav .edit-page:hover {background:#1c5044!important}

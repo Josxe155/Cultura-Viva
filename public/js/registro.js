@@ -1,4 +1,3 @@
-import { badgeEditor } from "./distintivos.js";
 import { schoolCourses, canChooseCareer, currentGrade } from "/js/cursos-escolares.mjs?v=cursos1";
 import { googlePhoto, supportedPhoto } from "/js/google-photo.js?v=perfil-foto1";
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
@@ -252,7 +251,6 @@ export function renderRegistry(root, active, { group, email, onReview }) {
             }
             append(description, "span", value);
           }
-          badgeEditor(card, item.id);
           if (role === "estudiante") return;
           const outcome = append(card, "p");
           outcome.className = "school-review-state";

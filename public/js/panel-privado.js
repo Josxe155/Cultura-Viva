@@ -43,7 +43,7 @@ export function watchPrivatePanel(open, reset = () => {}) {
         return;
       }
       heading.hidden = panel.hidden = false;
-      return open(active, user);
+      return open(active);
     },
   );
 }

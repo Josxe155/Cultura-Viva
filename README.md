@@ -91,9 +91,7 @@ El panel cuenta **una ficha por cuenta registrada** en `registroEscolar/{uid}` m
 
 ### Distintivos del perfil
 
-En **Administración escolar → Directorio de cuentas**, busca la ficha, abre **Distintivo** y selecciona **Administrador** (escudo), **Creador** (corona) o **Sin distintivo**. Guarda el cambio. Para tu propia cuenta también puedes usar **Mi distintivo**, incluso sin ficha escolar.
-
-El distintivo se muestra en el menú y perfil de la cuenta. Solo el equipo autorizado puede modificarlo. Las etiquetas se almacenan por separado en `distintivos/{uid}`. Asignar o retirar una etiqueta conserva el rol escolar y todos los permisos anteriores. El panel obtiene la autorización exclusivamente de la lista protegida de cuentas.
+Los distintivos **Administrador** (escudo naranja) y **Creador** (corona roja) se reservan para dos cuentas verificadas. Se guardan en Firestore por UID, sin exponer direcciones de correo en el código. Cada titular puede leer su propio distintivo. Las reglas impiden crear, modificar o eliminar distintivos desde la web, incluso desde el panel administrativo. Los permisos se comprueban por separado.
 
 Configura el acceso administrativo en Firebase Console con estos pasos.
 

@@ -126,7 +126,7 @@ body.chat-page {
 @keyframes voz-onda{to{opacity:.38}}
 @media(prefers-reduced-motion:reduce){#vivi .altavoz.speaking .sound{animation:none}}
 @media(max-width:380px){#vivi .chat-top{gap:5px;padding-inline:9px}}
-.noche #vivi .chat-top .altavoz[aria-pressed=true]{background:#8aebca;color:#103e34}
+.noche #vivi .chat-top .altavoz[aria-pressed=true]{background:#12634f;color:#e1fff5;box-shadow:inset 0 0 0 1px #409477}
 .noche #vivi .chat-top .limpiar{background:transparent!important}
 .noche #vivi .chat-top .limpiar:hover{background:#702d36!important}
 
