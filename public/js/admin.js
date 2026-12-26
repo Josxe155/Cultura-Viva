@@ -167,7 +167,7 @@ function openPanel(active) {
   const visitorCount = document.createElement("strong");
   visitorCount.textContent = "—";
   visitors.append(
-    makeIcon("users"),
+    makeIcon("globe"),
     visitorCount,
     "Visitantes únicos",
     document.createElement("small"),

@@ -964,7 +964,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .noche .cv-footer-brand img {background:var(--panel-dark)}
 .noche .cv-profile .insignias .hecho b {background:#3f3925;box-shadow:inset 0 0 0 1px #786337}
 .noche .school-section {--school-tint:#17463d;--school-ink:#adebd2}
-.noche .school-section--docente {--school-tint:#3a3050;--school-ink:#e6caff}
 .noche .school-detail-icon {background:#102322}
 .noche .school-review-state {background:#48371e;color:#ffe0a1!important}
 .noche .school-review-state[data-state="aprobado"] {background:#17463d;color:#a8f1cb!important}
@@ -1030,13 +1029,14 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 
 /* Herramientas de administración escolar */
 #adminPanel,#adminHeading{
-  --admin-soft:#ecebff;--admin-ink:#453789;--admin-solid:#5342a5;--admin-paper:#fff;
-  --admin-border:#d9dcef;--admin-fg:#19364b;
+  --admin-soft:#dcf3e7;--admin-ink:#13533d;--admin-solid:#116849;--admin-paper:#fff;
+  --admin-border:#c7e3d6;--admin-fg:#173e32;
 }
 .noche :is(#adminPanel,#adminHeading){
-  --admin-soft:#343354;--admin-ink:#e0dcff;--admin-solid:#6251b3;--admin-paper:#162c2c;
-  --admin-border:#465861;--admin-fg:#ebf8f5
+  --admin-soft:#204b3e;--admin-ink:#c4f7dc;--admin-solid:#147450;--admin-paper:#162c2c;
+  --admin-border:#426859;--admin-fg:#ebf8f5
 }
+#adminHeading .cv-visitors {color:var(--admin-ink)}
 #adminPanel button,#refreshRegistry,#adminPanel .upload-channel{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
   padding:10px 18px;min-height:44px;border:1px solid transparent;border-radius:999px;
@@ -1045,18 +1045,18 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 }
 #adminPanel button:disabled{opacity:.6;cursor:default}
 #adminPanel button:not(:disabled):hover,#refreshRegistry:hover,#adminPanel .upload-channel:hover{
-  box-shadow:0 4px 12px #40378520;filter:brightness(.96)
+  box-shadow:0 4px 12px #11493224;filter:brightness(.96)
 }
 #adminPanel button:is(.btn,[aria-expanded=true],[aria-pressed=true]),#refreshRegistry{
   background:var(--admin-solid)!important;color:white!important
 }
-#adminPanel :is(.danger-button,#clearChannel,#clearPhoto){background:#ffe8e8;color:#872b41}
-.noche #adminPanel :is(.danger-button,#clearChannel,#clearPhoto){background:#542f43!important;color:#ffd8df!important}
+#adminPanel :is(.danger-button,#clearChannel,#clearPhoto){background:#ffe8e8;color:#862e24}
+.noche #adminPanel :is(.danger-button,#clearChannel,#clearPhoto){background:#592f2b!important;color:#ffe3dd!important}
 #adminPanel .admin-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px}
 #adminPanel .admin-tools button{min-height:56px;padding:12px 14px}
 #adminPanel .admin-tools svg{width:22px;height:22px;flex:none}
-#adminPanel #openChannels{background:#175e69!important;color:#fff!important}
-#adminPanel #openInbox[aria-expanded=false]{background:#fff0d5;color:#84420b}
+#adminPanel #openChannels{background:#134c3e!important;color:#fff!important}
+#adminPanel #openInbox[aria-expanded=false]{background:#e8f5d9;color:#315722}
 #adminPanel .admin-tools [aria-expanded]::after{content:"+";font-size:1.4rem;line-height:1}
 #adminPanel .admin-tools [aria-expanded=true]::after{content:"−"}
 #adminPanel #pendingResources{border-radius:99px;background:var(--admin-paper)!important;color:var(--admin-ink)!important}
@@ -1073,10 +1073,10 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
   box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;
   width:min(660px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;
   background:var(--admin-paper);color:var(--admin-fg);border:1px solid var(--admin-border);
-  box-shadow:0 20px 90px #041c3150;border-radius:28px
+  box-shadow:0 20px 90px #082c2350;border-radius:28px
 }
 body:has(#social-admin[open]){overflow:hidden}
-#social-admin::backdrop{background:#071c2dc4;backdrop-filter:blur(5px)}
+#social-admin::backdrop{background:#072b21c4;backdrop-filter:blur(5px)}
 .social-head,.network-actions,.photo-row,.profile-source{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .social-head{padding:18px 24px;background:var(--admin-paper);position:sticky;top:0;z-index:2;border-bottom:1px solid var(--admin-border);flex-wrap:nowrap;justify-content:space-between}
 .social-head h2{font-size:clamp(1.3rem,4vw,1.8rem);margin:0}
@@ -1105,7 +1105,7 @@ body:has(#social-admin[open]){overflow:hidden}
 .channel-card strong{font-size:1.1rem;line-height:1.25}
 .channel-card small{font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:.74rem}
 .channel-card span span{font-size:.9rem;font-weight:600}
-.channel-card b,.channels .channel-card b{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:#175e69;color:white}
+.channel-card b,.channels .channel-card b{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:var(--admin-solid,#175e69);color:white}
 .channel-card b svg{width:24px;height:24px}
 .channel-card b img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
 @media(min-width:1000px){#adminHeading .dashboard-totals{grid-template-columns:repeat(6,minmax(0,1fr))}#accountTotals :is(button,.cv-visitors){padding:16px}}

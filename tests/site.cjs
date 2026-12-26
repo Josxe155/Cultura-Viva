@@ -254,6 +254,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(await p.innerText(".cv-visitors strong"),"1");
     assert.equal(await p.locator("#myBadge,.cv-badge-editor").count(),0);
     assert.ok(await p.locator("#adminPanel").isVisible());
+    for (const selector of ["#refreshRegistry","#openReview","#registryFilters button[type=reset]",".school-section--docente .school-details"]) {
+      const [r,g,b] = await p.locator(selector).first().evaluate(el => getComputedStyle(el).backgroundColor.match(/\d+/g).map(Number));
+      assert.ok(g > r && g > b, selector+" debe usar un fondo verde");
+    }
     await p.getByRole("button", {name:/Solicitudes pendientes/}).click();
     await p.getByRole("button", {name:"Verificar docente"}).click();
     await p.getByText("No hay coincidencias.").waitFor();

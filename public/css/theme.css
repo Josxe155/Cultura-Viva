@@ -404,7 +404,6 @@ body:has(.cv-profile[open]){overflow:hidden}
   background: #f7fbf7;
   padding: clamp(14px, 3vw, 24px);
 }
-.school-section--docente { --school-ink: #63487c; --school-tint: #efe7f6; background: #fbf8fd; border-color: #eae2ef; }
 .school-section-heading { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .school-section-heading h3 { margin: 0; color: var(--school-ink); font: 700 1.35rem/1.2 var(--display); }
 .school-section-heading p { margin: 3px 0 0; color: #516761; font-size: .9rem; }
@@ -867,8 +866,6 @@ body#inicio:focus { outline: none; }
   cursor: pointer;
 }
 .dashboard-totals button:first-child { background: #134c3e; color: white; }
-.dashboard-totals button:nth-child(3) { color: #614082; }
-.dashboard-totals button:last-child { color: #89420d; }
 .dashboard-totals button:hover, .dashboard-totals button[aria-pressed=true] { box-shadow: 0 0 0 3px #82b89f; }
 .dashboard-totals svg { width: 26px; height: 26px; }
 .dashboard-totals strong { font: 850 clamp(1.8rem, 3vw, 2.5rem)/1.1 Nunito, sans-serif; overflow-wrap: anywhere; }

@@ -8,7 +8,7 @@ const documents = base + "/v1/" + database + "/documents";
 const photo = "https://lh3.googleusercontent.com/test";
 const encoded = (data) =>
   Buffer.from(JSON.stringify(data)).toString("base64url");
-function token(uid) {
+function token(uid, {verified = true, provider = "google.com"} = {}) {
   const now = Math.floor(Date.now() / 1000);
   return (
     encoded({ alg: "none", typ: "JWT" }) +
@@ -22,10 +22,10 @@ function token(uid) {
       exp: now + 3600,
       auth_time: now,
       email: uid + "@example.org",
-      email_verified: true,
+      email_verified: verified,
       name: "Test",
       picture: photo,
-      firebase: { sign_in_provider: "google.com" },
+      firebase: { sign_in_provider: provider },
     }) +
     "."
   );
@@ -66,6 +66,27 @@ async function request(method, path, auth, body, expected) {
     "perfiles/student": { rol: "estudiante" },
   }))
     await request("PATCH", "/" + path, "owner", { fields: fields(data) }, 200);
+  // El acceso al panel depende de las dos cuentas verificadas, incluso con un rol docente.
+  const configPath = "/adminConfig/admins";
+  const config = emails => ({fields: fields({emails})});
+  const allowed = ["admin@example.org", "second@example.org"];
+  for (const actor of [null, token("student"), token("teacher"), token("other"),
+    token("admin", {verified:false}), token("second", {provider:"password"})]) {
+    for (const path of [configPath, "/registroEscolar", "/buzon", "/visitasUnicas"])
+      await request("GET",path,actor,null,403);
+    await request("PATCH",configPath,actor,config(allowed),403);
+  }
+  for (const actor of [token("admin"),token("second")]) {
+    await request("GET",configPath,actor,null,200);
+    await request("GET","/registroEscolar",actor,null,200);
+    await request("PATCH",configPath,actor,config([...allowed,"other@example.org"]),403);
+    await request("DELETE",configPath,actor,null,403);
+  }
+  for (const invalid of [allowed.slice(0,1),[allowed[0],allowed[0]],[...allowed,"other@example.org"]]) {
+    await request("PATCH",configPath,"owner",config(invalid),200);
+    await request("GET","/registroEscolar",token("admin"),null,403);
+  }
+  await request("PATCH",configPath,"owner",config(allowed),200);
   const { actividad } = await import("../public/js/avance.mjs");
   const basePost={titulo:"Bosques",texto:"Más contenido",video:"",enlace:"",imagenUrl:"",alt:""};
   const entry={...basePost,destino:"categoria-bosques",clave:"cvabcdefghijklmnop",grupo:"Ambiente"};
