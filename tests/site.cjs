@@ -26,6 +26,11 @@ export const isSupported=async()=>false, initializeAnalytics=()=>{};
 const admins=["first@example.org","second@example.org"];
 const testUser={uid:"test",displayName:"María Andrade",photoURL:"https://lh3.googleusercontent.com/mock-photo",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:location.search.includes("staff")?"staff@example.org":admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true,getIdTokenResult:async()=>({claims:{name:"María Andrade",picture:"https://lh3.googleusercontent.com/mock-photo"}})};
 const listeners=new Map();
+const badges=window.badges ||= new Map();
+export const onSnapshot=(key,fn)=>{
+  const notify=()=>fn({data:()=>JSON.parse(localStorage[key]||"null")});
+  badges.set(key,notify);notify();return ()=>badges.delete(key);
+};
 const readValue=path=>JSON.parse(localStorage[path]??"null");
 const snap=path=>({val:()=>readValue(path)});
 window.mockReads={};
@@ -53,16 +58,17 @@ getDocFromServer=async path=>{
  if(path.startsWith("solicitudesDocentes/"))return {data:()=>localStorage[path]?JSON.parse(localStorage[path]):undefined};
  if(path.startsWith("credencialesDocentes/")) return {data:()=>undefined};
  if(path.startsWith("progresoAula/"))return {data:()=>JSON.parse(localStorage[path]||"null")};
+ if(path.startsWith("distintivos/")) return {data:()=>JSON.parse(localStorage[path]||"null")};
  if(path!=="adminConfig/admins")throw Error(path);
  return {data:()=>({emails:admins})};
 },
 onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
 signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k),{exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=(q)=>{count(q.name);
   if(!["aportesEducativos","registroEscolar","visitasUnicas"].includes(q?.name))return [];
-  const docs=Object.keys(localStorage).filter(key=>key.startsWith(q.name+"/")).map(ref=>({ref,data:()=>JSON.parse(localStorage[ref])}))
+  const docs=Object.keys(localStorage).filter(key=>key.startsWith(q.name+"/")).map(ref=>({ref,id:ref.split("/")[1],data:()=>JSON.parse(localStorage[ref])}))
     .filter(item=>(q.filters||[]).every(filter=>!filter||item.data()[filter.field]===filter.value));
   return {docs,size:docs.length,forEach:fn=>docs.forEach(fn)};
-},getCountFromServer=async q=>({data:()=>({count:getDocs(q).size})}),collection=(db,name)=>({name}),query=({name},...filters)=>({name,filters}),where=(field,op,value)=>({field,value}),limit=()=>{},orderBy=()=>{},startAfter=()=>{},serverTimestamp=()=>Date.now(),deleteDoc=()=>{},updateDoc=async(k,x)=>{localStorage[k]=JSON.stringify({...JSON.parse(localStorage[k]),...x})},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x)},runTransaction=async (db, fn)=>{
+},getCountFromServer=async q=>({data:()=>({count:getDocs(q).size})}),collection=(db,name)=>({name}),query=({name},...filters)=>({name,filters}),where=(field,op,value)=>({field,value}),limit=()=>{},orderBy=()=>{},startAfter=()=>{},serverTimestamp=()=>Date.now(),deleteDoc=async k=>{localStorage.removeItem(k);badges.get(k)?.()},updateDoc=async(k,x)=>{localStorage[k]=JSON.stringify({...JSON.parse(localStorage[k]),...x})},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x);badges.get(k)?.()},runTransaction=async (db, fn)=>{
  if(typeof db!=="string")return fn({get:getDoc,set:setDoc});
  const value=fn(readValue(db));
  if(value!==undefined)await set(db,value);
@@ -225,6 +231,18 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByText(/Una cuenta por registro escolar/).waitFor();
     assert.equal(await total.innerText(), "2");
     assert.equal(await p.innerText(".cv-visitors strong"),"1");
+    await p.click("#myBadge summary");
+    await p.selectOption("#myBadge select","creador");
+    await p.click("#myBadge button");
+    await p.getByText("Distintivo guardado.",{exact:true}).waitFor();
+    await p.click(".cv-avatar-link");
+    assert.equal(await p.innerText(".cv-identity .cv-admin-badge"),"Creador");
+    await p.click(".cv-dismiss");
+    await p.selectOption("#myBadge select","");
+    await p.click("#myBadge button");
+    await p.getByText("Distintivo retirado.",{exact:true}).waitFor();
+    assert.equal(await p.locator(".cv-profile-link .cv-admin-badge").count(),0);
+    assert.ok(await p.locator("#adminPanel").isVisible());
     await p.getByRole("button", {name:/Solicitudes pendientes/}).click();
     await p.getByRole("button", {name:"Verificar docente"}).click();
     await p.getByText("No hay coincidencias.").waitFor();
@@ -233,6 +251,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByLabel("Correo electrónico completo").fill("luis@example.org");
     await p.getByRole("button", {name:"Buscar", exact:true}).click();
     await p.getByText("Docente verificado").waitFor();
+    await p.click("#registry .cv-badge-editor summary");
+    await p.selectOption("#registry .cv-badge-editor select","administrador");
+    await p.click("#registry .cv-badge-editor button");
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage["distintivos/profesor"]).tipo),"administrador");
     assert.equal(await p.locator(".school-account").count(), 1);
     assert.equal(await total.innerText(), "2");
     assert.equal(await p.innerText(".cv-visitors strong"),"1");
@@ -289,7 +311,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.setViewportSize({ width: 360, height: 800 });
     await p.goto("https://localhost/?onboard");
     await p.click(".cv-avatar-link");
-    await p.locator(".cv-identity .cv-admin-badge").waitFor();
+    assert.equal(await p.locator(".cv-identity .cv-admin-badge").count(),0);
+    assert.ok(await p.locator(".cv-identity a[href='/admin']").isVisible());
     assert.equal(await p.locator(".cv-choice").count(),0);
     await p.goto("https://localhost/?onboard&staff");
     await p.getByText("¿Eres docente o eres estudiante?").waitFor();
@@ -421,6 +444,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(await p.getByRole("button", { name: "Comprobar respuesta" }).isDisabled(), true);
     await p.setViewportSize({ width: 1280, height: 800 });
     for (const path of ["/", "/admin"]) {
+      await p.evaluate((tipo)=>localStorage["distintivos/normal"]=JSON.stringify({tipo}),path==="/"?"creador":"administrador");
       await p.goto("https://localhost" + path + "?guest");
       await p.getByRole("button", { name: "Iniciar sesión" }).waitFor();
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
@@ -438,6 +462,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
         }),
       );
       assert.equal(await p.innerText(".nav-login"), "Cerrar sesión");
+      assert.equal(await p.textContent(".cv-profile-link .cv-admin-badge"),path==="/"?"Creador":"Administrador");
       assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
       assert.equal(
         await p.locator(".edit-page,[data-admin-link],.gjs-shell").count(),

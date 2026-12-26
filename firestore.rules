@@ -19,6 +19,16 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // Los distintivos son decorativos y nunca intervienen en isAdmin().
+    match /distintivos/{uid} {
+      allow get: if isOwner(uid) || isAdmin();
+      allow create, update: if isAdmin()
+        && (isOwner(uid) || exists(/databases/$(database)/documents/registroEscolar/$(uid)))
+        && request.resource.data.keys().hasOnly(['tipo'])
+        && request.resource.data.tipo in ['administrador', 'creador'];
+      allow delete: if isAdmin();
+    }
+
     // Marcador de navegador sin identidad, fecha, curso ni historial.
     match /visitasUnicas/{id} {
       allow create: if id.matches('^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$')

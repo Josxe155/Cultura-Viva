@@ -89,6 +89,12 @@ El panel cuenta **una ficha por cuenta registrada** en `registroEscolar/{uid}` m
 
 **Medición de secciones** usa la misma propiedad GA4 en un documento separado. Se envía una vista por navegación, se omiten recargas y cada sección genera un evento por documento, por ejemplo `abrir_jardin` y `abrir_perfil`. Solo se admiten nombres predefinidos. La medición excluye referencias, parámetros, contenido y datos de la cuenta. El almacenamiento analítico y la publicidad están desactivados. Google puede procesar datos técnicos de conexión. Las señales de privacidad GPC y DNT desactivan la etiqueta. Los informes de Analytics pueden diferir del contador local.
 
+### Distintivos del perfil
+
+En **Administración escolar → Directorio de cuentas**, busca la ficha, abre **Distintivo** y selecciona **Administrador** (escudo), **Creador** (corona) o **Sin distintivo**. Guarda el cambio. Para tu propia cuenta también puedes usar **Mi distintivo**, incluso sin ficha escolar.
+
+El distintivo se muestra en el menú y perfil de la cuenta. Solo el equipo autorizado puede modificarlo. Las etiquetas se almacenan por separado en `distintivos/{uid}`. Asignar o retirar una etiqueta conserva el rol escolar y todos los permisos anteriores. El panel obtiene la autorización exclusivamente de la lista protegida de cuentas.
+
 Configura el acceso administrativo en Firebase Console con estos pasos.
 
 1. Activa Google en Authentication y autoriza el dominio `cultura-viva-ec.web.app`.

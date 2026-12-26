@@ -1,9 +1,9 @@
+import { paintBadge } from "./distintivos.js";
 import { startMetrics, section } from "./medicion.js";
 import { accountTheme, openSettings } from "./preferencias.js";
 import { observar } from "./viva-db.js";
 import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
 import {
-  adminBadge,
   guestCourse,
   guestEntry,
   profileSession,
@@ -128,7 +128,7 @@ export function watchSession(reset, ready) {
         profile.avatar(),
         document.createTextNode("Perfil"),
       );
-      if (profile.admin) profileButton.insertAdjacentHTML("beforeend",adminBadge);
+      paintBadge(profileButton, profile.badge);
       shortcut.replaceChildren(
         profile.avatar(),
         document.createTextNode("Perfil"),
@@ -221,7 +221,7 @@ export function watchSession(reset, ready) {
                 "No se pudo cerrar la sesión. Inténtalo otra vez.";
             }
           },
-          () => render(user),
+          value => paintBadge(profileButton, value),
           admin,
         );
         if (!(await profile.completed) || !active()) return;

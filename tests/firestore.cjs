@@ -72,6 +72,22 @@ async function request(method, path, auth, body, expected) {
   const group={nombreCuenta:"Test",foto:photo,correo:"student@example.org",estado:"activo",curso:"Octavo",rol:"estudiante",especialidad:""};
   const register=(paralelos,expected)=>request("PATCH","/registroEscolar/student",user,{fields:fields({...group,paralelos})},expected);
   await register({Octavo:"A"},200);
+  const badgePath = "/distintivos/student";
+  for (const tipo of ["administrador","creador"]) {
+    const body = {fields:fields({tipo})};
+    await request("PATCH",badgePath,user,body,403);
+    await request("PATCH",badgePath,token("admin"),body,200);
+    await request("GET",badgePath,user,null,200);
+    await request("GET",badgePath,token("teacher"),null,403);
+    await request("GET","/adminConfig/admins",user,null,403);
+    await request("GET","/registroEscolar",user,null,403);
+    await request("PATCH","/contenido/prueba",user,body,403);
+    await request("DELETE",badgePath,user,null,403);
+  }
+  await request("PATCH",badgePath,token("admin"),{fields:fields({tipo:"otro"})},403);
+  await request("PATCH",badgePath,token("admin"),{fields:fields({tipo:"creador",permisos:1})},403);
+  await request("DELETE",badgePath,token("admin"),null,200);
+  await request("PATCH","/distintivos/admin",token("admin"),{fields:fields({tipo:"creador"})},200);
   await register({Octavo:"B",Noveno:"C"},200);
   await register({Octavo:"Z"},403);
   await register({"Primero de Bachillerato":"A"},200);

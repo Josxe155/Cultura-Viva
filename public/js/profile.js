@@ -1,3 +1,4 @@
+import { paintBadge, watchBadge } from "./distintivos.js";
 import { resumen } from "./comunidad.js";
 import {
   canChooseCareer,
@@ -19,7 +20,6 @@ import {
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-export const adminBadge = '<span class="cv-admin-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 12 3 3 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Administrador</span>';
 const roles = { docente: "Docente", estudiante: "Estudiante" };
 const briefcase =
   '<path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M3 11q9 5 18 0m-9 1v3"/>';
@@ -115,7 +115,7 @@ export function guestEntry(force = false) {
     const adminLogin = document.createElement("button");
     adminLogin.type = "button";
     adminLogin.className = "cv-text";
-    adminLogin.textContent = "Acceso administrativo";
+    adminLogin.textContent = "Ya tengo una cuenta";
     adminLogin.onclick = async () => {
       adminLogin.disabled = true;
       try { await signInWithGoogle(); }
@@ -157,13 +157,20 @@ export function guestEntry(force = false) {
   return { completed, destroy };
 }
 
-export function profileSession(user, active, logout, onIdentityChange, admin) {
+export function profileSession(user, active, logout, onBadgeChange, admin) {
   const ref = doc(db, "perfiles", user.uid);
   const dialog = document.createElement("dialog");
   dialog.className = "cv-profile";
   dialog.setAttribute("aria-labelledby", "profile-title");
   document.body.append(dialog);
-  let role, registration, resolve;
+  let role, registration, resolve, badge;
+  const unsubscribeBadge = watchBadge(user.uid, value => {
+    if (!active()) return;
+    badge = value;
+    const identity = dialog.querySelector(".cv-identity");
+    if (identity) paintBadge(identity, badge);
+    onBadgeChange(badge);
+  });
   const completed = new Promise((done) => (resolve = done));
   dialog.addEventListener("cancel", (event) => {
     if (!registration) event.preventDefault();
@@ -382,7 +389,7 @@ export function profileSession(user, active, logout, onIdentityChange, admin) {
     identity.prepend(avatar(user));
     identity.querySelector("h2").textContent = user.displayName || "Mi cuenta";
     identity.querySelector(".cv-email").textContent = user.email || "";
-    if (admin) identity.insertAdjacentHTML("afterbegin", adminBadge);
+    paintBadge(identity, badge);
     if (role === "administrador") {
       identity.querySelector(".profile-role").remove();
       identity.insertAdjacentHTML("beforeend", '<a class="btn" href="/admin">Administración escolar</a>');
@@ -523,11 +530,12 @@ export function profileSession(user, active, logout, onIdentityChange, admin) {
   read();
   return {
     completed,
-    admin,
+    get badge() { return badge; },
     course: () => currentGrade(registration),
     avatar: () => avatar(user),
     open: details,
     destroy() {
+      unsubscribeBadge();
       resolve(false);
       dialog.close();
       dialog.remove();
