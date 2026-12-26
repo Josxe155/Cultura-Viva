@@ -69,13 +69,21 @@ function identity(parent, { nombre, funcion, foto, distintivo }) {
   author.className = "cv-aporte-author";
   author.append(googleAvatar(nombre, foto, { lazy: true }));
   const info = append(author, "div");
-  append(info, "strong", nombre);
+  const line = append(info, "div");
+  line.className = "cv-author-name";
+  append(line, "strong", nombre);
+  paintBadge(line, distintivo);
+  const mark = line.querySelector(".cv-admin-badge");
+  if (mark) {
+    mark.title = mark.textContent;
+    mark.setAttribute("aria-label", mark.title);
+    mark.setAttribute("role", "img");
+  }
   if (distintivo !== "creador" && funcion) {
     const subject = append(info, "span", funcion);
     subject.className = "cv-subject";
     subject.prepend(makeIcon(staffIcon(funcion)));
   }
-  paintBadge(author, distintivo);
 }
 
 function card(parent, data) {
@@ -115,7 +123,7 @@ function formFor(parent, author, user, refresh, active) {
     parent,
     "p",
     author.distintivo === "creador"
-      ? "Al aprobarse el aporte se mostrarán tu nombre, tu foto y el distintivo de Creador. Tu asignatura quedará en tu ficha escolar."
+      ? "Al aprobarse el aporte se mostrarán tu nombre, tu foto y el distintivo de Creador."
       : "Al aprobarse el aporte se mostrarán tu nombre, tu foto y tu asignatura o profesión.",
   );
   const form = append(parent, "form");
@@ -372,11 +380,16 @@ export async function renderAportes(root, user, active) {
       return;
     }
     try {
-      let credential = (
-        await getDocFromServer(doc(db, "registroEscolar", user.uid))
-      ).data();
+      if (!user.emailVerified) return;
+      const [registration, permit] = await Promise.all([
+        getDocFromServer(doc(db, "registroEscolar", user.uid)),
+        getDocFromServer(doc(db, "autoresAportes", user.uid)),
+      ]);
+      const invitation = permit.data();
+      const invited = invitation?.estado === "aprobado" && invitation.email === user.email;
+      let credential = invited ? invitation : registration.data();
       if (!active()) return;
-      if (credential?.rol !== "docente") {
+      if (!invited && credential?.rol !== "docente") {
         const ref = doc(db, "solicitudesDocentes", user.uid);
         credential = (await getDocFromServer(ref)).data();
         if (!active()) return;
@@ -393,7 +406,7 @@ export async function renderAportes(root, user, active) {
       const teacher = append(tools, "section");
       teacher.className = "cv-resource";
 
-      if (!user.emailVerified || credential.estado !== "aprobado") {
+      if (credential.estado !== "aprobado") {
         append(
           teacher,
           "p",
@@ -425,7 +438,7 @@ export async function renderAportes(root, user, active) {
         composer,
         {
           nombre: credential.nombre,
-          funcion: distintivo === "creador" ? "" : credential.funcion,
+          funcion: invited || distintivo === "creador" ? "" : credential.funcion,
           ...(distintivo ? { distintivo } : {}),
           foto: supportedPhoto(claims.picture) ? claims.picture : "",
         },

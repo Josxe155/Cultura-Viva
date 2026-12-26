@@ -1143,10 +1143,24 @@ html { -webkit-tap-highlight-color: transparent; }
   align-items:center;
   overflow-wrap:anywhere;
 }
-.cv-aporte-author > .cv-avatar {grid-column:1;grid-row:1 / 3}
-.cv-aporte-author > .cv-admin-badge {grid-column:2;grid-row:1;align-self:end}
-.cv-aporte-author > div {grid-column:2;grid-row:2;min-width:0}
-.cv-aporte-author:not(:has(.cv-admin-badge)) > div {grid-row:1 / 3}
+.cv-author-name {
+  display:flex;
+  align-items:center;
+  gap:7px;
+}
+.cv-author-name strong {min-width:0}
+.cv-aporte-author .cv-author-name .cv-admin-badge {
+  display:inline-grid;
+  place-items:center;
+  flex:none;
+  width:22px;
+  height:22px;
+  padding:0;
+  border-radius:50%;
+  font-size:0;
+  gap:0;
+}
+.cv-author-name .cv-admin-badge svg {width:15px;height:15px}
 .cv-aporte-author div > .cv-subject {
   display:flex;
   gap:7px;

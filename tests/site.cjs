@@ -58,7 +58,7 @@ getDocFromServer=async path=>{
  if(path.startsWith("solicitudesDocentes/"))return {data:()=>localStorage[path]?JSON.parse(localStorage[path]):undefined};
  if(path.startsWith("credencialesDocentes/")) return {data:()=>undefined};
  if(path.startsWith("progresoAula/"))return {data:()=>JSON.parse(localStorage[path]||"null")};
- if(path.startsWith("distintivos/")) return {data:()=>JSON.parse(localStorage[path]||"null")};
+ if(path.startsWith("autoresAportes/") || path.startsWith("distintivos/")) return {data:()=>JSON.parse(localStorage[path]||"null")};
  if(path!=="adminConfig/admins")throw Error(path);
  return {data:()=>({emails:admins})};
 },
@@ -660,6 +660,22 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       assert.ok((await p.locator("main .icon-card use").count()) > 0);
       console.log(width, "OK");
     }
+    await p.evaluate(() => {
+      localStorage["registroEscolar/test"] = JSON.stringify({rol:"estudiante",estado:"activo",curso:"Octavo"});
+      localStorage["distintivos/test"] = JSON.stringify({tipo:"creador"});
+      localStorage["autoresAportes/test"] = JSON.stringify({nombre:"Autor invitado",email:"first@example.org",estado:"aprobado"});
+    });
+    await p.goto("https://localhost/aportes");
+    await p.getByText("+ Agregar aporte").click();
+    const signature = p.locator("#nuevoAporte .cv-author-name");
+    assert.equal(await signature.locator("strong").innerText(),"Autor invitado");
+    const badgeBox = await signature.getByRole("img",{name:"Creador"}).boundingBox();
+    const nameBox = await signature.locator("strong").boundingBox();
+    assert.ok(badgeBox.x >= nameBox.x + nameBox.width && Math.abs(badgeBox.y-nameBox.y)<8);
+    await p.evaluate(() => {
+      localStorage.removeItem("autoresAportes/test");
+      localStorage.removeItem("distintivos/test");
+    });
     await p.evaluate(() => {
       localStorage["perfiles/test"] = JSON.stringify({ rol: "docente" });
       localStorage["registroEscolar/test"] = JSON.stringify({

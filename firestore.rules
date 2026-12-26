@@ -221,9 +221,16 @@ service cloud.firestore {
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado'])
         && request.resource.data.estado in ['aprobado','rechazado'];
     }
+    // Autorización individual de envío, independiente del perfil y del distintivo.
+    match /autoresAportes/{uid} {
+      allow get: if googleVerified() && isOwner(uid);
+      allow write: if false;
+    }
     match /aportesEducativos/{id} {
       function validAuthor(data) {
-        let teacher = verifiedTeacher(request.auth.uid)
+        let permit = /databases/$(database)/documents/autoresAportes/$(request.auth.uid);
+        let invited = exists(permit) && get(permit).data.email == request.auth.token.email;
+        let teacher = invited ? get(permit).data : verifiedTeacher(request.auth.uid)
           ? get(/databases/$(database)/documents/registroEscolar/$(request.auth.uid)).data
           : get(/databases/$(database)/documents/solicitudesDocentes/$(request.auth.uid)).data;
         let badgePath = /databases/$(database)/documents/distintivos/$(request.auth.uid);
@@ -234,7 +241,7 @@ service cloud.firestore {
         return teacher.estado == "aprobado" && data.autorUid == request.auth.uid
           && textField(data.nombre, 120) && data.nombre == teacher.nombre
           && data.get('distintivo', '') == badge
-          && (badge == 'creador' ? data.funcion == ''
+          && ((invited || badge == 'creador') ? data.funcion == ''
             : (textField(data.funcion, 120) && data.funcion == teacher.funcion))
           && data.foto == (hasGooglePhoto ? picture : '');
       }

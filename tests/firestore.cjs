@@ -257,6 +257,18 @@ async function request(method, path, auth, body, expected) {
   await create("fake-admin", token("teacher"), {...data,distintivo:"administrador"},403);
   await create("fake-creator", token("teacher"), {...data,distintivo:"creador",funcion:""},403);
   await create("badge-only", user, {...data,autorUid:"student",distintivo:"creador",funcion:""},403);
+  const permitPath = "/autoresAportes/student";
+  const permit = {fields:fields({nombre:"Autor",estado:"aprobado",email:"student@example.org"})};
+  const invitedPost = {...data,nombre:"Autor",autorUid:"student",distintivo:"creador",funcion:""};
+  await request("PATCH",permitPath,user,permit,403);
+  await request("PATCH",permitPath,"owner",permit,200);
+  await request("GET",permitPath,token("teacher"),null,403);
+  await create("invited",user,invitedPost,200);
+  await create("invited-name",user,{...invitedPost,nombre:"Otro"},403);
+  await create("invited-direct",user,{...invitedPost,estado:"aprobado"},403);
+  await create("invited-unverified",token("student",{verified:false}),invitedPost,403);
+  await request("DELETE",permitPath,"owner",null,200);
+  await create("revoked",user,invitedPost,403);
   await create("valid", token("teacher"), data, 200);
   await request("PATCH","/distintivos/teacher","owner",{fields:fields({tipo:"administrador"})},200);
   await create("real-admin",token("teacher"),{...data,distintivo:"administrador"},200);
