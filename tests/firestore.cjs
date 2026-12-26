@@ -74,7 +74,15 @@ async function request(method, path, auth, body, expected) {
   await register({Octavo:"A"},200);
   await register({Octavo:"B",Noveno:"C"},200);
   await register({Octavo:"Z"},403);
-  await register({"Primero de Bachillerato":"A"},403);
+  await register({"Primero de Bachillerato":"A"},200);
+  await register({"Primero":"A"},403);
+  const marker = "/visitasUnicas/12345678-1234-4abb-8555-123456789abc";
+  const visitData = {fields:fields({visita:1})};
+  await request("PATCH",marker,null,visitData,200);
+  await request("PATCH",marker,null,visitData,403);
+  await request("GET",marker,user,null,403);
+  await request("GET","/visitasUnicas",token("admin"),null,200);
+  await request("PATCH",marker.replace("abc","def"),null,{fields:fields({visita:1, nombre:"x"})},403);
   const links={fields:fields({youtube:"https://www.youtube.com/@ejemplo"})};
   await request("PATCH","/canales/oficiales",user,links,403);
   await request("PATCH","/canales/oficiales",token("admin"),links,200);

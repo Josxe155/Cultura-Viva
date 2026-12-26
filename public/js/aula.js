@@ -1,3 +1,4 @@
+import { section } from "./medicion.js";
 import { cambiar, observar } from "./viva-db.js";
 import { actividad, precios, dia, lunes, moneda } from "./avance.mjs";
 import { score, ranking } from "./ranking.js";
@@ -133,7 +134,7 @@ export async function renderAula(root, user, active, registeredCourse) {
   const bank = () =>
     subjectsForCourse(course.id).flatMap((subject) => questionsForCourse(subject, course.id));
   const progress = () => {
-    const completed = new Set(state.resueltos);
+    const completed = completedExercises();
     const all = bank();
     return all.filter((q) => completed.has(q[0])).length + " / " + all.length;
   };
@@ -168,6 +169,7 @@ export async function renderAula(root, user, active, registeredCourse) {
     memory.history[historyKey] = history;
     saveMemory();
     number = 0;
+    section("ejercicio");
     view = "ejercicio";
   }
 
@@ -192,7 +194,7 @@ export async function renderAula(root, user, active, registeredCourse) {
     root.innerHTML = `<div class="aula-summary">
       <div>${titleBadge(state.titulo)}<small>Título activo</small></div>
       <div>${moneda}<strong>${state.saldo}</strong><small>Puntos Viva</small></div>
-      <div><svg class="metric" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="26" rx="6" fill="#168c83"/><rect x="10" y="2" width="12" height="6" rx="3" fill="#82e6cc"/><path d="m10 17 4 4 8-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>${progress()}</strong><small>Ejercicios acreditados</small></div>
+      <div><svg class="metric" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="26" rx="6" fill="#168c83"/><rect x="10" y="2" width="12" height="6" rx="3" fill="#82e6cc"/><path d="m10 17 4 4 8-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>${progress()}</strong><small>${user ? "Ejercicios acreditados" : "Ejercicios practicados"}</small></div>
       <div class="aula-lives"><svg class="metric" viewBox="0 0 32 32" aria-hidden="true"><path fill="#ed525c" d="M16 29C10 24 1 18 1 10a8 8 0 0 1 15-3 8 8 0 0 1 15 3c0 8-9 14-15 19"/><path d="M6 11q0-4 4-4" stroke="#ffcecf" stroke-width="3" fill="none" stroke-linecap="round"/></svg><strong>${remaining(state)} / 3</strong><small>Vidas disponibles</small></div>
     </div>
     <p class="aula-note" ${ref && available ? "hidden" : ""}>${
@@ -200,7 +202,7 @@ export async function renderAula(root, user, active, registeredCourse) {
         ? available
           ? ""
           : "No pudimos cargar tu progreso. Puedes practicar y recargar la página para reintentar."
-        : "Explora las asignaturas. Inicia sesión para responder, guardar tu progreso y ganar Puntos Viva."
+        : "Practica sin cuenta. Inicia sesión para acumular Puntos Viva y sincronizar el progreso."
     }</p>
     <div class="aula-course">
       ${
@@ -389,14 +391,6 @@ export async function renderAula(root, user, active, registeredCourse) {
         <button type="button" data-new-round>Nueva ronda</button>
       </div>
     </article>`;
-    if (!user) {
-      const prompt = byId("aulaAnswer");
-      prompt.innerHTML =
-        '<button class="btn" type="button">Inicia sesión para responder</button>';
-      prompt.firstChild.onclick = () =>
-        document.querySelector(".nav-login")?.click();
-      return;
-    }
     const inputs = byId("aulaInputs");
     if (format === "number") {
       inputs.innerHTML =
@@ -467,6 +461,7 @@ export async function renderAula(root, user, active, registeredCourse) {
       if (!available && !practice.has(id)) {
         practice.add(id);
         memory.practiced = [...practice];
+        root.querySelector(".aula-summary div:nth-child(3) strong").textContent = progress();
         saveMemory();
       }
       if (available) {
@@ -577,7 +572,7 @@ export async function renderAula(root, user, active, registeredCourse) {
     if (!button || button.disabled) return;
     const data = button.dataset;
     message = "";
-    if ("view" in data) view = data.view;
+    if ("view" in data) { view = data.view; section(view); }
     else if ("step" in data) number += Number(data.step);
     else if ("subject" in data) {
       selected = subjectsForCourse(course.id).find(([id]) => id === data.subject);

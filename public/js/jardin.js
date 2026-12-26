@@ -1,3 +1,4 @@
+import { section as sectionMetric } from "./medicion.js";
 import { iniciarAudio, sonar } from "./efectos.js";
 import { precios, moneda } from "./avance.mjs";
 import { leer, cambiar } from "./viva-db.js";
@@ -465,6 +466,7 @@ export async function garden(panel, state, user, buy) {
     market.onchange();
     for(const b of panel.querySelectorAll("[data-go]")) b.onclick=()=>{
       sound("tap");
+      sectionMetric({".garden-layout":"cultivar", ".delivery":"pedidos", ".seed-book":"album", ".garden-market":"tienda"}[b.dataset.go]);
       showSection(b.dataset.go);
     };
     panel.querySelector("[data-cover]").onclick = () => apply(map => {

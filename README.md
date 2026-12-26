@@ -29,7 +29,9 @@ Con una cuenta, el modo claro u oscuro se sincroniza. La opción Sistema y los d
 
 ## 🎓 Perfil y trayectoria escolar
 
-Al entrar como visitante, elige **Estudiante** o **Docente**. La ficha temporal se conserva en la pestaña. Al crear una cuenta con Google, el rol elegido queda vinculado al perfil. Los docentes indican su nombre y función para que el equipo administrador revise la solicitud.
+Los estudiantes pueden entrar y resolver ejercicios sin cuenta. Seleccionan curso y paralelo A, B o C, y en bachillerato también su especialidad. El registro temporal dura lo que dure la pestaña y los aciertos de práctica se recuerdan en el navegador. El menú permite cambiar el curso del visitante. Se necesita una cuenta para acreditar puntos, sincronizar el progreso y publicar.
+
+Los docentes entran con Google antes de completar la ficha de verificación. La sesión se conserva en el navegador cuando el almacenamiento está disponible. En equipos compartidos conviene cerrar sesión al terminar. El acceso administrativo se valida por separado. Una cuenta autorizada puede entrar directamente sin crear un perfil escolar y conserva cualquier ficha anterior.
 
 Los estudiantes confirman su edad y curso una sola vez desde el perfil. Cultura Viva calcula el avance a partir del curso declarado y los ciclos transcurridos en el régimen Costa–Galápagos.
 
@@ -82,6 +84,10 @@ Para probar las reglas de preferencias en local después de instalar las depende
 ## 🔐 Administración y privacidad
 
 El panel cuenta **una ficha por cuenta registrada** en `registroEscolar/{uid}` mediante consultas de agregación. Las recargas y visitas repetidas no suman cuentas. El resumen se actualiza al abrir el panel, al pulsar **Actualizar** y al revisar solicitudes.
+
+**Visitantes únicos** cuenta navegadores desde la puesta en marcha del contador. Firestore acepta una marca fija por clave aleatoria y solo el equipo administrador puede consultar la colección. El navegador conserva la confirmación local. Borrar datos, cambiar de dispositivo o navegar en modo privado puede alterar el total. Es una estimación y no protege de visitas automatizadas.
+
+**Medición de secciones** usa la misma propiedad GA4 en un documento separado. Se envía una vista por navegación, se omiten recargas y cada sección genera un evento por documento, por ejemplo `abrir_jardin` y `abrir_perfil`. Solo se admiten nombres predefinidos. La medición excluye referencias, parámetros, contenido y datos de la cuenta. El almacenamiento analítico y la publicidad están desactivados. Google puede procesar datos técnicos de conexión. Las señales de privacidad GPC y DNT desactivan la etiqueta. Los informes de Analytics pueden diferir del contador local.
 
 Configura el acceso administrativo en Firebase Console con estos pasos.
 

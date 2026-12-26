@@ -11,7 +11,7 @@ import {
   saveRegistration,
   syncRegistrationPhoto,
 } from "/js/registro.js?v=cursos1";
-import { db } from "/js/firebase-client.js?v=menu-editor1";
+import { db, signInWithGoogle, authErrorMessage } from "/js/firebase-client.js?v=menu-editor1";
 import {
   doc,
   getDocFromServer,
@@ -19,6 +19,7 @@ import {
   updateDoc,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
+export const adminBadge = '<span class="cv-admin-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3 6v6q1 7 9 10 8-3 9-10V6Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m7 12 3 3 7-7" fill="none" stroke="currentColor" stroke-width="2"/></svg>Administrador</span>';
 const roles = { docente: "Docente", estudiante: "Estudiante" };
 const briefcase =
   '<path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M3 11q9 5 18 0m-9 1v3"/>';
@@ -35,7 +36,7 @@ function renderRoleChoice(dialog, guest) {
       <img src="/assets/logo.svg?v=2" alt="Cultura Viva" width="62" height="62">
       <p class="cv-kicker">Te damos la bienvenida</p>
       <h2 id="profile-title">¿Eres docente o eres estudiante?</h2>
-      <p>${guest ? "Elige tu perfil para entrar a la página." : "Confirma tu perfil escolar. Esta elección será definitiva."}</p></div>
+      <p>${guest ? "Si eres estudiante, puedes entrar sin cuenta. Para acceder como docente, inicia sesión con Google." : "Confirma tu perfil escolar. Esta elección será definitiva."}</p></div>
       <form class="cv-choice">
       <div class="cv-roles">${Object.entries(roles)
         .map(
@@ -72,8 +73,8 @@ export function guestCourse() {
   return currentGrade(draft);
 }
 
-export function guestEntry() {
-  if (seen || Object.hasOwn(roles, draft?.rol)) return null;
+export function guestEntry(force = false) {
+  if (!force && (seen || draft?.rol === "estudiante")) return null;
   const dialog = document.createElement("dialog");
   dialog.className = "cv-profile cv-entry";
   dialog.setAttribute("aria-labelledby", "profile-title");
@@ -86,8 +87,44 @@ export function guestEntry() {
     dialog.remove();
     finish();
   }
+  function teacherLogin() {
+    dialog.innerHTML = `<h2 id="profile-title">Acceso docente</h2>
+      <p>Inicia sesión para completar tu ficha y solicitar la verificación. La sesión se mantendrá abierta en este navegador hasta que salgas.</p>
+      <button class="btn">Iniciar sesión con Google</button>
+      <button class="cv-text">Volver a la elección</button><p role="status"></p>`;
+    dialog.querySelector(".cv-text").onclick = () => {
+      draft = null;
+      try { sessionStorage.removeItem(draftKey); } catch {}
+      choose();
+    };
+    const login = dialog.querySelector(".btn");
+    login.onclick = async () => {
+      login.disabled = true;
+      draft = {rol:"docente"};
+      try { sessionStorage.setItem(draftKey, JSON.stringify(draft)); } catch {}
+      try { await signInWithGoogle(); }
+      catch (err) {
+        login.disabled = false;
+        dialog.querySelector("[role=status]").textContent = authErrorMessage(err);
+      }
+    };
+    login.focus();
+  }
   function choose() {
     renderRoleChoice(dialog, true);
+    const adminLogin = document.createElement("button");
+    adminLogin.type = "button";
+    adminLogin.className = "cv-text";
+    adminLogin.textContent = "Acceso administrativo";
+    adminLogin.onclick = async () => {
+      adminLogin.disabled = true;
+      try { await signInWithGoogle(); }
+      catch (error) {
+        adminLogin.disabled = false;
+        dialog.querySelector('[role="status"]').textContent = authErrorMessage(error);
+      }
+    };
+    dialog.append(adminLogin);
     const form = dialog.querySelector("form");
     const button = form.querySelector("button");
     form.onchange = () => (button.disabled = false);
@@ -95,6 +132,7 @@ export function guestEntry() {
       event.preventDefault();
       const role = new FormData(form).get("rol");
       if (!Object.hasOwn(roles, role)) return;
+      if (role === "docente") return teacherLogin();
       registerSchool(
         dialog,
         null,
@@ -119,7 +157,7 @@ export function guestEntry() {
   return { completed, destroy };
 }
 
-export function profileSession(user, active, logout, onIdentityChange) {
+export function profileSession(user, active, logout, onIdentityChange, admin) {
   const ref = doc(db, "perfiles", user.uid);
   const dialog = document.createElement("dialog");
   dialog.className = "cv-profile";
@@ -215,7 +253,7 @@ export function profileSession(user, active, logout, onIdentityChange) {
     try {
       registration = await readRegistration(user);
       if (!active()) return;
-      if (!registration && draft?.rol === role) {
+      if (!admin && !registration && draft?.rol === role && role === "estudiante" && draft.paralelos?.[draft.curso]) {
         const { rol, ...fields } = draft;
         registration = await saveRegistration(user, rol, fields);
       }
@@ -232,6 +270,10 @@ export function profileSession(user, active, logout, onIdentityChange) {
       return;
     }
     if (!active()) return;
+    if (admin && !registration) {
+      enterAdmin();
+      return;
+    }
     if (registration) {
       void syncRegistrationPhoto(user, registration).catch(() => {});
       markRegistered();
@@ -340,6 +382,14 @@ export function profileSession(user, active, logout, onIdentityChange) {
     identity.prepend(avatar(user));
     identity.querySelector("h2").textContent = user.displayName || "Mi cuenta";
     identity.querySelector(".cv-email").textContent = user.email || "";
+    if (admin) identity.insertAdjacentHTML("afterbegin", adminBadge);
+    if (role === "administrador") {
+      identity.querySelector(".profile-role").remove();
+      identity.insertAdjacentHTML("beforeend", '<a class="btn" href="/admin">Administración escolar</a>');
+      dialog.querySelector(".cv-dismiss").onclick = () => dialog.close();
+      show();
+      return;
+    }
     identity.querySelector("strong").textContent = roles[role];
     const student = role === "estudiante";
     const course = currentGrade(registration);
@@ -348,9 +398,9 @@ export function profileSession(user, active, logout, onIdentityChange) {
         ? [course, registration.especialidad].filter(Boolean).join(" · ")
         : ""
       : registration.funcion;
-    if (student && ["Octavo","Noveno","Décimo"].includes(course)) {
+    if (student && course) {
       const row=document.createElement("label");
-      row.innerHTML='Paralelo <select aria-label="Paralelo"><option value="">Sin asignar</option><option>A</option><option>B</option><option>C</option></select>';
+      row.innerHTML='Paralelo <select aria-label="Paralelo" required><option value="" disabled>Elige tu paralelo</option><option>A</option><option>B</option><option>C</option></select>';
       const select=row.querySelector("select"), status=document.createElement("small");
       status.setAttribute("role","status");
       select.value=registration.paralelos?.[course] || "";
@@ -429,6 +479,13 @@ export function profileSession(user, active, logout, onIdentityChange) {
       container.textContent = "No se pudo cargar el progreso del Aula.";
     }
   }
+  function enterAdmin() {
+    role = "administrador";
+    registration = {rol:role};
+    markRegistered();
+    dialog.close();
+    resolve(true);
+  }
   async function read() {
     dialog.innerHTML =
       '<h2 id="profile-title">Mi perfil</h2><p role="status"></p><button class="cv-text">Cerrar sesión</button>';
@@ -438,7 +495,9 @@ export function profileSession(user, active, logout, onIdentityChange) {
       const snapshot = await getDocFromServer(ref);
       if (!active()) return;
       const saved = snapshot.data()?.rol;
-      if (Object.hasOwn(roles, saved)) {
+      if (admin && !Object.hasOwn(roles, saved)) {
+        enterAdmin();
+      } else if (Object.hasOwn(roles, saved)) {
         role = saved;
         await completeRegistration();
       } else if (Object.hasOwn(roles, draft?.rol)) {
@@ -464,6 +523,7 @@ export function profileSession(user, active, logout, onIdentityChange) {
   read();
   return {
     completed,
+    admin,
     course: () => currentGrade(registration),
     avatar: () => avatar(user),
     open: details,

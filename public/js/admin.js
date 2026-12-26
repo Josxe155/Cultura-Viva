@@ -1,3 +1,4 @@
+import { visitReady } from "./medicion.js";
 import { moderation } from "./aportes.js?v=aportes1";
 import { renderRegistry } from "/js/registro.js?v=cursos1";
 import { watchPrivatePanel } from "/js/panel-privado.js?v=cursos1";
@@ -98,6 +99,7 @@ function openPanel(active) {
       where("estado", "==", "pendiente"),
     ),
   ];
+  queries.push(collection(db, "visitasUnicas"));
   const counts = groups.map(([key, title, icon]) => {
     const button = document.createElement("button");
     const label = document.createElement("span");
@@ -123,16 +125,25 @@ function openPanel(active) {
     review.scrollIntoView({block:"center"});
     review.querySelector("summary").focus({preventScroll:true});
   };
-  totals.append(reviewButton);
+  const visitors = document.createElement("div");
+  visitors.className = "cv-visitors";
+  const visitorCount = document.createElement("strong");
+  visitorCount.textContent = "—";
+  visitors.append(makeIcon("users"), visitorCount, "Visitantes únicos", document.createElement("small"));
+  visitors.lastChild.textContent = "Por navegador";
+  totals.append(visitors, reviewButton);
   async function updateSummary() {
     const version = ++summaryVersion;
     refresh.disabled = true;
     status.textContent = "Actualizando recuentos…";
+    // Let the first visit finish without delaying the panel when offline.
+    await Promise.race([visitReady, new Promise(resolve => setTimeout(resolve, 1200))]);
+    if (!active() || version !== summaryVersion) return;
     const results = await Promise.allSettled(
       queries.map((source) => getCountFromServer(source)),
     );
     if (!active() || version !== summaryVersion) return;
-    const targets = [...counts, resources];
+    const targets = [...counts, resources, visitorCount];
     results.forEach((result, index) => {
       targets[index].textContent =
         result.status === "fulfilled"

@@ -89,7 +89,7 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
   } else {
     form.innerHTML = `<label>Curso<select name="curso" aria-label="Curso" required><option value="">Elige tu curso</option>
       ${schoolCourses.map(({ name }) => `<option>${name}</option>`).join("")}</select></label>
-      <label hidden>Paralelo<select name="paralelo"><option value="">Sin asignar</option><option>A</option><option>B</option><option>C</option></select></label>
+      <label hidden>Paralelo<select name="paralelo" required><option value="">Elige tu paralelo</option><option>A</option><option>B</option><option>C</option></select></label>
       <label hidden>Carrera de bachillerato<select name="especialidad" aria-label="Carrera de bachillerato"><option value="">Elige tu carrera</option>
       ${specialties.map((name) => `<option>${name}</option>`).join("")}</select></label>`;
     const grade = form.elements.curso;
@@ -106,7 +106,7 @@ export function registerSchool(root, user, role, previous, save, cancel, draft =
     const saved = {...fieldsFrom?.paralelos};
     parallel.onchange=()=>{ saved[grade.value]=parallel.value; };
     const updateGrade = () => {
-      parallel.disabled=parallel.parentElement.hidden=!["Octavo","Noveno","Décimo"].includes(grade.value);
+      parallel.disabled=parallel.parentElement.hidden=!schoolCourses.some(c=>c.name===grade.value);
       parallel.value=saved[grade.value] || "";
       const bachillerato = grade.value.endsWith("Bachillerato");
       specialty.parentElement.hidden = !bachillerato;

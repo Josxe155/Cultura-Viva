@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Cultura Viva</title>
+<script type="module">
+  // Isolated document without forms, links, profile information or referral URLs.
+  import { allowedPage, allowedSection } from "/js/secciones.js";
+  const property = "G-2KYCR9PLSK";
+  const layer = window.dataLayer = [];
+  function gtag() { layer.push(arguments); }
+  gtag("consent", "default", {
+    ad_storage: "denied", analytics_storage: "denied",
+    ad_user_data: "denied", ad_personalization: "denied"
+  });
+  gtag("set", {send_page_view:false, allow_google_signals:false, allow_ad_personalization_signals:false});
+  gtag("js", new Date());
+  gtag("config", property, {
+    send_page_view: false, allow_google_signals: false,
+    allow_ad_personalization_signals: false, page_referrer: "",
+    page_location: location.origin + "/", page_title: "Cultura Viva"
+  });
+  const sent = new Set();
+  window.addEventListener("message", ({origin, source, data}) => {
+    if (origin !== location.origin || source !== parent || parent === window || sent.has(data)) return;
+    if (!allowedPage(data) && !allowedSection(data)) return;
+    sent.add(data);
+    const path = data === "inicio" ? "" : data;
+    gtag("event", allowedPage(data) ? "page_view" : "abrir_" + data, {
+      send_to: property, seccion: data, page_title: data,
+      page_location: location.origin + "/" + path, page_referrer: ""
+    });
+    if (sent.size === 1) {
+      const tag = document.createElement("script");
+      tag.src = "https://www.googletagmanager.com/gtag/js?id=" + property;
+      tag.async = true;
+      document.head.append(tag);
+    }
+  });
+</script>
+</head>
+<body></body>
+</html>

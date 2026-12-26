@@ -1,7 +1,9 @@
+import { startMetrics, section } from "./medicion.js";
 import { accountTheme, openSettings } from "./preferencias.js";
 import { observar } from "./viva-db.js";
 import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
 import {
+  adminBadge,
   guestCourse,
   guestEntry,
   profileSession,
@@ -20,6 +22,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
 export function watchSession(reset, ready) {
+  startMetrics();
   const header = document.querySelector("body > header"),
     menu = header.querySelector("#siteNav"),
     toggle = header.querySelector("#hamb");
@@ -49,11 +52,23 @@ export function watchSession(reset, ready) {
   config.setAttribute("aria-haspopup","dialog");
   config.onclick = () => {
     if (menu.classList.contains("open")) toggle.click();
+    section("configuracion");
     openSettings(current,toggle);
   };
   let profile, entry;
+  const changeEntry = document.createElement("button");
+  changeEntry.className = "cv-entry-change";
+  changeEntry.textContent = "Elegir perfil y curso";
+  changeEntry.onclick = async () => {
+    if (menu.classList.contains("open")) toggle.click();
+    const editor = guestEntry(true);
+    entry = editor;
+    await editor.completed;
+    if (entry === editor && !auth.currentUser) location.reload();
+  };
   profileButton.onclick = shortcut.onclick = () => {
     if (menu.classList.contains("open")) toggle.click();
+    if (profile) section("perfil");
     profile?.open();
   };
   for (const [href, label] of [
@@ -103,6 +118,8 @@ export function watchSession(reset, ready) {
   function render(user, pending = false) {
     current = user;
     actions.remove();
+    changeEntry.remove();
+    if (!pending && !user) menu.prepend(changeEntry);
     menu.prepend(config);
     shortcut.remove();
     account.append(button);
@@ -111,6 +128,7 @@ export function watchSession(reset, ready) {
         profile.avatar(),
         document.createTextNode("Perfil"),
       );
+      if (profile.admin) profileButton.insertAdjacentHTML("beforeend",adminBadge);
       shortcut.replaceChildren(
         profile.avatar(),
         document.createTextNode("Perfil"),
@@ -172,6 +190,14 @@ export function watchSession(reset, ready) {
         )
           ? candidate
           : null;
+      const admin = user
+        ? await isAdmin(user).catch(() => {
+            if (!active()) return false;
+            report("No se pudieron verificar los permisos de edición.");
+            return false;
+          })
+        : false;
+      if (!active()) return;
       if (user) {
         stopTheme = observar(
           user,
@@ -196,22 +222,15 @@ export function watchSession(reset, ready) {
             }
           },
           () => render(user),
+          admin,
         );
         if (!(await profile.completed) || !active()) return;
       } else {
-        entry = document.querySelector('#vivi, [data-topic="bienestar"]') ? null : guestEntry();
+        entry = document.querySelector('#vivi, [data-topic="bienestar"], [data-panel-content]') ? null : guestEntry();
         if (entry) await entry.completed;
         if (!active()) return;
       }
       render(user);
-      const admin = user
-        ? await isAdmin(user).catch(() => {
-            if (!active()) return false;
-            report("No se pudieron verificar los permisos de edición.");
-            return false;
-          })
-        : false;
-      if (!active()) return;
       if (admin) {
         const currentRoute = location.pathname
           .replace(/\.html$/, "")

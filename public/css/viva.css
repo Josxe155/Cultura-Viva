@@ -938,3 +938,23 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 @keyframes drizzle{to{background-position:0 88px}}
 .parcelas button.at-risk{outline:3px solid #ffbb48;outline-offset:-3px}
 @media(max-width:520px){.forecast,.canopy{gap:8px;padding:13px}.forecast .btn,.canopy .btn{width:100%}}
+
+.cv-admin-badge, .noche .cv-admin-badge {
+  display:inline-flex; gap:5px; align-items:center; width:fit-content;
+  padding:5px 10px; background:#ae1836; color:white!important;
+  border-radius:20px; font:850 .8rem/1.4 Nunito,sans-serif;
+}
+.cv-admin-badge svg {width:18px;height:18px}
+.cv-profile-link:has(.cv-admin-badge){flex-wrap:wrap}
+.cv-entry-change {cursor:pointer;padding:10px;border:1px solid var(--line);border-radius:12px;color:inherit;background:transparent;font:800 .9rem Nunito,sans-serif}
+.cv-visitors {display:grid;align-content:start;gap:6px;padding:clamp(14px,2vw,24px);border:2px solid transparent;border-radius:20px;background:white;color:#1f566d;font:800 .95rem/1.3 Nunito,sans-serif}
+.noche .cv-visitors {background:var(--panel-dark);color:var(--ink)}
+@media(min-width:901px){#accountTotals{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){#accountTotals{grid-template-columns:repeat(2,minmax(0,1fr))}.cv-visitors{font-size:.85rem}}
+.cv-visitors svg{height:24px;width:24px}
+.cv-visitors strong{font-size:1.65rem}
+.cv-visitors small{font-weight:600}
+@media(max-width:600px) {
+  #aulaView .garden-links{margin:6px 0 10px;padding:3px;gap:2px}
+  #aulaView .garden-links button{font-size:clamp(.67rem,2.85vw,.76rem);min-height:32px;padding:3px 0;letter-spacing:-.015em}
+}
