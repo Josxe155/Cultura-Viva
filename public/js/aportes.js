@@ -305,8 +305,8 @@ export async function moderation(root, active, refresh) {
   });
 }
 
-async function libraryFor(parent, active) {
-  const search = append(parent,"input");
+async function libraryFor(parent, actions, active) {
+  const search = append(actions,"input");
   search.type="search";
   search.hidden=true;
   search.placeholder="Buscar materiales…";
@@ -369,8 +369,10 @@ export async function renderAportes(root, user, active) {
     const heading = append(root, "div");
     heading.className = "cv-library-heading";
     append(heading, "h2", "Materiales publicados");
+    const actions = append(heading, "div");
+    actions.className = "cv-library-actions";
     const tools = append(root, "div");
-    void libraryFor(append(root, "section"), active);
+    void libraryFor(append(root, "section"), actions, active);
     if (!user) {
       const prompt = append(
         tools,
@@ -422,7 +424,7 @@ export async function renderAportes(root, user, active) {
       ]);
       const distintivo = badge.data()?.tipo;
       if (!active()) return;
-      const create = append(heading, "button", "+ Agregar aporte");
+      const create = append(actions, "button", "+ Agregar aporte");
       create.type = "button";
       create.className = "btn";
       const composer = append(teacher,"div");
