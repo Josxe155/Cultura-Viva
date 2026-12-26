@@ -1120,3 +1120,17 @@ body:has(#social-admin[open]){overflow:hidden}
   #adminPanel .admin-tray{padding:15px}
   #social-admin .network-list button{padding:7px 10px}
 }
+
+/* Evita el destello táctil y la selección accidental en los controles. */
+html { -webkit-tap-highlight-color: transparent; }
+:where(button, a[href], summary, [role="button"], [role="tab"], .site-card,
+       label:has(input:is([type="radio"], [type="checkbox"]))) {
+  -webkit-user-select: none;
+  user-select: none;
+}
+:where(input, textarea, [contenteditable="true"]) {
+  -webkit-user-select: text;
+  user-select: text;
+}
+::selection { background: #bcebd5; color: #103e32; }
+.noche ::selection { background: #246650; color: #f0fff8; }
