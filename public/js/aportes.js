@@ -306,11 +306,10 @@ export async function moderation(root, active, refresh) {
 }
 
 async function libraryFor(parent, active) {
-  append(parent, "h2", "Materiales publicados");
   const search = append(parent,"input");
   search.type="search";
   search.hidden=true;
-  search.placeholder="Buscar entre los materiales cargados…";
+  search.placeholder="Buscar materiales…";
   search.setAttribute("aria-label","Buscar materiales");
   const cards = append(parent, "div");
   const empty = append(parent,"p");
@@ -367,6 +366,9 @@ export async function renderAportes(root, user, active) {
     if (!active()) return;
     root.replaceChildren();
     if (message) append(root, "p", message).setAttribute("role", "status");
+    const heading = append(root, "div");
+    heading.className = "cv-library-heading";
+    append(heading, "h2", "Materiales publicados");
     const tools = append(root, "div");
     void libraryFor(append(root, "section"), active);
     if (!user) {
@@ -404,7 +406,7 @@ export async function renderAportes(root, user, active) {
         if (credential?.estado !== "aprobado") return;
       }
       const teacher = append(tools, "section");
-      teacher.className = "cv-resource";
+
 
       if (credential.estado !== "aprobado") {
         append(
@@ -420,10 +422,11 @@ export async function renderAportes(root, user, active) {
       ]);
       const distintivo = badge.data()?.tipo;
       if (!active()) return;
-      const create = append(teacher, "button", "+ Agregar aporte");
+      const create = append(heading, "button", "+ Agregar aporte");
       create.type = "button";
       create.className = "btn";
       const composer = append(teacher,"div");
+      composer.className = "cv-resource";
       composer.id="nuevoAporte";
       composer.hidden=true;
       create.setAttribute("aria-controls", composer.id);
@@ -455,6 +458,7 @@ export async function renderAportes(root, user, active) {
       );
       if (!active() || !own.size) return;
       const history = append(teacher, "details");
+      history.className = "cv-author-history";
       append(history, "summary", "Tus aportes y su estado");
       own.forEach((item) => {
         const { titulo, estado } = item.data();

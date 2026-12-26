@@ -815,7 +815,27 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 /* Participación */
 #temas .teacher-tile {--accent:#6745ac;--shade:#eee8ff;border-color:#a898d8}
 .teachers-hero {background:linear-gradient(120deg,#9278d733,#47c39a18)}
-#aporteContenido .cv-resource:has(#nuevoAporte){border-top:5px solid #42856d}
+.cv-library-heading {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:12px 24px;
+}
+.cv-library-heading h2 {margin:0}
+@media(max-width:380px) { .cv-library-heading h2 {font-size:1.6rem} }
+.cv-library-heading .btn {
+  margin:0 0 0 auto;
+  width:fit-content;
+  min-height:44px;
+  padding:10px 18px;
+  border-radius:999px;
+}
+#aporteContenido .cv-author-history:not([open]) {
+  width:fit-content;
+  padding:0;
+  border:0;
+  background:transparent;
+}
 #aporteContenido>section {margin-top:24px}
 #aporteContenido input[type=search] {width:min(100%,520px);padding:13px 18px;font:inherit;border:1px solid #749e8d;border-radius:25px;margin-bottom:16px}
 #nuevoAporte {padding-block:20px}
@@ -1150,8 +1170,9 @@ html { -webkit-tap-highlight-color: transparent; }
 }
 .cv-author-name strong {min-width:0}
 .cv-aporte-author .cv-author-name .cv-admin-badge {
-  display:inline-grid;
-  place-items:center;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   flex:none;
   width:22px;
   height:22px;
@@ -1160,7 +1181,7 @@ html { -webkit-tap-highlight-color: transparent; }
   font-size:0;
   gap:0;
 }
-.cv-author-name .cv-admin-badge svg {width:15px;height:15px}
+.cv-author-name .cv-admin-badge svg {display:block;width:16px;height:16px}
 .cv-aporte-author div > .cv-subject {
   display:flex;
   gap:7px;

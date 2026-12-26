@@ -725,6 +725,13 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     });
     await p.reload();
     await p.locator(".cv-aporte-author [data-distintivo=administrador]").waitFor();
+    for (const badge of await publication.locator(".cv-admin-badge").all()) {
+      const circle = await badge.boundingBox();
+      const icon = await badge.locator("svg").boundingBox();
+      for (const [axis,size] of [["x","width"],["y","height"]]) {
+        assert.ok(Math.abs(circle[axis]+circle[size]/2-icon[axis]-icon[size]/2)<0.1);
+      }
+    }
     const adminPost = publication.filter({hasText:"Administrador"});
     assert.ok((await adminPost.locator(".cv-subject use").getAttribute("href")).endsWith("#computing"));
     const creatorPost = publication.filter({hasText:"Creador"});
