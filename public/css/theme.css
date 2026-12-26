@@ -83,12 +83,6 @@ body>header .nav-auth{display:flex;width:auto;border:0;margin:0;padding:0}
 .admin-row{overflow-wrap:anywhere}
 
 
-.gjs-shell .cv-toolbar{height:auto;min-height:64px;padding:9px 16px;gap:10px}
-.cv-toolbar .btn{padding:10px 18px}
-.cv-toolbar .gjs-devices button{font:800 .8rem Nunito,sans-serif;cursor:pointer;padding:8px;border:1px solid var(--line);border-radius:9px;background:white;color:var(--deep)}
-.cv-toolbar .gjs-devices button.active{color:white;background:var(--green)}
-.gjs-shell .gjs-status:not(:empty){padding:7px 12px;min-height:32px;font-weight:800}
-.gjs-sidebar .editor-tabs button{font-weight:800}
 @media(max-width:960px){
  body>header{gap:18px;height:72px}
  .quick-links{display:none}
@@ -125,9 +119,6 @@ body>header .nav-auth{display:flex;width:auto;border:0;margin:0;padding:0}
  .page-hero{padding:38px 0;background:#f4f6e9}
  .page-hero h1,.page-hero .wrap p:not(.eyebrow){max-width:none}
  .grid .card{padding:21px}
- .gjs-shell .cv-toolbar{gap:5px;padding:5px 8px}
- .cv-toolbar .btn{padding:8px 11px}
- .cv-toolbar .gjs-devices button{font-size:.74rem;padding:6px 10px}
 }
 @media(max-width:450px){.nav-login svg{display:none}body>header #siteNav.open{grid-template-columns:1fr}}
 @media(max-width:360px){body>header .brand img{width:30px;height:30px}body>header .brand strong{font-size:1rem}.nav-auth .nav-login{padding:8px;font-size:.76rem}}
@@ -135,35 +126,11 @@ body>header .nav-auth{display:flex;width:auto;border:0;margin:0;padding:0}
 @media(max-width:740px){
 }
 /* Herramientas del administrador */
-.gjs-shell .gjs-sidebar{--gjs-primary-color:#f2f6f4;--gjs-secondary-color:#143e35;--gjs-tertiary-color:#dceee6;--gjs-quaternary-color:#11694f;--gjs-font-color:#133d35;--gjs-main-dark-color:rgba(12,58,44,.08)}
-.gjs-sidebar :is(.gjs-blocks-c,.gjs-sm-sectors,.gjs-sm-sector-title,.gjs-title,.gjs-block,.gjs-sm-property,.gjs-sm-label){color:#183d37;font-family:Nunito,sans-serif}
-.gjs-sidebar .gjs-blocks-c{background:white;display:grid;grid-template-columns:1fr 1fr;padding:6px;gap:6px}
-.gjs-sidebar #gjs-blocks .gjs-block{background:#f4f9f6;border:1px solid #dfe8e4;border-radius:10px;width:auto;margin:0;min-height:56px;font-size:.87rem;font-weight:800;box-shadow:none}
-.gjs-sidebar #gjs-blocks .gjs-block:hover,.gjs-sidebar #gjs-blocks .gjs-block:focus-visible{background:#e0f2e8;border-color:var(--green)}
-.gjs-sidebar .gjs-sm-sector-title,.gjs-sidebar .gjs-block-category .gjs-title{padding:12px;background:#eaf2ed;letter-spacing:normal;font-size:.88rem;font-weight:800;border-bottom:1px solid white}
-.gjs-sidebar .gjs-sm-sector,.gjs-sidebar .gjs-block-category{border:0}
-.gjs-sidebar .gjs-field{color:#12362c;background:white;border:1px solid #c2d5c9}
-.gjs-sidebar .gjs-field :is(input,select){color:#12362c}
-.gjs-shell .cv-toolbar{box-shadow:0 1px 4px #14322312}
-.gjs-close,.cv-toolbar button{cursor:pointer}
-.cv-toolbar button:disabled{opacity:.5}
-.gjs-shell .cv-toolbar .btn{margin-left:auto}
-.gjs-shell .gjs-devices{margin:auto}
-.gjs-shell .gjs-hint{font-size:.8rem}
-.gjs-shell .gjs-sidebar .cv-upload{padding:10px}
-.gjs-shell .gjs-sidebar .cv-upload input{padding:4px 0;border:0}
 .admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .admin-grid .admin-wide{grid-column:1/-1}
 .admin-stat{background:#eaf5ed;color:var(--deep)}
-.admin-section #pageForm{max-width:780px}
 .admin-section .row-actions{flex-wrap:wrap}
 @media(max-width:760px){
- .gjs-shell .cv-toolbar{display:grid;grid-template-columns:36px 1fr auto auto auto;grid-template-rows:auto auto;gap:3px;min-height:auto}
- .gjs-shell .cv-toolbar>strong{display:block;font-size:.82rem}
- .gjs-shell .cv-toolbar .gjs-devices{grid-column:1/-1;grid-row:2}
- .gjs-shell .cv-toolbar .btn{font-size:.82rem}
- .gjs-shell .gjs-sidebar{border-top:2px solid #d2e0d8}
- .gjs-sidebar .gjs-blocks-c{grid-template-columns:repeat(3,1fr)}
  .admin-grid{grid-template-columns:1fr}
  .admin-section{padding:16px}
  .admin-row{flex-wrap:wrap}
@@ -536,25 +503,6 @@ body:has(.cv-profile[open]){overflow:hidden}
   background: #fff;
 }
 .school-detail-icon svg { width: 20px; height: 20px; }
-.editor-page-links {
-  list-style: none;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
-  gap: 8px;
-  margin: 12px 0 0;
-  padding: 0;
-}
-.editor-page-links a {
-  display: block;
-  height: 100%;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  color: var(--deep);
-  background: #f3f8f4;
-  font-weight: 800;
-}
-.editor-page-links a:hover { background: #e7f4eb; }
 
 /* Pie de página */
 .cv-footer {

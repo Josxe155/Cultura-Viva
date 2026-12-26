@@ -4,58 +4,54 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#087a36">
-  <title>Edición del sitio | Cultura Viva</title>
+  <title>Publicar contenido | Cultura Viva</title>
   <link rel="icon" href="/assets/favicon.svg?v=2" type="image/svg+xml">
   <link rel="stylesheet" href="/css/styles.css?v=menu-editor1"><link rel="stylesheet" href="/css/theme.css?v=cursos1">
 <link rel="stylesheet" href="/css/viva.css"><script src="/js/tema.js"></script></head>
 <body>
   <header>
-    <a class="brand" href="/"><img src="/assets/logo.svg?v=2" alt=""><span><strong>Cultura Viva</strong><small>Edición del sitio</small></span></a>
+    <a class="brand" href="/"><img src="/assets/logo.svg?v=2" alt=""><span><strong>Cultura Viva</strong><small>Publicar contenido</small></span></a>
     <button class="hamb" id="hamb" aria-label="Abrir menú" aria-expanded="false"><svg class="hamb-icon" aria-hidden="true"><use href="/assets/icons.svg?v=menu-editor1#menu"></use></svg></button>
     <nav id="siteNav" aria-label="Principal"><a href="/">Inicio</a><a href="/recursos">Recursos</a></nav>
   </header>
   <main id="main">
-    <section class="page-hero" data-panel-heading id="editingHeading" hidden><div class="wrap"><p class="eyebrow">CULTURA VIVA</p><h1>Edición del sitio</h1><p>Abre el editor visual de una sección o crea y modifica páginas de contenido.</p></div></section>
-    <section class="section wrap admin-grid" data-panel-content id="editingPanel" hidden>
-      <section class="admin-section admin-wide">
-        <h2>Editor visual</h2>
-        <ul class="editor-page-links">
-            <li><a href="/?editar=1">Portada</a></li>
-            <li><a href="/valores?editar=1">Valores y principios</a></li>
-            <li><a href="/estilo?editar=1">Piercings, aretes y maquillaje</a></li>
-            <li><a href="/uniforme?editar=1">Uniforme escolar</a></li>
-            <li><a href="/festividades?editar=1">Festividades</a></li>
-            <li><a href="/reciclaje?editar=1">Reciclaje</a></li>
-            <li><a href="/convivencia?editar=1">Convivencia</a></li>
-            <li><a href="/recursos?editar=1">Recursos educativos</a></li>
-            <li><a href="/invierno?editar=1">Invierno</a></li>
-            <li><a href="/embarazo?editar=1">Prevención adolescente</a></li>
-            <li><a href="/navidad?editar=1">Navidad</a></li>
-            <li><a href="/pirotecnia?editar=1">Pirotecnia</a></li>
-            <li><a href="/areas?editar=1">Áreas públicas</a></li>
-            <li><a href="/compromiso?editar=1">Encabezado de compromisos</a></li>
-            <li><a href="/contacto?editar=1">Contacto</a></li>
-        </ul>
-      </section>
-      <section class="admin-section admin-wide">
-        <h2 id="formHeading">Crear página</h2>
-        <form class="form" id="pageForm">
-          <label for="pageSlug">Dirección corta</label><input id="pageSlug" maxlength="60" pattern="[a-z0-9\-]+" placeholder="mi-pagina" required>
-          <button type="button" class="auth-button" id="openPage">Abrir página por dirección</button>
-          <label for="pageTitle">Título</label><input id="pageTitle" maxlength="120" required>
-          <label for="pageDescription">Descripción</label><textarea id="pageDescription" rows="3" maxlength="3000"></textarea>
-          <label for="pageImage">URL de imagen HTTPS (opcional)</label><input id="pageImage" type="url" placeholder="https://...">
-          <label>Bloques de contenido</label>
-          <div class="block-builder-actions"><button class="auth-button" id="addTextBlock" type="button">Añadir texto</button><button class="auth-button" id="addImageBlock" type="button">Añadir imagen</button></div>
-          <div id="pageBlocks" class="page-block-list" aria-live="polite"></div>
-          <label class="check-label"><input id="pagePublished" type="checkbox" checked> Publicada</label>
-          <div class="row-actions"><button class="btn" id="savePage" type="submit">Crear página</button><button class="auth-button" id="cancelEdit" type="button" hidden>Cancelar edición</button></div>
-          <p id="pageStatus" class="status" aria-live="polite"></p>
-        </form>
-      </section>
+    <section class="page-hero" data-panel-heading hidden><div class="wrap">
+      <p class="eyebrow">ADMINISTRACIÓN ESCOLAR</p><h1>Publicar contenido</h1>
+      <p>Amplía un tema o crea una categoría para la comunidad.</p>
+    </div></section>
+    <section class="section wrap cv-studio" data-panel-content id="editingPanel" hidden>
+      <form class="form" id="pageForm">
+        <h2>Destino</h2>
+        <label for="destination">Categoría</label>
+        <select id="destination"><option value="">＋ Crear una categoría</option></select>
+        <div id="newFields">
+          <label for="group">Grupo en la portada</label>
+          <select id="group"><option>Escuela</option><option>Cultura</option><option>Ambiente</option><option>Prevención</option><option>Otros</option></select>
+          <small id="pageSlug"></small>
+        </div>
+        <label for="pageTitle">Título</label><input id="pageTitle" maxlength="120" required placeholder="Ej. Tradiciones de la Costa">
+        <label for="copy">Contenido</label><textarea id="copy" maxlength="12000" rows="7" placeholder="Escribe el texto de la publicación…"></textarea>
+        <h2>Recursos opcionales</h2>
+        <label for="pageImage" id="imageLabel">Portada</label><input id="pageImage" type="url" maxlength="2000" placeholder="https://… o sube una imagen">
+        <label for="alt">Descripción de la imagen</label><input id="alt" maxlength="180" placeholder="Describe lo que muestra la imagen">
+        <label for="video">Video de YouTube</label><input id="video" type="url" placeholder="https://youtu.be/…">
+        <label for="resource">Enlace a un recurso</label><input id="resource" maxlength="2000" type="url" placeholder="https://…">
+        <button class="btn" id="savePage">Revisar publicación →</button>
+        <p role="status" id="pageStatus"></p>
+      </form>
+      <aside class="cv-studio-note"><p class="eyebrow">ANTES DE PUBLICAR</p>
+        <h2>¿Dónde se verá?</h2><p id="hint"></p>
+        <p>Comprueba el texto, los enlaces y la imagen. Una vez publicado, el contenido queda fijo y solo podrás añadir nuevas publicaciones.</p>
+        <a href="/admin">← Administración escolar</a>
+      </aside>
+      <dialog id="review"><p class="eyebrow" id="reviewTitle"></p><div id="sample"></div>
+        <p>La publicación será visible para todos y no se podrá modificar ni borrar desde el sitio.</p>
+        <div class="row-actions"><button class="auth-button" id="back">Volver al formulario</button><button class="btn" id="publish">Confirmar publicación</button></div>
+        <p role="status" id="result"></p>
+      </dialog>
     </section>
-    <section class="section wrap" data-panel-denied id="editingDenied" hidden><p class="callout">Para editar el sitio, inicia sesión con una cuenta autorizada.</p></section>
+    <section class="section wrap" data-panel-denied hidden><p class="callout"></p></section>
   </main>
-  <script type="module" src="/js/edicion.js?v=cursos1"></script>
+  <script type="module" src="/js/edicion.js?v=publicar1"></script>
 </body>
 </html>

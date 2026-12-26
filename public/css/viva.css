@@ -322,8 +322,7 @@ html.noche {
  .aula-summary,.aula-course,.aula-exercise,.aula-subjects button,
  .respuesta-viva,.podio li,.aula-titles article,.topic-extra article,
  .school-section,.school-account,.admin-section,.tienda button,.tools-panel,
- .visual-editor,.cv-toolbar,.gjs-sidebar,.gjs-sidebar .editor-tabs,.gjs-status,
- .gjs-shell,.block-editor-row,.form:not(#pageForm),.editor-page-links a,
+ .form:not(#pageForm),
  .dashboard-totals button,.cv-upload,.admin-stat,.ayuda,.finca) {
   background:var(--panel-dark)!important;
   color:var(--ink)!important;
@@ -332,7 +331,7 @@ html.noche {
 .noche .topic-extra article{border-left-color:#68cca3!important}
 .noche .topic-extra article+article{border-left-color:#e8b964!important}
 .noche :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select,details,summary),
-.noche :is(.aula-summary>div,.school-details,.editor-page-links a:hover,
+.noche :is(.aula-summary>div,.school-details,
  .dashboard-totals button[aria-pressed=true],.site-card .icon-card,
  #pendingResources,.tag,.avance,.tools-panel .guide,.podio li:first-child){
   background:var(--raised)!important;
@@ -369,9 +368,6 @@ html.noche {
 .noche .aula-feedback.aula-try{color:#ffd095!important}
 .noche .admin-stat strong,.noche .dashboard-title strong,.noche .cv-aporte-author strong{color:var(--ink)}
 .noche .hero,.noche .topic-hero{--topic-ink:var(--ink)}
-.noche .gjs-sidebar :is(.gjs-block,.gjs-sm-sector-title,.gjs-title,.gjs-field){
-  background:var(--raised)!important;color:var(--ink)!important;
-}
 .noche .cv-footer{background:#0b191a!important}
 .noche .cv-footer nav{background:transparent!important}
 @media (max-width: 540px) {
@@ -1007,4 +1003,35 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
   color:color-mix(in srgb,var(--accent,#278669) 32%,white)!important;
 }
 .noche .topic-page a.topic-video-link {background:#145744;color:#edfdf8!important}
-.noche #siteNav .edit-page:hover {background:#1c5044!important}
+
+/* Publicaciones de la comunidad */
+.cv-studio:not([hidden]){display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:start;gap:24px}
+.cv-studio .form,.cv-studio-note,.cv-publication,#review{
+  border:1px solid var(--line,#dce8e0);border-radius:24px;background:var(--panel-dark,#fff);
+  padding:clamp(18px,4vw,38px);color:var(--ink,#16372e);overflow-wrap:anywhere;box-shadow:0 10px 36px #153f3210
+}
+.cv-studio .form{display:grid;gap:12px;min-width:0;max-width:none;margin:0}
+.cv-studio :is(input,select,textarea){box-sizing:border-box;width:100%;min-width:0;font:inherit;background:var(--raised,#f6faf8);color:inherit;border:1px solid var(--line,#b5d2c6);border-radius:13px;padding:12px}
+.cv-studio label{font-weight:800}
+.cv-studio h2,.cv-publication :is(h1,h2){margin:0 0 10px}
+.cv-studio #newFields:not([hidden]){display:grid;gap:8px}
+.cv-studio-note{background:var(--mint,#e1f6eb);border-top:5px solid #229966}
+.cv-studio-note a,#pageStatus a{color:var(--link,#095f48);font-weight:800}
+.cv-studio .cv-upload{display:block;margin:0}
+#review{width:min(760px,94vw);max-height:88dvh;box-sizing:border-box;margin:auto;overflow:auto}
+#review::backdrop{background:#031916bc}
+#review .row-actions{display:flex;gap:12px;flex-wrap:wrap}
+#review .cv-publication{padding:0;box-shadow:none;border:0}
+.cv-feed{display:grid;grid-template-columns:minmax(0,1fr);max-width:920px;margin:32px auto;gap:22px}
+.cv-publication{border-top:5px solid #229966}
+.cv-publication h1{font-size:clamp(1.85rem,4vw,3.2rem)}
+.cv-publication .cv-copy{white-space:pre-wrap;line-height:1.75}
+.cv-publication :is(iframe,img){display:block;border:0;border-radius:16px;width:100%;margin:18px auto}
+.cv-publication iframe{aspect-ratio:16/9;height:auto}
+.cv-publication img{max-height:560px;object-fit:contain;background:var(--mint,#eff8f4)}
+.site-card[data-key],#siteNav a[href^="/pagina?"]{overflow-wrap:anywhere}
+@media(max-width:760px){
+ .cv-studio:not([hidden]){grid-template-columns:minmax(0,1fr)}
+ .cv-studio .form{padding:16px}
+ #review .row-actions button{width:100%}
+}

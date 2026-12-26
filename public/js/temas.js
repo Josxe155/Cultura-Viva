@@ -2,6 +2,7 @@ import { observar } from "./viva-db.js";
 
 const categories = {
   Todos: [],
+  Otros: ["otros"],
   Docentes: ["aportes"],
   Escuela: ["valores", "uniforme", "estilo", "convivencia", "recursos"],
   Cultura: ["festividades", "navidad"],
@@ -15,8 +16,8 @@ const normalize = (text) =>
     .replace(/[\u0300-\u036f]/g, "");
 const widgets = new WeakMap();
 
-// Los controles se reconstruyen al cargar una portada editada.
-export function removeControls(section) {
+// Actualiza los filtros cuando llegan las categorías publicadas.
+function removeControls(section) {
   section
     .querySelectorAll(
       ".topic-controls,.topic-search,.topic-results,.topic-done",
@@ -35,7 +36,8 @@ function build(section) {
   removeControls(section);
   const items = [...section.querySelectorAll(".site-card")].map((card) => {
     const link = card.querySelector("a");
-    const route = link?.pathname.replace(/^\/|\.html$|\/$/g, "") || "";
+    const route =
+      card.dataset.key || link?.pathname.replace(/^\/|\.html$|\/$/g, "") || "";
     const title = card.querySelector("h3")?.textContent.trim();
     if (title && link)
       link.setAttribute("aria-label", link.textContent.trim() + " " + title);
@@ -61,13 +63,15 @@ function build(section) {
     reviewed = {};
   function filter() {
     const words = normalize(input.value.trim()).split(/\s+/);
-    let count = 0, library = false;
+    let count = 0,
+      library = false;
     for (const { card, route } of items) {
       const match =
         selected === "Todos" ||
         (selected === "Pendientes"
           ? route !== "aportes" && !reviewed[route]
-          : categories[selected].includes(route));
+          : card.dataset.group === selected ||
+            categories[selected].includes(route));
       const content = normalize(
         [
           route,
@@ -84,7 +88,12 @@ function build(section) {
         String(button.textContent === selected),
       );
     search.querySelector("span").textContent =
-      library && !count ? "Biblioteca docente" : count + " de " + items.filter(i=>i.route!=="aportes").length + " temas";
+      library && !count
+        ? "Biblioteca docente"
+        : count +
+          " de " +
+          items.filter((i) => i.route !== "aportes").length +
+          " temas";
     empty.hidden = count > 0 || library;
     grid.hidden = !empty.hidden;
   }
@@ -100,7 +109,12 @@ function build(section) {
     return b;
   }
   for (const [label, routes] of Object.entries(categories))
-    if (!routes.length || items.some((i) => routes.includes(i.route)))
+    if (
+      !routes.length ||
+      items.some(
+        (i) => i.card.dataset.group === label || routes.includes(i.route),
+      )
+    )
       add(label);
   const pending = add("Pendientes");
   input.oninput = filter;
@@ -126,7 +140,12 @@ function build(section) {
     filter();
   }
   update(null);
-  return { update, search };
+  return {
+    update,
+    search,
+    size: items.length,
+    state: () => ({ selected, words: input.value }),
+  };
 }
 
 let stop;
@@ -144,8 +163,21 @@ export function setupTopics(user = null, active = () => true) {
     link.href = "#temas";
     link.textContent = "Explorar los temas →";
   }
-  if (!widgets.get(section)?.search.isConnected)
-    widgets.set(section, build(section));
+  const old = widgets.get(section);
+  if (
+    !old?.search.isConnected ||
+    old.size !== section.querySelectorAll(".site-card").length
+  ) {
+    const state = old?.state();
+    const next = build(section);
+    widgets.set(section, next);
+    if (state) {
+      next.search.querySelector("input").value = state.words;
+      [...section.querySelectorAll(".topic-controls button")]
+        .find((b) => b.textContent === state.selected)
+        ?.click();
+    }
+  }
   const widget = widgets.get(section);
   widget.update(null);
   if (!user) return;

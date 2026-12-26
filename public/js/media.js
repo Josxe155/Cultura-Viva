@@ -75,7 +75,7 @@ export function picker(label, onUpload) {
     try {
       const url = await upload(file);
       await onUpload(url);
-      status.textContent = "Imagen subida. Guarda los cambios para usarla.";
+      status.textContent = "Imagen subida. Revisa la publicación para continuar.";
     } catch (error) {
       status.textContent = error.code
         ? "No se pudo subir. Comprueba tu acceso y la conexión."
@@ -131,22 +131,4 @@ export async function hydrateMedia(root = document) {
       }
     }),
   );
-}
-
-// Las previsualizaciones nunca forman parte del HTML guardado.
-export function layoutSource(html) {
-  const template = document.createElement("template");
-  template.innerHTML = html;
-  if (template.content.querySelector(".topic-controls")) {
-    template.content
-      .querySelectorAll(".topic-controls")
-      .forEach((node) => node.remove());
-    template.content
-      .querySelectorAll(".site-card[hidden]")
-      .forEach((node) => (node.hidden = false));
-  }
-  template.content
-    .querySelectorAll('img[src*="media.svg#cv-"]')
-    .forEach((el) => el.removeAttribute("srcset"));
-  return template.innerHTML;
 }

@@ -236,7 +236,7 @@ export function watchSession(reset, ready) {
           .replace(/\.html$/, "")
           .replace(/\/$/, "");
         for (const [href, label] of [
-          ["/edicion", "Edición del sitio"],
+          ["/edicion", "Publicar contenido"],
           ["/admin", "Administración escolar"],
         ]) {
           if (currentRoute === href) continue;

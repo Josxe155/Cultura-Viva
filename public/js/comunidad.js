@@ -1,3 +1,4 @@
+import { catalog } from "./catalogo.js";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
   doc,
@@ -36,7 +37,7 @@ export async function participacion(user, active) {
   const main = document.querySelector("main"),
     tema = main?.dataset.topic;
   const buzon = !!main?.querySelector("#buzon");
-  if (!temas.includes(tema) && !buzon) return;
+  if (!temas.includes(tema) && !/^cv[a-z]{16}$/.test(tema) && !buzon) return;
   main.querySelector("[data-reflexion]")?.remove();
   if (!buzon) {
     if (user && active()) {
@@ -178,9 +179,10 @@ export async function resumen(box, user, course, p, catalog) {
     };
   const meter = box.querySelector(".avance");
   try {
-    const [record, dayBoost] = await Promise.all([
+    const [record, dayBoost, additions] = await Promise.all([
       leer(user, ""),
       bonus(user).catch(() => null),
+      catalog(false).catch(() => []),
     ]);
     const extra = record || {};
     // El bono solo afecta la puntuación interna, nunca el número de días.
@@ -191,7 +193,7 @@ export async function resumen(box, user, course, p, catalog) {
       extraBadge.textContent = "🌿 Constancia";
       if (meter.isConnected) box.querySelector(".insignias").append(extraBadge);
     }
-    const keys = temas,
+    const keys = [...temas, ...additions.map(item => item.clave)],
       count = keys.length,
       read = keys.filter((k) => extra.temas?.[k]).length;
     const percent = Math.floor(
@@ -200,7 +202,7 @@ export async function resumen(box, user, course, p, catalog) {
         (extra.compromiso ? 5 : 0),
     );
     for(const [value,goal,icon,label] of [
-      [read,5,"🧭","En ruta"],[read,13,"📚","Temas al día"],[extra.compromiso?1:0,1,"🤝","Mi palabra"],
+      [read,5,"🧭","En ruta"],[read,count,"📚","Temas al día"],[extra.compromiso?1:0,1,"🤝","Mi palabra"],
       [extra.jardin?.cesta||0,10,"🌻","Floración"],[extra.jardin?.cesta||0,50,"🍓","Gran cosecha"],
       [extra.jardin?.ampliacion||0,6,"🏡","Valle completo"]
     ]){

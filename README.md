@@ -102,20 +102,19 @@ Configura el acceso administrativo en Firebase Console con estos pasos.
 Firestore comprueba la identidad y los permisos. Solo el titular puede consultar su rol en `perfiles/{uid}`. El titular y las cuentas administradoras pueden leer la ficha escolar. Para cambiar el equipo administrador, actualiza el documento en Firebase Console y recarga el sitio.
 
 <details>
-<summary><strong>🎨 Editar páginas e imágenes</strong></summary>
+<summary><strong>📚 Publicar contenido</strong></summary>
 
-Desde **Menú → Editar esta página** o [Edición del sitio](https://cultura-viva-ec.web.app/edicion), organiza bloques con GrapesJS, ajusta estilos y revisa las vistas de escritorio, tableta y móvil. Guarda con el botón **Guardar** o con Ctrl/Cmd + S. En Compromisos solo se edita la cabecera para conservar el formulario.
+En [Publicar contenido](https://cultura-viva-ec.web.app/edicion), elige una categoría para añadir una publicación al final o crea una nueva. Las nuevas categorías aparecen en el menú y en el buscador de temas. Los datos públicos se guardan en caché durante cinco minutos por pestaña.
 
-- Las páginas se almacenan en `paginas` y se muestran en `/pagina?slug=...`. El HTML y CSS guardados en `ediciones` tienen prioridad sobre los bloques. El logo y el favicon se configuran en `siteConfig/global`.
-- Los diseños y borradores de `ediciones` tienen lectura pública. Utiliza únicamente contenido público.
-- El editor admite JPG, PNG y WebP de hasta 8 MiB. El navegador convierte cada imagen a WebP con un máximo de 1600 píxeles por lado. Firestore guarda hasta siete bloques de 128 KiB de texto Base64 en `imagenes`.
-- Solo las cuentas administradoras pueden crear y eliminar imágenes del editor. Cada imagen queda disponible desde la subida. Antes de eliminar una imagen sustituida, comprueba si otras páginas la utilizan.
+- Incluye texto, una imagen con descripción, un video de YouTube o un recurso HTTPS. Las imágenes JPG, PNG y WebP de hasta 8 MiB se convierten a WebP y se guardan en Firestore al seleccionarlas. Usa solo imágenes que puedan ser públicas.
+- Revisa la vista previa antes de confirmar. Las categorías en `paginas`, las publicaciones en `ampliaciones` y las imágenes en `imagenes` solo admiten creación desde las dos cuentas verificadas de `adminConfig/admins`. El sitio no concede permisos de edición ni de eliminación.
+- Cada categoría nueva tiene un enlace permanente en `/pagina?slug=...`. Un distintivo o la verificación docente no otorgan acceso al formulario.
 
 </details>
 
 ## 🧰 Desarrollo local
 
-El sitio usa Firebase Authentication, Cloud Firestore, Realtime Database y Firebase Hosting con el plan Spark. Hosting sirve los archivos de [public](public/), incluidas las fuentes Nunito y Fraunces, GrapesJS y DOMPurify. La carpeta `functions/` queda fuera del despliegue.
+El sitio usa Firebase Authentication, Cloud Firestore, Realtime Database y Firebase Hosting con el plan Spark. Hosting sirve los archivos de [public](public/), incluidas las fuentes Nunito y Fraunces. La carpeta `functions/` queda fuera del despliegue.
 
 Con Node.js 22 y npm, instala las dependencias y ejecuta las pruebas desde la raíz del repositorio.
 

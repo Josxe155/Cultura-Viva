@@ -34,7 +34,7 @@ service cloud.firestore {
 
     match /contenido/{id} {
       allow read: if resource.data.publicado == true || isAdmin();
-      allow create, update, delete: if isAdmin();
+      allow write: if false;
     }
     function googleVerified() {
       return signedIn() && request.auth.token.firebase.sign_in_provider == "google.com"
@@ -281,44 +281,38 @@ service cloud.firestore {
         && request.resource.data.ultimaVisitaEn is timestamp;
       allow delete: if isAdmin();
     }
+    // Solo publicaciones nuevas. Los diseños heredados quedan cerrados.
+    function publication(d) {
+      return d.keys().hasOnly(['titulo','texto','imagenUrl','alt','video','enlace','destino','clave','grupo','creado'])
+        && d.creado == request.time
+        && d.titulo is string && d.titulo.size() > 0 && d.titulo.size() <= 120
+        && d.texto is string && d.texto.size() <= 12000
+        && d.imagenUrl is string && d.imagenUrl.size() <= 2000
+        && d.alt is string && d.alt.size() <= 180
+        && (d.imagenUrl == '' || (d.imagenUrl.matches('https://.+') && d.alt.size() > 0))
+        && d.video is string && (d.video == '' || d.video.matches('^[a-zA-Z0-9_-]{11}$'))
+        && d.enlace is string && d.enlace.size() <= 2000 && (d.enlace == '' || d.enlace.matches('https://.+'))
+        && (d.texto != '' || d.imagenUrl != '' || d.video != '' || d.enlace != '');
+    }
     match /paginas/{slug} {
-      allow read: if resource.data.publicada == true || isAdmin();
-      allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['slug','titulo','descripcion','imagenUrl','bloques','publicada','actualizadoEn'])
-        && request.resource.data.slug is string
-        && request.resource.data.slug.matches('^[a-z0-9-]{1,60}$')
-        && request.resource.data.titulo is string
-        && request.resource.data.titulo.size() <= 120
-        && request.resource.data.descripcion is string
-        && request.resource.data.descripcion.size() <= 3000
-        && request.resource.data.imagenUrl is string
-        && request.resource.data.imagenUrl.size() <= 2000
-        && request.resource.data.bloques is list
-        && request.resource.data.bloques.size() <= 30
-        && request.resource.data.publicada is bool;
-      allow delete: if isAdmin();
-    }
-    match /ediciones/{pageId} {
       allow read: if true;
-      allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['textos','imagenes','estilos','bloques','ocultos','gjsHtml','gjsCss','actualizadoEn'])
-        && (!('gjsHtml' in request.resource.data) || (request.resource.data.gjsHtml is string && request.resource.data.gjsHtml.size() <= 50000))
-        && (!('gjsCss' in request.resource.data) || (request.resource.data.gjsCss is string && request.resource.data.gjsCss.size() <= 30000))
-        && (!('ocultos' in request.resource.data) || (request.resource.data.ocultos is list && request.resource.data.ocultos.size() <= 100));
-      allow delete: if isAdmin();
+      allow create: if isAdmin() && publication(request.resource.data)
+        && slug.matches('^[a-z0-9-]{1,60}$')
+        && request.resource.data.destino == 'categoria-' + slug
+        && request.resource.data.clave.matches('^cv[a-z]{16}$')
+        && request.resource.data.grupo in ['Escuela','Cultura','Ambiente','Prevención','Otros'];
     }
-    match /siteConfig/{configId} {
+    match /ampliaciones/{id} {
       allow read: if true;
-      allow create, update: if isAdmin()
-        && request.resource.data.keys().hasOnly(['textos','imagenes','estilos','logoUrl','faviconUrl','actualizadoEn'])
-        && (!('logoUrl' in request.resource.data) || (request.resource.data.logoUrl is string && request.resource.data.logoUrl.size() <= 2000))
-        && (!('faviconUrl' in request.resource.data) || (request.resource.data.faviconUrl is string && request.resource.data.faviconUrl.size() <= 2000));
-      allow delete: if isAdmin();
+      allow create: if isAdmin() && publication(request.resource.data)
+        && !request.resource.data.keys().hasAny(['clave','grupo'])
+        && (request.resource.data.destino in ['valores','uniforme','estilo','convivencia','recursos','festividades','navidad','areas','reciclaje','invierno','bienestar','embarazo','pirotecnia']
+          || (request.resource.data.destino.matches('^categoria-[a-z0-9-]{1,60}$')
+            && exists(/databases/$(database)/documents/paginas/$(request.resource.data.destino.replace('^categoria-', '')))));
     }
     match /imagenes/{id} {
       allow get: if true;
-      allow list, update: if false;
-      allow delete: if isAdmin();
+      allow list, update, delete: if false;
       allow create: if isAdmin()
         && id.matches('^[a-f0-9-]{36}$')
         && request.resource.data.keys().hasOnly(['type','width','height','createdAt','chunks'])

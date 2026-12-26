@@ -64,7 +64,7 @@ getDocFromServer=async path=>{
 },
 onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
 signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k),{exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=(q)=>{count(q.name);
-  if(!["aportesEducativos","registroEscolar","visitasUnicas"].includes(q?.name))return [];
+  if(!["paginas","ampliaciones","aportesEducativos","registroEscolar","visitasUnicas"].includes(q?.name))return [];
   const docs=Object.keys(localStorage).filter(key=>key.startsWith(q.name+"/")).map(ref=>({ref,id:ref.split("/")[1],data:()=>JSON.parse(localStorage[ref])}))
     .filter(item=>(q.filters||[]).every(filter=>!filter||item.data()[filter.field]===filter.value));
   return {docs,size:docs.length,forEach:fn=>docs.forEach(fn)};
@@ -472,10 +472,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
         if (path === "/admin") {
           await p.waitForSelector("#adminPanel");
         } else {
-          await p.waitForSelector(".edit-page", { state: "attached" });
-          await p.click("#hamb");
-          await p.click(".edit-page");
-          await p.frameLocator(".gjs-frame").locator("h1").waitFor();
+          await p.locator('[data-admin-link]').first().waitFor({state:"attached"});
+          assert.equal(await p.locator(".edit-page").count(),0);
         }
         await p.evaluate(() => window.logout());
         assert.equal(
@@ -511,38 +509,19 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       0,
     );
     await p.goto("https://localhost/?editar=1");
-    await p.frameLocator(".gjs-frame").locator("h1").waitFor();
-    await p.click(".gjs-close");
+    await p.locator("[data-admin-link]").first().waitFor({state:"attached"});
+    assert.equal(await p.locator(".edit-page,.gjs-shell").count(),0);
     await p.goto("https://localhost/compromiso");
     await p.fill("#commitments [name=texto]", "Borrador privado");
     await p.evaluate(() => window.logout());
     assert.equal(await p.inputValue("#commitments [name=texto]"), "");
     await p.reload();
-    await p.waitForSelector(".edit-page", { state: "attached" });
-    assert.equal(await p.locator(".visual-edit-toggle").count(), 0);
-    assert.equal(await p.locator(".gjs-shell").isVisible(), false);
-    await p.click("#hamb");
-    await p.locator(".edit-page").press("Enter");
-    const editable = p.frameLocator(".gjs-frame");
-    await editable.locator("h1").waitFor();
-    await p.click("[data-side-tab=brand]");
-    await p.click("[data-side-tab=blocks]");
-    await p.locator(".gjs-block").first().click();
-    await editable.getByText("Nuevo título").waitFor();
-    await p.click("[data-undo]");
-    await editable.getByText("Nuevo título").waitFor({ state: "detached" });
-    await p.click("[data-redo]");
-    await editable.getByText("Nuevo título").waitFor();
-    await p.click("[data-gjs-save]");
-    await p.getByText("Diseño guardado.").waitFor();
-    await p.click(".gjs-close");
-    assert.equal(await p.locator("#hamb").evaluate((button) => button === document.activeElement), true);
-    await p.reload();
-    await p.locator("main").getByText("Nuevo título").waitFor();
-    assert.equal(await p.locator("#pledgeForm").count(), 1);
+    await p.goto("https://localhost/edicion?guest");
+    await p.locator("[data-panel-denied]").waitFor();
+    assert.equal(await p.isVisible("#pageForm"),false);
     await p.goto("https://localhost/edicion");
     await p.locator("#pageTitle").pressSequentially("Mi página");
-    assert.equal(await p.inputValue("#pageSlug"), "mi-pagina");
+    assert.equal(await p.textContent("#pageSlug"), "/pagina?slug=mi-pagina");
     const png = await p.locator(".brand img").first().screenshot();
     await p
       .locator(".cv-upload input")
@@ -551,10 +530,24 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.waitForFunction(() =>
       document.querySelector("#pageImage").value.includes("media.svg#cv-"),
     );
+    await p.fill("#alt","Portada escolar");
+    await p.fill("#video","https://youtu.be/abcdefghijk");
     await p.click("#savePage");
-    await p.waitForFunction(() => localStorage["paginas/mi-pagina"]);
+    await p.click("#publish");
+    await p.locator("#pageStatus a").waitFor();
+    for(const key of ["categoria-mi-pagina","valores"]){
+      await p.selectOption("#destination",key);
+      await p.fill("#pageTitle","Lectura de prueba");
+      await p.fill("#copy","Material adicional");
+      await p.click("#savePage");
+      await p.click("#publish");
+      await p.locator("#pageStatus a").waitFor();
+    }
+    await p.goto("https://localhost/valores?guest");
+    await p.getByText("Material adicional").waitFor();
     await p.goto("https://localhost/pagina?slug=mi-pagina");
-    await p.waitForSelector(".edit-page", { state: "attached" });
+    await p.getByText("Material adicional").waitFor();
+    await p.locator('main iframe[src*="abcdefghijk"]').waitFor({state:"attached"});
     assert.equal(await p.textContent("main h1"), "Mi página");
     await p.waitForFunction(() =>
       document
@@ -563,18 +556,15 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     );
     await p.goto("https://localhost/");
     assert.equal(await p.locator("#chatLaunch,#chatPanel").count(), 0);
-    await p.evaluate(
-      () =>
-        (localStorage["ediciones/estatica--"] = JSON.stringify({
-          gjsHtml:
-            '<body><section class="hero"><h1>Portada</h1></section></body>',
-        })),
-    );
+    await p.locator(".site-card").getByText("Mi página").waitFor();
+    await p.fill(".topic-search input","Mi página");
+    assert.equal(await p.locator(".site-card:visible").count(),1);
+    await p.evaluate(()=>{localStorage.removeItem("paginas/mi-pagina");sessionStorage.removeItem("cv-publico-v1:categorias")});
     await p.evaluate(() => localStorage["viva/test/temas"] = JSON.stringify({ valores: true }));
     for (const width of [1280, 360]) {
       await p.setViewportSize({ width, height: 800 });
       await p.goto("https://localhost/");
-      await p.waitForSelector(".edit-page", { state: "attached" });
+      await p.locator("[data-admin-link]").first().waitFor({state:"attached"});
       assert.ok((await p.locator("main section").count()) >= 3);
       await p.click("#hamb");
       await p.waitForSelector("#siteNav.open");
@@ -592,49 +582,6 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
       await p.fill(".topic-search input", "xyzxyz");
       await p.click(".topic-results button");
       assert.equal(await p.locator(".site-card:visible").count(), 14);
-      await p.click(".topic-controls button:text-is('Cultura')");
-      assert.equal(await p.locator(".site-card:visible").count(), 2);
-      await p.click("#hamb");
-      await p.click(".edit-page");
-      const frame = p.frameLocator(".gjs-frame");
-      await frame.locator("h1").first().waitFor();
-      await p.click('[data-device="Mobile portrait"]');
-      await p.locator(".gjs-block").first().click();
-      await frame
-        .getByText("Nuevo título")
-        .last()
-        .waitFor({ state: "attached" });
-      if (width === 1280) {
-        await p.locator(".gjs-sidebar .cv-upload input").first().setInputFiles({
-          name: "test.png",
-          mimeType: "image/png",
-          buffer: png,
-        });
-        await frame
-          .locator('img[src*="media.svg"]')
-          .first()
-          .waitFor({ state: "attached" });
-      }
-      await p.click("[data-gjs-save]");
-      await p.getByText("Diseño guardado.").waitFor();
-      await p.click(".gjs-close");
-      await p.reload();
-      await p.waitForSelector(".edit-page", { state: "attached" });
-      assert.equal(
-        await p.getByText("Nuevo título").count(),
-        width === 1280 ? 1 : 2,
-      );
-      await p.waitForFunction(() =>
-        document
-          .querySelector('main img[src*="media.svg"]')
-          ?.currentSrc.startsWith("data:image/webp"),
-      );
-      assert.equal(
-        await p.evaluate(() =>
-          localStorage["ediciones/estatica--"].includes("data:image/"),
-        ),
-        false,
-      );
       await p.click(".topic-controls button:text-is('Cultura')");
       assert.equal(await p.locator(".site-card:visible").count(), 2);
       await p.click(".topic-controls button:text-is('Todos')");

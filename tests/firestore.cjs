@@ -67,6 +67,26 @@ async function request(method, path, auth, body, expected) {
   }))
     await request("PATCH", "/" + path, "owner", { fields: fields(data) }, 200);
   const { actividad } = await import("../public/js/avance.mjs");
+  const basePost={titulo:"Bosques",texto:"Más contenido",video:"",enlace:"",imagenUrl:"",alt:""};
+  const entry={...basePost,destino:"categoria-bosques",clave:"cvabcdefghijklmnop",grupo:"Ambiente"};
+  const publish=(key,data,actor,status)=>request("POST",":commit",token(actor),{writes:[{
+    update:{name:database+"/documents/"+key,fields:fields(data)},
+    updateTransforms:[{fieldPath:"creado",setToServerValue:"REQUEST_TIME"}]
+  }]},status);
+  for(const actor of ["student","teacher"]) await publish("paginas/bosques",entry,actor,403);
+  await publish("paginas/bosques",entry,"admin",200);
+  await publish("paginas/bosques",entry,"second",403);
+  await publish("ampliaciones/a",{...basePost,destino:entry.destino},"second",200);
+  await publish("ampliaciones/b",{...basePost,destino:"valores"},"admin",200);
+  await publish("ampliaciones/c",{...basePost,destino:"categoria-inexistente"},"admin",403);
+  await publish("ampliaciones/c",{...basePost,destino:"valores",video:"bad"},"admin",403);
+  for(const actor of ["student","teacher"]) await publish("ampliaciones/c",{...basePost,destino:"valores"},actor,403);
+  for(const path of ["/paginas/bosques","/ampliaciones/a"]) {
+    await request("GET",path,null,null,200);
+    await request("PATCH",path,token("admin"),{fields:fields(basePost)},403);
+    await request("DELETE",path,token("second"),null,403);
+  }
+  for(const path of ["/ediciones/home","/siteConfig/global"]) await request("PATCH",path,token("admin"),{fields:{}},403);
   const { subjects } = await import("../public/js/aula-catalogo.mjs");
   const user = token("student");
   const group={nombreCuenta:"Test",foto:photo,correo:"student@example.org",estado:"activo",curso:"Octavo",rol:"estudiante",especialidad:""};

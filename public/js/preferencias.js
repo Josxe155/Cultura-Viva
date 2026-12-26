@@ -57,7 +57,7 @@ const groups = {
     [
       "barra-lectura",
       "Progreso de lectura",
-      "Sigue tu posición al leer cualquiera de los 13 temas.",
+      "Sigue tu posición al leer cualquier tema.",
     ],
     [
       "subir-inicio",
@@ -123,7 +123,7 @@ topButton.onclick = () => {
   document.querySelector("header .brand")?.focus({ preventScroll: true });
 };
 document.body.append(progress, topButton);
-const topic = document.querySelector("main[data-topic]");
+const topic = document.querySelector("main[data-topic],main[data-managed-page]");
 function position() {
   topButton.hidden =
     !html.classList.contains("subir-inicio") || scrollY < innerHeight * 0.7;
