@@ -511,8 +511,8 @@ html.noche {
 .valley.rain:after{content:"";pointer-events:none;position:absolute;inset:-35% 0;background:repeating-linear-gradient(105deg,transparent 0 30px,#dcffff 31px 32px,transparent 33px 60px) 0 0/60px 14px space;animation:riega .6s forwards}
 .fireflies{position:absolute;top:45%;left:6%;width:7px;height:7px;background:#fffd93;box-shadow:0 0 14px 5px #fff680,8px 100px 6px 4px #fff680,26px -50px 4px 4px #fff680,16px -15px 8px 2px #fff680;border-radius:50%;animation:glint 1.8s infinite alternate}
 .tools-panel{min-width:0;padding:20px;border:1px solid #79b69466;border-radius:23px;background:#a5d6b21a}
-.tools-panel .utensilios{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.tools-panel .utensilios button{padding:8px 4px;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:14px;font-size:.91rem}
+.tools-panel .utensilios{margin:12px 0}
+.tools-panel .utensilios button{min-height:50px;display:flex;align-items:center;justify-content:center;font-size:.91rem}
 .tools-panel .utensilios span{font-size:1.25rem}
 .tools-panel summary{cursor:pointer;font-weight:800}
 .tools-panel p{font-size:.95rem}
@@ -524,8 +524,7 @@ html.noche {
  .garden-layout{grid-template-columns:1fr;gap:10px}
  .valley .parcelas{width:88%;padding:5px;gap:4px;border-radius:16px}
  .tools-panel{padding:12px}
- .tools-panel .utensilios{grid-template-columns:repeat(auto-fit,minmax(76px,1fr))}
- .tools-panel .utensilios button{flex-direction:column;gap:1px;font-size:.81rem}
+ .tools-panel .utensilios button{font-size:.81rem}
 }
 @media(prefers-reduced-motion:reduce){
  .valley *,.valley *:after,.valley:after{animation:none!important;transition:none!important}
@@ -564,12 +563,18 @@ html.letra-grande{font-size:115%}
 @keyframes spectrum-flow{to{background-position:0 0,100% 0}}
 @keyframes brilla{0%,65%,100%{transform:rotate(0)}76%{transform:rotate(-12deg) scale(1.12);filter:drop-shadow(0 0 3px currentColor)}87%{transform:rotate(9deg)}}
 /* Jardín y mercado */
-.garden-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}
-.garden-bar>*{font:800 .9rem Nunito,sans-serif;border-radius:14px;padding:9px 12px}
+.garden-bar,.garden-balance,.garden-actions {
+  display:flex;gap:8px;align-items:stretch;
+}
+.garden-bar {flex-wrap:wrap;margin:18px 0;justify-content:space-between}
+.garden-bar .garden-balance span,.garden-actions button,.garden-actions span {
+  display:flex;align-items:center;justify-content:center;
+  min-height:42px;padding:8px 14px;border-radius:13px;font:800 .88rem/1.3 Nunito,sans-serif;
+}
+
 .garden-bar span{background:#f9eecb;color:#674314}
 .garden-bar button{cursor:pointer;background:#16674e;color:white;border:0}
-.garden-bar button:disabled{opacity:.64;cursor:default}
-.garden-bar [data-screen]{margin-left:auto;background:#e5f3ef;color:#154b42}
+.garden-bar [data-screen]{background:#e5f3ef;color:#154b42}
 .valley .parcelas{grid-template-columns:repeat(4,minmax(0,1fr));width:min(93%,530px);transform:perspective(1050px) rotateX(13deg);box-shadow:0 6px #784227,0 13px #4b2b21,0 20px 10px #24492363,0 0 0 4px #ffe29c}
 .valley .parcelas button{box-shadow:inset 0 -6px #50210e4d,inset 0 2px #ffda9459;aspect-ratio:1.16}
 .valley .parcelas svg{height:110%;bottom:6%;filter:drop-shadow(2px 6px 2px #431c1140)}
@@ -593,8 +598,7 @@ html.letra-grande{font-size:115%}
 #aulaView:is(:fullscreen,.garden-wide) .garden-bar{position:sticky;top:-12px;z-index:3;background:var(--paper);padding:8px 0}
 #aulaView:is(:fullscreen,.garden-wide) .garden-head{margin:0}
 @media(max-width:600px){
- .garden-bar>*{font-size:.78rem;padding:7px 8px}
- .garden-bar [data-screen]{margin:0}
+
  .valley .parcelas{width:97%;gap:4px}
  .valley .parcelas button{border-radius:9px}
 }
@@ -726,15 +730,10 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .tools-panel {background:linear-gradient(155deg,#68ba8621,#55a17c08);padding:clamp(12px,2vw,24px)}
 .tools-panel [role=status] {border-inline-start:4px solid #44ae81;padding:6px 12px;margin:14px 0;line-height:1.45}
 .tools-panel summary {padding:11px 12px;border-radius:13px;background:#469b8221}
-.tools-panel .utensilios button {min-height:50px;box-shadow:0 3px #27715127}
 .tools-panel .utensilios button[aria-pressed=true] {background:#116750;color:white;border-color:#12664e}
 .tienda button:disabled {opacity:.87}
-.garden-bar button {min-height:42px}
 @media(max-width:800px){
  .valley .parcelas{width:88%;gap:4px;padding:5px}
- .garden-bar{gap:6px}
- .garden-bar [data-screen]{margin-inline-start:auto}
- .tools-panel .utensilios{grid-template-columns:repeat(auto-fit,minmax(min(78px,100%),1fr))}
  .tools-panel .utensilios button{overflow-wrap:anywhere}
 }
 
@@ -795,8 +794,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 @media(max-width:740px){.cv-contact{grid-template-columns:minmax(0,1fr)}}
 
 /* Expansiones del valle */
-.garden-batch {display:flex;gap:8px;flex-wrap:wrap}
-.garden-batch .btn {font-size:.88rem;padding:10px 14px}
 .seed-book {border:1px solid #57ac8566;border-radius:24px;padding:clamp(10px,2vw,24px);background:linear-gradient(150deg,#6bca9d21,#eed87814);margin-block:20px}
 .seed-book h3 {margin:0 0 14px}
 .seed-book>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -808,7 +805,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 }
 @media(max-width:559px){
  .seed-book article {font-size:.84rem}
- .garden-batch button {flex:1 1 110px;justify-content:center}
  .valley .parcelas[data-fields] {transform:perspective(1600px) rotateX(7deg)}
 }
 
@@ -916,9 +912,20 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 @keyframes flotar{50%{transform:translateY(-2px) rotate(6deg)}}
 @keyframes destello{50%{filter:drop-shadow(0 0 4px currentColor);transform:scale(1.11) rotate(-5deg)}}
 @keyframes llama{30%{transform:skewX(5deg) scaleY(1.1)}65%{transform:skewX(-5deg) scaleY(.95)}}
-#aulaView .garden-links {display:flex;flex-wrap:wrap;position:static;width:100%;gap:6px;background:#17493b;border-radius:19px;padding:7px;margin-bottom:16px}
-.garden-links button {flex:1 1 118px;min-height:44px;background:#ffffff14;color:white;font:800 .93rem Nunito,sans-serif;border:1px solid #ffffff30;border-radius:13px;cursor:pointer}
-.garden-links button:hover,.garden-links button:focus-visible {background:#297359}
+#aulaView .garden-links {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  position:static;width:100%;gap:5px;padding:5px;margin:12px 0 18px;
+  border-radius:18px;background:#e1efe6;
+}
+#aulaView .garden-links button {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  border:0;border-radius:13px;background:transparent;color:#225445;cursor:pointer;
+  padding:8px 2px;min-height:44px;font:850 .94rem/1.2 Nunito,sans-serif;
+  transition:background .18s,color .18s;
+}
+.garden-links svg {width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#aulaView .garden-links button:hover {background:#f4fff9}
+#aulaView .garden-links button[aria-pressed=true] {background:#11664d;color:white;box-shadow:0 2px 5px #133c312b}
 :is(.valley,.delivery,.garden-market,.seed-book){scroll-margin-top:130px}
 .delivery {display:grid;grid-template-columns:minmax(80px,14%) 1fr auto;gap:16px;align-items:center}
 .delivery p {margin:6px 0}
@@ -949,9 +956,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 @media(max-width:520px){#accountTotals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Valle · navegación y pronóstico */
-#aulaView .garden-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:3px;border-radius:15px;margin:10px 0 16px}
-#aulaView .garden-links button{min-height:36px;padding:5px 1px;line-height:1.25;font-size:clamp(.72rem,2vw,.9rem);border:0;border-radius:11px;background:#17493b!important;color:white!important}
-#aulaView .garden-links button:is(:hover,[aria-pressed=true]){background:#d7fac2!important;color:#143f30!important;box-shadow:0 2px 6px #071e2330}
 #aulaView [hidden]{display:none!important}
 .forecast,.canopy{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-radius:20px;background:radial-gradient(circle at 8% 180%,#ffdc8566,transparent 55%),linear-gradient(120deg,#fff3c8,#d6f4eb);color:#153f35}
 .forecast.sky-1,.canopy{background:linear-gradient(115deg,#caf1ff,#e0f7e8)}
@@ -997,7 +1001,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .cv-visitors small{font-weight:600}
 @media(max-width:600px) {
   #aulaView .garden-links{margin:6px 0 10px;padding:3px;gap:2px}
-  #aulaView .garden-links button{font-size:clamp(.67rem,2.85vw,.76rem);min-height:32px;padding:3px 0;letter-spacing:-.015em}
 }
 
 .cv-identity .cv-admin-badge {display:flex;margin:0 auto 12px}
@@ -1221,8 +1224,7 @@ html { -webkit-tap-highlight-color: transparent; }
 .cv-aporte-author .cv-subject svg {
   box-sizing:border-box;
   flex:none;
-  width:30px;height:30px;padding:4px;
-  border-radius:9px;
+  width:23px;height:23px;padding:0;
 }
 .noche .cv-aporte-author div > .cv-subject {color:#c4ebdc}
 /* Especialidades en aportes y fichas docentes */
@@ -1242,10 +1244,10 @@ html { -webkit-tap-highlight-color: transparent; }
 [data-staff="users"],[data-staff="authority"],[data-staff="shield"] {--subject:#244f94;--tint:#dceaff}
 .cv-subject [data-staff],.school-detail-icon[data-staff] {
   color:var(--subject,#126748);
-  background:var(--tint,#dcf3e7);
+  background:transparent;
 }
 .noche .cv-subject [data-staff],.noche .school-detail-icon[data-staff] {
-  background:color-mix(in srgb,var(--subject,#126748) 42%,#091924);
+  background:transparent;
   color:color-mix(in srgb,var(--accent,var(--tint,#adf4d7)) 72%,white);
 }
 .cv-subject svg[data-staff],.school-detail-icon[data-staff] svg {
@@ -1253,4 +1255,51 @@ html { -webkit-tap-highlight-color: transparent; }
 }
 .noche .cv-subject svg[data-staff],.noche .school-detail-icon[data-staff] svg {
   fill:color-mix(in srgb,var(--subject,#126748) 70%,black);
+}
+
+/* Mantener el menú desplegable alineado con el botón en pantallas amplias. */
+@media (min-width:961px) {
+  body>header {--edge:clamp(28px,3.4vw,64px);gap:16px}
+}
+
+#aulaView .garden-actions button:disabled {
+  opacity:1;background:#e9eeeb;color:#57675f;cursor:not-allowed;
+}
+.noche #aulaView .garden-actions button:disabled {background:#22332f!important;color:#b4c7c0!important;border-color:#3e554e}
+#aulaView .tools-panel .utensilios,.garden-batch {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;
+}
+.tools-panel .utensilios button {
+  flex-direction:row;gap:8px;padding:9px 6px;border-radius:14px;
+  box-shadow:0 2px 5px #173d2910;font-weight:800;
+}
+.tools-panel .utensilios button:last-child:nth-child(odd),
+.garden-batch button:last-child:nth-child(odd) {grid-column:1/-1}
+.garden-batch:empty,.utensilios:empty {display:none!important}
+.garden-batch .btn {font-size:.88rem;padding:9px 6px;border-radius:13px;justify-content:center}
+.tools-panel .guide summary {background:transparent}
+.garden-market .tienda button {
+  grid-template-rows:1fr auto auto;min-width:0;gap:8px;padding:14px 6px;
+  box-shadow:0 3px 9px #214b3210;border-radius:18px;
+}
+.garden-market .tienda button>span {
+  display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:4px 10px;border-radius:20px;background:#fff1c7;color:#74440d;
+}
+.noche .garden-market .tienda button>span {background:#41351d;color:#ffe299}
+.garden-market .tienda button>span .moneda {width:18px;height:18px;margin:0}
+@media(max-width:960px){
+  .garden-bar {gap:10px}
+  .garden-balance,.garden-actions {width:100%}
+  .garden-balance span,.garden-actions>* {flex:1 1 0}
+  .garden-head strong {width:100%;display:flex;align-items:center;gap:16px}
+  .garden-head progress {min-width:0;flex:1}
+}
+@media(max-width:640px){
+  .garden-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .garden-actions [data-screen] {grid-column:1/-1}
+  .garden-bar .garden-balance span,.garden-actions button {padding:8px 4px;font-size:.81rem}
+  #aulaView .garden-links button {flex-direction:column;gap:4px;font-size:clamp(.71rem,3.2vw,.82rem);min-height:54px}
+  .forecast .btn,.canopy .btn {width:100%;justify-content:center}
+  .garden-market .tienda {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 }

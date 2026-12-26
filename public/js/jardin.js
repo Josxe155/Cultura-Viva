@@ -199,12 +199,17 @@ export async function garden(panel, state, user, buy) {
     preview.innerHTML = `<div class="garden-head"><div><h2 tabindex="-1">${level}</h2><p>${hint}</p></div>
       <strong>🧺 ${total} ${total === 1 ? "cosecha" : "cosechas"}${goal ? `<progress aria-label="Progreso de cosechas" value="${total}" max="${goal}"></progress>` : ""}</strong></div>
     <div class="garden-bar">
-      <span>🧺 ${stock} en cesta</span><span>🪙 ${balance(cells)} fichas</span>
-      <button data-sell ${stock ? "" : "disabled"}>Vender todo · +${stock * 2}</button>
+      <div class="garden-balance"><span>🧺 ${stock} en cesta</span><span>🪙 ${balance(cells)} fichas</span></div>
+      <div class="garden-actions"><button data-sell ${stock ? "" : "disabled"}>Vender todo · +${stock * 2}</button>
       ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disabled" : ""}>+4 parcelas · ${fee} fichas</button>` : "<span>48 parcelas</span>"}
-      <button data-screen aria-pressed="${wasFull}">${wasFull ? "Salir de pantalla completa" : "⛶ Pantalla completa"}</button>
+      <button data-screen aria-pressed="${wasFull}">${wasFull ? "Salir de pantalla completa" : "⛶ Pantalla completa"}</button></div>
     </div>
-    <nav class="garden-links" aria-label="Secciones del jardín"><button data-go=".garden-layout">🌿 Cultivar</button><button data-go=".delivery">📦 Pedidos</button><button data-go=".seed-book">🌱 Álbum</button><button data-go=".garden-market">🛒 Tienda</button></nav>
+    <nav class="garden-links" aria-label="Secciones del jardín">
+      <button data-go=".garden-layout"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21v-6C12 8 4 8 3 8q0 8 9 7Zm0-3C12 4 19 4 21 4q0 9-9 9M6 21h12"/></svg>Cultivar</button>
+      <button data-go=".delivery"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5V13"/></svg>Pedidos</button>
+      <button data-go=".seed-book"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9l2 .5M16 9.5l2-.5"/></svg>Álbum</button>
+      <button data-go=".garden-market"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 9l2-6h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM10 21v-6h4v6"/></svg>Tienda</button>
+    </nav>
     <div class="garden-layout">
       <div class="forecast sky-${sky}">
         <div><small>DÍA ${day+1} · CLIMA DEL VALLE</small><strong>${forecast[sky]}</strong>
