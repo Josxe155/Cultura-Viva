@@ -8,7 +8,7 @@ const staffIcons = [
   [/\b(?:informatica|computacion|tecnologia|programacion|sistemas|tic[s]?|software|robotica|redes)\b/, "computing"],
   [/\b(?:mecanica|automotriz|mecatronica|industrial|soldadura)\b/, "mechanics"],
   [/\b(?:educacion fisica|deport\w*|entrenador\w*|cultura fisica)\b/, "sport"],
-  [/\b(?:ciencias naturales|naturales|biologia|medio ambiente|ambiental|ecologia|agropecuari\w*|agricultura|agronom\w*|cc\.?\s*nn)\b/, "leaf"],
+  [/\b(?:ciencias naturales|ciencias(?!\s+\w)|naturales|biologia|medio ambiente|ambiental|ecologia|agropecuari\w*|agricultura|agronom\w*|cc\.?\s*nn)\b/, "leaf"],
   [/\b(?:sociales|geografia|historia|cc\.?\s*ss)\b/, "globe"],
   [/\b(?:ciudadania|civica|derecho|filosofia|etica)\b/, "scale"],
   [/\b(?:quimica|laboratorio)\b/, "chemistry"],
@@ -27,4 +27,13 @@ const staffIcons = [
 export function staffIcon(value) {
   const text = (value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   return staffIcons.find(([match]) => match.test(text))?.[1] || "teacher";
+}
+
+export function styleStaffIcon(element, icon, subject) {
+  element.dataset.staff = icon;
+  const name = subject.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const science = icon === "leaf" && /\b(?:ciencias naturales|naturales|cc\.?\s*nn|ciencias$)\b/.test(name.trim());
+  if (science || (icon === "math" && /\bmatematicas?\b/.test(name))) {
+    element.classList.add("cv-subject-tint");
+  }
 }

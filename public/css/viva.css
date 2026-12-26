@@ -1250,6 +1250,15 @@ html { -webkit-tap-highlight-color: transparent; }
   background:transparent;
   color:color-mix(in srgb,var(--accent,var(--tint,#adf4d7)) 72%,white);
 }
+.cv-subject svg.cv-subject-tint {
+  width:29px;height:29px;padding:3px;border-radius:8px;
+}
+.cv-subject .cv-subject-tint,.school-detail-icon.cv-subject-tint {
+  background:var(--tint);
+}
+.noche .cv-subject .cv-subject-tint,.noche .school-detail-icon.cv-subject-tint {
+  background:color-mix(in srgb,var(--subject) 42%,#091924);
+}
 .cv-subject svg[data-staff],.school-detail-icon[data-staff] svg {
   fill:var(--accent,none);
 }

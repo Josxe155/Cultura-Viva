@@ -1,4 +1,4 @@
-import { staffIcon } from "./profesiones.mjs";
+import { staffIcon, styleStaffIcon } from "./profesiones.mjs";
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
 import { paintBadge } from "./distintivos.js";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
@@ -84,7 +84,7 @@ function identity(parent, { nombre, funcion, foto, distintivo }) {
     subject.className = "cv-subject";
     const icon = staffIcon(funcion);
     const symbol = makeIcon(icon);
-    symbol.dataset.staff = icon;
+    styleStaffIcon(symbol, icon, funcion);
     subject.prepend(symbol);
   }
 }

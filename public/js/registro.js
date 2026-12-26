@@ -1,4 +1,4 @@
-import { staffIcon } from "./profesiones.mjs";
+import { staffIcon, styleStaffIcon } from "./profesiones.mjs";
 import { schoolCourses, canChooseCareer, currentGrade } from "/js/cursos-escolares.mjs?v=cursos1";
 import { googlePhoto, supportedPhoto } from "/js/google-photo.js?v=perfil-foto1";
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
@@ -242,7 +242,7 @@ export function renderRegistry(root, active, { group, email, onReview }) {
             if (icon) {
               const badge = append(description, "span");
               badge.className = "school-detail-icon";
-              if (role === "docente") badge.dataset.staff = icon;
+              if (role === "docente") styleStaffIcon(badge, icon, data.funcion);
               badge.append(makeIcon(icon));
             }
             append(description, "span", value);
