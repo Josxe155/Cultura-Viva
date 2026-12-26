@@ -16,6 +16,7 @@ export function paintBadge(target, type) {
   const [name, path] = labels[type];
   const mark = document.createElement("span");
   mark.className = "cv-admin-badge";
+  mark.dataset.distintivo = type;
   mark.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2"/></svg>${name}`;
   const email = target.querySelector(".cv-email");
   if (email) email.after(mark);

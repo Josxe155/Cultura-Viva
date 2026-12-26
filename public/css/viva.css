@@ -941,8 +941,16 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 
 .cv-admin-badge, .noche .cv-admin-badge {
   display:inline-flex; gap:5px; align-items:center; width:fit-content;
-  padding:5px 10px; background:#ae1836; color:white!important;
+  padding:5px 10px;
   border-radius:20px; font:850 .8rem/1.4 Nunito,sans-serif;
+}
+.cv-admin-badge[data-distintivo="administrador"] {
+  background:#ff941f; color:#391b00!important;
+  box-shadow:inset 0 1px #ffffff50, 0 2px 6px #d8640026;
+}
+.cv-admin-badge[data-distintivo="creador"] {
+  background:#e60024; color:white!important;
+  box-shadow:inset 0 1px #ffffff50, 0 2px 8px #ff002f38;
 }
 .cv-admin-badge svg {width:18px;height:18px}
 .cv-profile-link:has(.cv-admin-badge){flex-wrap:wrap}
