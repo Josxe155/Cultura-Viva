@@ -26,24 +26,27 @@
       </div>
     </section>
     <section class="section wrap" data-panel-content id="adminPanel" hidden>
-      <details class="cv-note" id="social-admin"><summary>Contacto y redes sociales</summary><p>Completa solo los canales oficiales. Deja un campo vacío para retirarlo de Contacto.</p><div></div></details>
-      <details id="revision" class="cv-note">
-        <summary>Revisar aportes docentes <strong id="pendingResources"></strong></summary>
+      <div class="admin-tools">
+        <button id="openChannels" aria-haspopup="dialog" aria-controls="social-admin">Contacto y redes sociales</button>
+        <button id="openReview" aria-expanded="false" aria-controls="revision">Revisar aportes docentes <strong id="pendingResources"></strong></button>
+        <button id="openInbox" aria-expanded="false" aria-controls="sugerenciasAdmin">Buzón de sugerencias</button>
+      </div>
+      <dialog id="social-admin" aria-labelledby="socialTitle">
+        <div class="social-head">
+          <h2 id="socialTitle">Contacto y redes sociales</h2>
+          <button type="button" aria-label="Cerrar canales" id="closeChannels">×</button>
+        </div>
+        <div id="socialBody"></div>
+      </dialog>
+      <section id="revision" class="admin-tray" aria-labelledby="openReview" hidden>
         <p role="status"></p><div class="cv-review-list"></div>
-      </details>
+      </section>
+      <section id="sugerenciasAdmin" class="admin-tray" aria-labelledby="openInbox" hidden><div aria-live="polite"></div></section>
       <div class="dashboard-title"><h2>Directorio de cuentas</h2></div>
       <form id="registryFilters" role="search" aria-label="Buscar cuentas">
-        <label>Mostrar<select name="group">
-          <option value="">Todas las cuentas</option>
-          <option value="estudiante">Estudiantes</option>
-          <option value="docente">Docentes</option>
-          <option value="pendiente">Docentes pendientes</option>
-          <option value="aprobado">Docentes verificados</option>
-          <option value="rechazado">Solicitudes rechazadas</option>
-        </select></label>
-        <label>Correo electrónico completo<input name="email" type="email" placeholder="nombre@ejemplo.com" autocomplete="off"></label>
+        <label>Correo electrónico<input name="email" type="email" placeholder="nombre@ejemplo.com" autocomplete="off"></label>
         <button class="btn">Buscar</button>
-        <button type="reset" class="cv-text">Limpiar</button>
+        <button type="reset">Limpiar</button>
       </form>
       <div id="registry"></div>
     </section>

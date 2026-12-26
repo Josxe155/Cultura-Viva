@@ -10,7 +10,7 @@ const cache = new Map();
 const prefix = location.origin + "/assets/media.svg#cv-";
 const chunkSize = 131072;
 
-export async function compressImage(file, maxLength = 7 * chunkSize) {
+export async function compressImage(file, maxLength = 7 * chunkSize, maxSide = 1600) {
   if (
     !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
     file.size > 8 * 1024 * 1024
@@ -18,7 +18,7 @@ export async function compressImage(file, maxLength = 7 * chunkSize) {
     throw Error("Elige JPG, PNG o WebP de hasta 8 MB.");
   const bitmap = await createImageBitmap(file);
   const canvas = document.createElement("canvas");
-  const ratio = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+  const ratio = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
   canvas.width = Math.max(1, Math.round(bitmap.width * ratio));
   canvas.height = Math.max(1, Math.round(bitmap.height * ratio));
   canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);

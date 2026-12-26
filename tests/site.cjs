@@ -64,7 +64,7 @@ getDocFromServer=async path=>{
 },
 onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
 signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k),{exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=(q)=>{count(q.name);
-  if(!["paginas","ampliaciones","aportesEducativos","registroEscolar","visitasUnicas"].includes(q?.name))return [];
+  if(!["buzon","paginas","ampliaciones","aportesEducativos","registroEscolar","visitasUnicas"].includes(q?.name))return [];
   const docs=Object.keys(localStorage).filter(key=>key.startsWith(q.name+"/")).map(ref=>({ref,id:ref.split("/")[1],data:()=>JSON.parse(localStorage[ref])}))
     .filter(item=>(q.filters||[]).every(filter=>!filter||item.data()[filter.field]===filter.value));
   return {docs,size:docs.length,forEach:fn=>docs.forEach(fn)};
@@ -259,7 +259,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByText("No hay coincidencias.").waitFor();
     assert.equal(await p.locator("#accountTotals strong").last().innerText(), "0");
     await p.getByRole("button", {name:"Limpiar"}).click();
-    await p.getByLabel("Correo electrónico completo").fill("luis@example.org");
+    await p.getByLabel("Correo electrónico").fill("luis@example.org");
     await p.getByRole("button", {name:"Buscar", exact:true}).click();
     await p.getByText("Docente verificado").waitFor();
     assert.equal(await p.locator(".school-account select").count(),0);
@@ -776,12 +776,26 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.evaluate(()=>window.remoteUpdate("viva/test/preferencias/noche",false));
     assert.equal(await p.locator("html.noche").count(),0);
     await p.goto("https://localhost/admin");
-    await p.click("#social-admin summary");
+    await p.waitForSelector("#adminPanel");
+    assert.equal(await p.locator("#registryFilters select,#adminPanel summary").count(),0);
+    await p.click("#openInbox");
+    await p.getByText("Todavía no hay sugerencias.").waitFor();
+    await p.click("#openReview");
+    assert.equal(await p.isVisible("#sugerenciasAdmin"),false);
+    await p.click("#openChannels");
+    await p.fill("#social-admin [name=correo]","first@example.org");
+    await p.getByRole("button",{name:"Usar mi foto de Google"}).click();
+    await p.locator(".channel-preview img").waitFor();
+    await p.getByRole("button",{name:"YouTube",exact:true}).click();
     await p.fill("#social-admin [name=youtube]","https://www.youtube.com/@ejemplo");
-    await p.click("#social-admin button");
+    await p.fill("#social-admin [name=nombre]","Canal escolar");
+    await p.getByRole("button",{name:"Guardar cambios"}).click();
     await p.getByText("Canales actualizados en Contacto.").waitFor();
+    await p.keyboard.press("Escape");
+    assert.equal(await p.isVisible("#social-admin"),false);
     await p.goto("https://localhost/contacto");
-    await p.locator('#channels a[href*="@ejemplo"]').waitFor();
+    await p.locator('#channels a[href*="@ejemplo"]').getByText("Canal escolar").waitFor();
+    await p.locator('#channels a[href^="mailto:"] img').waitFor();
     await p.goto("https://localhost/buzon");
     await p.selectOption("#buzon select","Error");
     await p.fill("#buzon textarea","No carga el material");

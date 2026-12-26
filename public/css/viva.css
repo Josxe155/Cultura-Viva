@@ -454,14 +454,7 @@ html.noche {
 #vivi {
   scroll-margin-top: 100px;
 }
-.cv-contributions details summary,
-#sugerenciasAdmin summary {
-  cursor: pointer;
-  padding: 18px;
-  border: 1px solid #accabe;
-  border-radius: 16px;
-  font-weight: 800;
-}
+.cv-contributions details summary {cursor:pointer;padding:18px;border:1px solid #accabe;border-radius:16px;font-weight:800}
 #sugerenciasAdmin {
   margin: 20px 0;
   overflow-wrap: anywhere;
@@ -848,10 +841,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .channels {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px;padding:18px 0}
 .channels a {display:flex;align-items:center;gap:12px;padding:18px;border:1px solid #85ae966e;border-radius:18px;background:#60b39614;overflow-wrap:anywhere}
 .channels b,.podio i {display:grid;place-items:center;flex:none;border-radius:50%;background:#196852;color:white;width:42px;height:42px}
-.channels label {display:grid;gap:6px;font-weight:800}
-.channels input {width:100%;min-width:0}
-#social-admin {margin-bottom:14px;padding-block:6px}
-#social-admin summary {font-weight:800;cursor:pointer;padding:12px 0}
 .cv-identity select {padding:7px 12px;border-radius:12px;font:inherit}
 .week-grid {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-block:22px}
 .week-grid article {display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -1038,3 +1027,96 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 
 .cv-identity .profile-role { flex-direction:column; margin-inline:auto; text-align:center }
 .cv-identity .profile-role span:empty { display:none }
+
+/* Herramientas de administración escolar */
+#adminPanel,#adminHeading{
+  --admin-soft:#ecebff;--admin-ink:#453789;--admin-solid:#5342a5;--admin-paper:#fff;
+  --admin-border:#d9dcef;--admin-fg:#19364b;
+}
+.noche :is(#adminPanel,#adminHeading){
+  --admin-soft:#343354;--admin-ink:#e0dcff;--admin-solid:#6251b3;--admin-paper:#162c2c;
+  --admin-border:#465861;--admin-fg:#ebf8f5
+}
+#adminPanel button,#refreshRegistry,#adminPanel .upload-channel{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;
+  padding:10px 18px;min-height:44px;border:1px solid transparent;border-radius:999px;
+  background:var(--admin-soft);color:var(--admin-ink);font:800 .95rem/1.25 Nunito,sans-serif;
+  text-decoration:none;transition:filter .15s,box-shadow .15s
+}
+#adminPanel button:disabled{opacity:.6;cursor:default}
+#adminPanel button:not(:disabled):hover,#refreshRegistry:hover,#adminPanel .upload-channel:hover{
+  box-shadow:0 4px 12px #40378520;filter:brightness(.96)
+}
+#adminPanel button:is(.btn,[aria-expanded=true],[aria-pressed=true]),#refreshRegistry{
+  background:var(--admin-solid)!important;color:white!important
+}
+#adminPanel :is(.danger-button,#clearChannel,#clearPhoto){background:#ffe8e8;color:#872b41}
+.noche #adminPanel :is(.danger-button,#clearChannel,#clearPhoto){background:#542f43!important;color:#ffd8df!important}
+#adminPanel .admin-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px}
+#adminPanel .admin-tools button{min-height:56px;padding:12px 14px}
+#adminPanel .admin-tools svg{width:22px;height:22px;flex:none}
+#adminPanel #openChannels{background:#175e69!important;color:#fff!important}
+#adminPanel #openInbox[aria-expanded=false]{background:#fff0d5;color:#84420b}
+#adminPanel .admin-tools [aria-expanded]::after{content:"+";font-size:1.4rem;line-height:1}
+#adminPanel .admin-tools [aria-expanded=true]::after{content:"−"}
+#adminPanel #pendingResources{border-radius:99px;background:var(--admin-paper)!important;color:var(--admin-ink)!important}
+#adminPanel .admin-tray{
+  padding:20px 24px;border:1px solid var(--admin-border);background:var(--admin-paper);
+  border-radius:22px;margin:0 0 28px;overflow-wrap:anywhere
+}
+#adminPanel .admin-tray:not([hidden]){animation:card-arrive .2s ease-out}
+#sugerenciasAdmin p{padding:16px;background:var(--admin-soft);border-radius:16px;white-space:pre-wrap}
+#registryFilters{padding:16px 18px;background:var(--admin-paper);border:1px solid var(--admin-border);border-radius:24px}
+#registryFilters input{border-radius:999px;padding-inline:18px}
+#registryFilters button{min-height:48px;padding-inline:24px}
+#social-admin{
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;
+  width:min(660px,94vw);max-height:90dvh;overflow:auto;overscroll-behavior:contain;
+  background:var(--admin-paper);color:var(--admin-fg);border:1px solid var(--admin-border);
+  box-shadow:0 20px 90px #041c3150;border-radius:28px
+}
+body:has(#social-admin[open]){overflow:hidden}
+#social-admin::backdrop{background:#071c2dc4;backdrop-filter:blur(5px)}
+.social-head,.network-actions,.photo-row,.profile-source{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.social-head{padding:18px 24px;background:var(--admin-paper);position:sticky;top:0;z-index:2;border-bottom:1px solid var(--admin-border);flex-wrap:nowrap;justify-content:space-between}
+.social-head h2{font-size:clamp(1.3rem,4vw,1.8rem);margin:0}
+#adminPanel #closeChannels{padding:0;width:44px;flex:none;font-size:1.6rem}
+#socialBody{padding:18px 24px 24px}
+.network-form{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.network-form p{margin:0}
+.network-form p:empty{display:none}
+.network-list{display:flex;flex-wrap:wrap;gap:6px}
+#social-admin .network-list button{min-height:36px;padding:7px 12px;font-size:.86rem}
+.network-list .configured::before,.network-list .modified::before{content:"";width:8px;height:8px;border-radius:50%;background:#2caf87}
+.network-list .modified::before{background:#efa637}
+.network-form label{display:grid;gap:5px;font-weight:800}
+.network-form :is(input:not([type=file]),textarea){
+  width:100%;min-width:0;box-sizing:border-box;padding:12px 14px;background:var(--admin-paper);
+  color:var(--admin-fg);font:500 1rem/1.4 Nunito,sans-serif;border:1px solid var(--admin-border);border-radius:16px
+}
+.profile-source small{flex:1 1 190px;line-height:1.45}
+.upload-channel{position:relative;overflow:hidden}
+.upload-channel:focus-within{outline:3px solid #bf780e}
+.upload-channel input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.network-actions{justify-content:space-between}
+.channel-preview{background:var(--admin-soft);border-radius:20px;padding:14px;overflow-wrap:anywhere}
+.channel-preview .channel-card,.channels .channel-card{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--deep);overflow-wrap:anywhere}
+.channel-card>span{display:grid;gap:3px;min-width:0}
+.channel-card strong{font-size:1.1rem;line-height:1.25}
+.channel-card small{font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:.74rem}
+.channel-card span span{font-size:.9rem;font-weight:600}
+.channel-card b,.channels .channel-card b{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:#175e69;color:white}
+.channel-card b svg{width:24px;height:24px}
+.channel-card b img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
+@media(min-width:1000px){#adminHeading .dashboard-totals{grid-template-columns:repeat(6,minmax(0,1fr))}#accountTotals :is(button,.cv-visitors){padding:16px}}
+@media(max-width:860px){
+  #adminPanel .admin-tools{grid-template-columns:1fr;gap:9px}
+  #adminPanel .admin-tools button{min-height:48px}
+}
+@media(max-width:550px){
+  #registryFilters label{flex-basis:100%}
+  #registryFilters button,.network-actions button{flex:1 1 110px}
+  #socialBody,.social-head{padding:14px}
+  #adminPanel .admin-tray{padding:15px}
+  #social-admin .network-list button{padding:7px 10px}
+}

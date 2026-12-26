@@ -120,7 +120,7 @@ async function request(method, path, auth, body, expected) {
   await request("GET",marker,user,null,403);
   await request("GET","/visitasUnicas",token("admin"),null,200);
   await request("PATCH",marker.replace("abc","def"),null,{fields:fields({visita:1, nombre:"x"})},403);
-  const links={fields:fields({youtube:"https://www.youtube.com/@ejemplo"})};
+  const links={fields:fields({youtube:"https://www.youtube.com/@ejemplo",correo:{url:"canal@example.org",nombre:"Canal",info:"Oficial",foto:photo}})};
   await request("PATCH","/canales/oficiales",user,links,403);
   await request("PATCH","/canales/oficiales",token("admin"),links,200);
   await request("GET","/canales/oficiales",null,null,200);

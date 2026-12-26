@@ -31,47 +31,83 @@ const groups = [
 const review = document.querySelector("#revision");
 const queue = review.querySelector(".cv-review-list");
 const decision = review.querySelector("[role=status]");
-const social=document.querySelector("#social-admin");
+const social = document.querySelector("#social-admin");
+const showChannels = document.querySelector("#openChannels");
+const openReview = document.querySelector("#openReview");
+const openInbox = document.querySelector("#openInbox");
+const inbox = document.querySelector("#sugerenciasAdmin");
+const socialBody = document.querySelector("#socialBody");
+for (const [button, icon] of [
+  [showChannels, "globe"],
+  [openReview, "book-open"],
+  [openInbox, "mail"],
+])
+  button.prepend(makeIcon(icon));
+document.querySelector("#closeChannels").onclick = () => social.close();
+
 function openPanel(active) {
-  social.ontoggle=async()=>{
-    if (!social.open || !active() || social.lastElementChild.querySelector("form")) return;
-    const {channelsView}=await import("./canales.js");
-    if(active()) await channelsView(social.lastElementChild,true,active);
+  showChannels.onclick = async () => {
+    social.showModal();
+    if (
+      socialBody.querySelector("form") ||
+      socialBody.hasAttribute("aria-busy")
+    )
+      return;
+    socialBody.setAttribute("aria-busy", "true");
+    socialBody.textContent = "Cargando canales…";
+    try {
+      const { channelsView } = await import("./canales.js");
+      if (active()) await channelsView(socialBody, true, active);
+    } catch {
+      if (active())
+        socialBody.textContent =
+          "No se pudieron cargar los canales. Vuelve a abrir la ventana.";
+    } finally {
+      if (active()) socialBody.removeAttribute("aria-busy");
+    }
   };
   let version = 0;
   async function loadQueue(message = "") {
     if (!active()) return;
     if (message) void updateSummary();
-    if (!review.open) return;
+    if (review.hidden) return;
     const ticket = ++version;
-    const current = () => active() && review.open && ticket === version;
+    const current = () => active() && !review.hidden && ticket === version;
     decision.textContent = message || "Consultando solicitudes y materiales…";
     try {
       await moderation(queue, current, loadQueue);
       if (current()) decision.textContent = message;
     } catch {
-      if (current()) decision.textContent = "No se pudo cargar la revisión. Pulsa Actualizar para reintentar.";
+      if (current())
+        decision.textContent =
+          "No se pudo cargar la revisión. Pulsa Actualizar para reintentar.";
     }
   }
-  review.ontoggle = () => {
-    if (review.open) void loadQueue();
-    else { version++; queue.replaceChildren(); }
-  };
-  if (location.hash === "#revision") review.open = true;
-  document.querySelector("#sugerenciasAdmin")?.remove();
-  const inbox = document.createElement("details");
-  inbox.id = "sugerenciasAdmin";
-  inbox.innerHTML = "<summary>Buzón de sugerencias</summary><div></div>";
-  registry.before(inbox);
-  inbox.ontoggle = async () => {
-    if (!inbox.open || !active()) return;
-    const box = inbox.lastChild;
+  let inboxVersion = 0;
+  function expand(panel) {
+    review.hidden = panel !== review;
+    inbox.hidden = panel !== inbox;
+    openReview.setAttribute("aria-expanded", String(!review.hidden));
+    openInbox.setAttribute("aria-expanded", String(!inbox.hidden));
+    version++;
+    inboxVersion++;
+    queue.replaceChildren();
+    inbox.firstElementChild.replaceChildren();
+    if (panel === review) void loadQueue();
+    if (panel === inbox) void loadInbox();
+  }
+  openReview.onclick = () => expand(review.hidden ? review : null);
+  openInbox.onclick = () => expand(inbox.hidden ? inbox : null);
+  if (location.hash === "#revision") expand(review);
+  async function loadInbox() {
+    const ticket = ++inboxVersion;
+    const box = inbox.firstElementChild;
     box.textContent = "Consultando…";
     try {
       const rows = await getDocs(
         query(collection(db, "buzon"), orderBy("fecha", "desc"), limit(50)),
       );
-      if (!active()) return;
+      if (!active() || ticket !== inboxVersion) return;
       box.textContent = rows.size
         ? "Últimas sugerencias"
         : "Todavía no hay sugerencias.";
@@ -81,9 +117,10 @@ function openPanel(active) {
         box.append(line);
       });
     } catch {
+      if (!active() || ticket !== inboxVersion) return;
       box.textContent = "No se pudo abrir el buzón.";
     }
-  };
+  }
   let directoryVersion = 0;
   let summaryVersion = 0;
   let group = "";
@@ -108,28 +145,33 @@ function openPanel(active) {
     value.textContent = "—";
     button.append(makeIcon(icon), value, label);
     button.onclick = () => {
-      form.elements.group.value = key;
-      form.elements.email.value = "";
-      form.requestSubmit();
+      group = key;
+      email = form.elements.email.value = "";
+      directory();
       form.scrollIntoView({ block: "center" });
     };
     totals.append(button);
     return value;
   });
 
-  const reviewButton=document.createElement("button");
-  const reviewCount=document.createElement("strong");
-  reviewButton.append(makeIcon("book-open"),reviewCount,"Aportes pendientes");
-  reviewButton.onclick=()=>{
-    review.open=true;
-    review.scrollIntoView({block:"center"});
-    review.querySelector("summary").focus({preventScroll:true});
+  const reviewButton = document.createElement("button");
+  const reviewCount = document.createElement("strong");
+  reviewButton.append(makeIcon("book-open"), reviewCount, "Aportes pendientes");
+  reviewButton.onclick = () => {
+    expand(review);
+    review.scrollIntoView({ block: "center" });
+    openReview.focus({ preventScroll: true });
   };
   const visitors = document.createElement("div");
   visitors.className = "cv-visitors";
   const visitorCount = document.createElement("strong");
   visitorCount.textContent = "—";
-  visitors.append(makeIcon("users"), visitorCount, "Visitantes únicos", document.createElement("small"));
+  visitors.append(
+    makeIcon("users"),
+    visitorCount,
+    "Visitantes únicos",
+    document.createElement("small"),
+  );
   visitors.lastChild.textContent = "Por navegador";
   totals.append(visitors, reviewButton);
   async function updateSummary() {
@@ -137,7 +179,10 @@ function openPanel(active) {
     refresh.disabled = true;
     status.textContent = "Actualizando recuentos…";
     // Let the first visit finish without delaying the panel when offline.
-    await Promise.race([visitReady, new Promise(resolve => setTimeout(resolve, 1200))]);
+    await Promise.race([
+      visitReady,
+      new Promise((resolve) => setTimeout(resolve, 1200)),
+    ]);
     if (!active() || version !== summaryVersion) return;
     const results = await Promise.allSettled(
       queries.map((source) => getCountFromServer(source)),
@@ -150,7 +195,7 @@ function openPanel(active) {
           ? number.format(result.value.data().count)
           : "—";
     });
-    reviewCount.textContent=resources.textContent;
+    reviewCount.textContent = resources.textContent;
     const time = new Date().toLocaleTimeString("es-EC", {
       hour: "2-digit",
       minute: "2-digit",
@@ -182,17 +227,17 @@ function openPanel(active) {
 
   form.onsubmit = (event) => {
     event.preventDefault();
-    group = form.elements.group.value;
+    group = "";
     email = form.elements.email.value.trim();
     directory();
   };
-  form.elements.group.onchange = () => form.requestSubmit();
   form.onreset = () => {
     group = email = "";
     directory();
   };
   refresh.onclick = () => {
-    if (review.open) void loadQueue();
+    if (!review.hidden) void loadQueue();
+    if (!inbox.hidden) void loadInbox();
     directory();
     void updateSummary();
   };
@@ -201,19 +246,17 @@ function openPanel(active) {
 }
 
 watchPrivatePanel(openPanel, () => {
-  social.ontoggle=null;
-  social.open=false;
-  social.lastElementChild.replaceChildren();
-  review.ontoggle = null;
-  review.open = false;
+  showChannels.onclick = openReview.onclick = openInbox.onclick = null;
+  social.close();
+  socialBody.removeAttribute("aria-busy");
+  socialBody.replaceChildren();
+  review.hidden = inbox.hidden = true;
+  openReview.setAttribute("aria-expanded", "false");
+  openInbox.setAttribute("aria-expanded", "false");
+  inbox.firstElementChild.replaceChildren();
   queue.replaceChildren();
   decision.textContent = "";
-  document.querySelector("#sugerenciasAdmin")?.remove();
-  form.onsubmit =
-    form.onreset =
-    form.elements.group.onchange =
-    refresh.onclick =
-      null;
+  form.onsubmit = form.onreset = refresh.onclick = null;
   form.reset();
   resources.textContent = status.textContent = "";
   totals.replaceChildren();
