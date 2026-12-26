@@ -914,3 +914,27 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .library-empty:not(:empty){padding:30px 24px;border-radius:20px;background:linear-gradient(110deg,#29887015,#9774c51a);border:1px dashed #719e90;max-width:780px}
 #accountTotals {grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr))}
 @media(max-width:520px){#accountTotals{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Valle · navegación y pronóstico */
+#aulaView .garden-links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px;gap:3px;border-radius:15px;margin:10px 0 16px}
+#aulaView .garden-links button{min-height:36px;padding:5px 1px;line-height:1.25;font-size:clamp(.72rem,2vw,.9rem);border:0;border-radius:11px;background:#17493b!important;color:white!important}
+#aulaView .garden-links button:is(:hover,[aria-pressed=true]){background:#d7fac2!important;color:#143f30!important;box-shadow:0 2px 6px #071e2330}
+#aulaView [hidden]{display:none!important}
+.forecast,.canopy{grid-column:1/-1;display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 20px;border-radius:20px;background:radial-gradient(circle at 8% 180%,#ffdc8566,transparent 55%),linear-gradient(120deg,#fff3c8,#d6f4eb);color:#153f35}
+.forecast.sky-1,.canopy{background:linear-gradient(115deg,#caf1ff,#e0f7e8)}
+.forecast.sky-2{background:linear-gradient(115deg,#322f5a,#21576e);color:white}
+.forecast strong,.forecast small{display:block}
+.forecast strong{font:900 1.15rem Nunito,sans-serif}
+.forecast small{font-size:.7rem;letter-spacing:.1em;font-weight:900}
+#aulaView :is(.forecast,.canopy) :is(p,strong,small,span){color:inherit!important}
+.forecast p,.canopy p,.forecast span{font-size:.88rem;line-height:1.45;margin:0}
+.forecast p,.canopy div{flex:1 1 190px}
+.canopy{margin:14px 0}
+.canopy>span{font-size:2rem}
+#aulaView :is(.forecast,.canopy) .btn{padding:9px 13px;font-size:.85rem}
+.valley[data-sky="2"]{box-shadow:inset 0 38px 80px #17204791}
+.valley:is([data-sky="1"],[data-sky="2"]):before{content:"";display:block;position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(112deg,transparent 46%,#efffff99 48% 50%,transparent 52%) 0 0/38px 22px;animation:drizzle .9s linear infinite}
+.valley[data-sky="2"]:before{background-size:24px 22px;animation-duration:.45s}
+@keyframes drizzle{to{background-position:0 88px}}
+.parcelas button.at-risk{outline:3px solid #ffbb48;outline-offset:-3px}
+@media(max-width:520px){.forecast,.canopy{gap:8px;padding:13px}.forecast .btn,.canopy .btn{width:100%}}

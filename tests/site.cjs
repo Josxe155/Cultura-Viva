@@ -22,6 +22,7 @@ const { chromium } = require("playwright"),
           contentType: "application/javascript",
           headers: { "Access-Control-Allow-Origin": "*" },
           body: `
+export const isSupported=async()=>false, initializeAnalytics=()=>{};
 const admins=["first@example.org","second@example.org"];
 const testUser={uid:"test",displayName:"María Andrade",photoURL:"https://lh3.googleusercontent.com/mock-photo",metadata:{creationTime:"2025-06-10T14:00:00Z",lastSignInTime:"2026-03-01T12:00:00Z"},email:admins[0],emailVerified:true,providerData:[{providerId:"google.com"}],getIdToken:async()=>true,getIdTokenResult:async()=>({claims:{name:"María Andrade",picture:"https://lh3.googleusercontent.com/mock-photo"}})};
 const listeners=new Map();
@@ -640,7 +641,9 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.reload();
     await p.click('[data-view="jardin"]');
     await p.locator('.finca button').click();
+    await p.click('[data-go=".garden-market"]');
     await p.click('[data-buy="azada"]');
+    await p.waitForSelector('[data-tool="surco"]:visible');
     await p.click('[data-tool="surco"]');
     await p.click('[data-cell="0"]');
     await p.click('[data-tool="brote"]');
@@ -649,7 +652,9 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-cell="0"]');
     await p.click('[data-cell="0"]');
     await p.locator('[data-cell="0"][aria-label*="flor"]').waitFor();
+    await p.click('[data-go=".garden-market"]');
     await p.click('[data-buy="manzano"]');
+    await p.waitForSelector('[data-tool="surco"]:visible');
     await p.click('[data-tool="surco"]');await p.click('[data-cell="1"]');
     await p.click('[data-tool="manzano"]');await p.click('[data-cell="1"]');
     assert.equal(await p.locator('.aula-summary strong').first().innerText(),'0');
@@ -693,7 +698,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-batch="till"]');
     await p.click('[data-tool="lavanda1"]');
     await p.click('[data-batch="plant"]');
-    await p.click("[data-rain]");
+    await p.click('[data-cell="0"]');
     await p.click("[data-rain]");
     assert.equal(await p.locator('[data-cell][aria-label*="Lavanda"]').count(),35);
     await p.click('[data-batch="pick"]');
@@ -703,10 +708,39 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.reload();
     await p.click('[data-view="jardin"]');
     await p.locator('[data-cell="47"]').waitFor();
+    await p.click('[data-go=".seed-book"]');
+    assert.ok(await p.locator(".valley").isHidden());
+    await p.click('[data-go=".delivery"]');
     await p.click('[data-deliver]');
     await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"]).pedidos===1);
+    await p.click('[data-go=".garden-market"]');
     await p.selectOption(".garden-market select","frutas");
     assert.equal(await p.locator("[data-buy]:visible").count(),6);
+    await p.evaluate(()=>localStorage["viva/test/jardin"]=JSON.stringify({0:"brote",1:"fuente",cesta:12,vendidas:12}));
+    await p.reload();
+    await p.click('[data-view="jardin"]');
+    const readGarden = () => p.evaluate(()=>JSON.parse(localStorage["viva/test/jardin"]));
+    await p.click("[data-day]");
+    assert.equal((await readGarden())[0],"regado");
+    p.once("dialog", d=>d.dismiss());
+    await p.click("[data-day]");
+    assert.equal((await readGarden()).dia,1);
+    p.once("dialog", d=>d.accept());
+    await p.click("[data-day]");
+    assert.equal((await readGarden())[0],"barro");
+    await p.click('[data-tool="surco"]');
+    await p.click('[data-cell="0"]');
+    assert.equal((await readGarden())[0],"surco");
+    await p.click('[data-go=".garden-market"]');
+    await p.click("[data-cover]");
+    assert.ok((await readGarden()).cubierta);
+    await p.getByText("🪙 0 fichas").waitFor();
+    await p.reload();
+    await p.click('[data-view="jardin"]');
+    await p.click('[data-tool="brote"]');
+    await p.click('[data-cell="0"]');
+    for(let n=0;n<4;n++) await p.click("[data-day]");
+    assert.equal((await readGarden())[0],"flor");
     for(const view of ['retos','ranking'])await p.click('[data-view="'+view+'"]');
     await p.click('#hamb');await p.click('.cv-config');
     assert.equal(await p.locator(".preferencias select").count(), 0);
