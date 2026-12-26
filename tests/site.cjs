@@ -471,6 +471,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
         );
         if (path === "/admin") {
           await p.waitForSelector("#adminPanel");
+          assert.equal(await p.locator('#adminPanel a[href="/edicion"]').count(), 0);
+          assert.equal(await p.locator('#siteNav a[href="/edicion"]').count(), 1);
         } else {
           await p.locator('[data-admin-link]').first().waitFor({state:"attached"});
           assert.equal(await p.locator(".edit-page").count(),0);
