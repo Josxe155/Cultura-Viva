@@ -113,18 +113,46 @@ export async function resumen(box, user, course, p, catalog) {
     start = lunes(today);
   const week = p.semana === start ? p.semanal : 0;
   const days = new Set((p.historial || []).map((a) => a.dia));
-  box.innerHTML = `${titleBadge(p.titulo || 0)}<div class="profile-stats"><span><strong>${done} / ${bank.length}</strong> Ejercicios</span><span><strong>${moneda} ${p.saldo || 0}</strong> Puntos Viva</span></div>
- <section class="racha"><h3>🔥 ${r.actual} ${r.actual === 1 ? "DÍA" : "DÍAS"} de racha</h3><p>Mejor racha · ${r.mejor} días</p>
- <div class="dias">${[..."LMXJVSD"].map((s, i) => `<b class="${days.has(start + i) ? "hecho" : ""}">${s}</b>`).join("")}</div>
- <p>Completa una actividad al día. Tienes ${r.quedan} recuperaciones para cubrir un día perdido.</p>
- ${r.recuperar ? '<button class="btn">Recuperar ayer</button>' : ""}</section>
- <h3>Resumen semanal</h3><p>${week / 5} ejercicios nuevos · +${week} Puntos Viva</p>
- <div class="avance">Consultando tus temas…</div><h3>Mis insignias</h3><div class="insignias">${aulaBadges(p,r,week,done,bank.length)
-   .map(
-     ([n, max, icon, name, unit]) =>
-       `<span class="${n >= max ? "hecho" : ""}"><b aria-hidden="true">${icon}</b><strong>${name}</strong><small>${n >= max ? "✓ Conseguida" : Math.min(n, max) + " / " + max + " " + unit}</small><progress aria-label="${name}" value="${Math.min(n, max)}" max="${max}"></progress></span>`,
-   )
-   .join("")}</div>`;
+  const badgesOpen = box.querySelector(".profile-badges")?.open;
+  box.innerHTML = `
+    <section class="profile-activity" aria-label="Actividad y progreso">
+      <div class="profile-activity-head">
+        <h3>Actividad</h3>${titleBadge(p.titulo || 0)}
+      </div>
+      <div class="profile-stats">
+        <span><strong>${done} / ${bank.length}</strong> Ejercicios</span>
+        <span><strong>${moneda} ${p.saldo || 0}</strong> Puntos Viva</span>
+      </div>
+      <div class="racha">
+        <h4>🔥 ${r.actual} ${r.actual === 1 ? "DÍA" : "DÍAS"} de racha</h4>
+        <p>Récord de ${r.mejor} días · ${r.quedan} recuperaciones</p>
+        <div class="dias">${[..."LMXJVSD"].map((s, i) => `<b class="${days.has(start + i) ? "hecho" : ""}">${s}</b>`).join("")}</div>
+        <p>${week / 5} ejercicios nuevos y +${week} Puntos Viva esta semana</p>
+        ${r.recuperar ? '<button class="btn">Recuperar ayer</button>' : ""}
+      </div>
+      <div class="avance">Consultando tus temas…</div>
+    </section>
+    <details class="profile-badges" ${badgesOpen ? "open" : ""}>
+      <summary>Mis insignias <small></small></summary>
+      <div class="insignias"></div>
+    </details>`;
+  const badges = box.querySelector(".insignias");
+  const badgeCount = box.querySelector(".profile-badges summary small");
+
+  function addBadge(value, goal, icon, name, unit = "") {
+    const earned = value >= goal;
+    const item = document.createElement("span");
+    item.classList.toggle("hecho", earned);
+    item.innerHTML = `<b aria-hidden="true">${icon}</b><strong>${name}</strong>
+      <small>${earned ? "Conseguida" : Math.min(value, goal) + " / " + goal + (unit ? " " + unit : "")}</small>
+      ${earned ? "" : `<progress aria-label="${name}" value="${Math.min(value, goal)}" max="${goal}"></progress>`}`;
+    badges.append(item);
+  }
+  function countBadges() {
+    badgeCount.textContent = badges.querySelectorAll(".hecho").length + " conseguidas";
+  }
+  for (const badge of aulaBadges(p, r, week, done, bank.length)) addBadge(...badge);
+  countBadges();
   const recover = box.querySelector(".racha button");
   if (recover)
     recover.onclick = async () => {
@@ -154,12 +182,8 @@ export async function resumen(box, user, course, p, catalog) {
     const extra = record || {};
     // El bono solo afecta la puntuación interna, nunca el número de días.
     const streakScore = valorRacha(r.actual, dayBoost, today);
-    if (streakScore >= 16) {
-      const extraBadge = document.createElement("span");
-      extraBadge.className = "hecho";
-      extraBadge.textContent = "🌿 Constancia";
-      if (meter.isConnected) box.querySelector(".insignias").append(extraBadge);
-    }
+    if (!meter.isConnected) return;
+    if (streakScore >= 16) addBadge(1, 1, "🌿", "Constancia");
     const keys = [...temas, ...additions.map(item => item.clave)],
       count = keys.length,
       read = keys.filter((k) => extra.temas?.[k]).length;
@@ -171,14 +195,11 @@ export async function resumen(box, user, course, p, catalog) {
         (35 * read) / count +
         (extra.compromiso ? 5 : 0),
     );
-    for(const [value,goal,icon,label] of extraBadges(extra,read,count)){
-      const tile=document.createElement("span");
-      const unlocked=value>=goal;
-      tile.className=unlocked?"hecho":"";
-      tile.innerHTML=`<b aria-hidden="true">${icon}</b><strong>${label}</strong><small>${unlocked?"✓ Conseguida":Number(value)+" / "+goal}</small><progress aria-label="${label}" value="${Math.min(value,goal)}" max="${goal}"></progress>`;
-      box.querySelector(".insignias")?.append(tile);
-    }
-    meter.innerHTML = `<h3>Progreso general · ${percent}%</h3><progress max="100" value="${percent}"></progress><p>Temas ${read}/${count} · Compromiso ${extra.compromiso ? "✓" : "pendiente"}</p><small>Ejercicios 60 % · Temas 35 % · Compromiso 5 %</small>`;
+    for (const badge of extraBadges(extra, read, count)) addBadge(...badge);
+    countBadges();
+    meter.innerHTML = `<h4>Progreso general <strong>${percent}%</strong></h4>
+      <progress aria-label="Progreso general" max="100" value="${percent}"></progress>
+      <p>Temas ${read}/${count} · Compromiso ${extra.compromiso ? "completado" : "pendiente"}</p>`;
   } catch {
     meter.textContent = "No se pudo consultar el progreso general.";
   }

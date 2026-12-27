@@ -17,9 +17,7 @@
 .respuesta-viva,
 .ayuda,
 .finca,
-.podio li,
-.racha,
-.avance {
+.podio li {
   color: #164335;
   background: #fff;
   border: 1px solid #d2e4db;
@@ -103,47 +101,6 @@
   background: #185c48;
   color: white;
 }
-.cv-profile-dialog:has(.racha),
-dialog:has(.racha) {
-  width: min(520px, 96vw);
-  max-height: 90dvh;
-  overflow: auto;
-}
-.profile-study .racha,
-.avance {
-  margin: 14px 0;
-  padding: 16px;
-}
-.profile-study .racha {
-  background: linear-gradient(130deg, #fff8eb, #ffe8cc);
-  border-color: #f5d2ac;
-}
-.profile-study h3 {
-  margin: 5px 0;
-  font-size: 1.14rem;
-}
-.profile-study p,
-.insignias span {
-  margin: 6px 0;
-  font-size: 0.92rem;
-}
-.dias {
-  justify-content: space-between;
-  gap: 3px;
-}
-.dias b,
-.insignias span {
-  padding: 6px 9px;
-  background: #fff;
-  border-radius: 20px;
-  color: #49675f;
-}
-.dias .hecho,
-.insignias .hecho {
-  background: #156649;
-  color: white;
-}
-.avance progress,
 #aulaView progress {
   accent-color: #219a64;
   width: 100%;
@@ -333,7 +290,7 @@ html.noche {
 .noche :is(input:not([type=checkbox],[type=radio],[type=range],[type=color]),textarea,select,details,summary),
 .noche :is(.aula-summary>div,.school-details,
  .dashboard-totals button[aria-pressed=true],.site-card .icon-card,
- #pendingResources,.tag,.avance,.tools-panel .guide,.podio li:first-child){
+ #pendingResources,.tag,.tools-panel .guide,.podio li:first-child){
   background:var(--raised)!important;
   color:var(--ink)!important;
   border-color:#537670!important;
@@ -428,9 +385,6 @@ html.noche {
 .noche .aula-lives,
 .noche .aula-summary > div {
   background: #203a31 !important;
-}
-.noche .profile-study .racha h3 {
-  color: #ffdc9d !important;
 }
 #vivi input[type="checkbox"] {
   width: 20px;
@@ -536,22 +490,6 @@ html.noche {
 .noche .callout .btn.secondary,.noche .hero-actions .hero-secondary{background:#176448!important;color:#fff!important;border:1px solid #63c7a2}
 .noche .callout .btn.secondary:hover,.noche .hero-actions .hero-secondary:hover{background:#237959!important}
 html.letra-grande{font-size:115%}
-.noche dialog:has(.profile-study) .cv-identity{background:linear-gradient(145deg,#10342e,#1a5046)!important}
-.noche dialog:has(.profile-study) :is(.cv-identity,.profile-body) .profile-role strong{background:#164f3c;color:#b5ffda}
-.noche .profile-body .profile-study{background:#172f2a!important}
-.noche .profile-body .profile-stats span+span{border-color:#497469}
-.noche .profile-study .dias b.hecho{background:#1b754f;color:white}
-.noche .profile-study :is(.avance,.profile-stats,.racha){border:1px solid #365e50;border-radius:16px;padding:14px}
-.profile-study .insignias{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:stretch}
-.profile-study .insignias span{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 5px;border:1px solid #becfc6;border-radius:16px;margin:0;font-size:.8rem;line-height:1.25;overflow-wrap:anywhere}
-.profile-study .insignias b{font-size:1.55rem;line-height:1.7;width:1.75em;border-radius:50%;background:#fff3ca;box-shadow:0 3px 0 #ddab59}
-.profile-study .insignias span:not(.hecho) b{filter:grayscale(1);opacity:.7}
-.profile-study .insignias .hecho{background:#e1f7e9;color:#13583e;border-color:#a5d3b9}
-.profile-study .insignias small{font-size:.73rem}
-.profile-study .insignias progress{margin-top:auto;width:80%;height:6px;accent-color:#148352}
-.noche .profile-study .insignias span{background:#243c36;color:#d6e5de;border-color:#456259}
-.noche .profile-study .insignias span.hecho{background:#14563e;color:white;border-color:#42aa83}
-@media(max-width:500px){.profile-study .insignias{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Títulos */
 .aula-badge:not(.aula-rgb){border:1px solid color-mix(in srgb,var(--badge) 28%,transparent)}
 .noche .aula-badge:not(.aula-rgb){color:color-mix(in srgb,var(--badge) 35%,white);background:color-mix(in srgb,var(--badge) 35%,#102720)}
@@ -614,7 +552,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .noche body>header #hamb{background:#22493e!important;color:#d0ffe8!important;border-color:#527a69}
 .noche body>header #hamb[aria-expanded=true]{background:#12664f!important}
 .noche .hero-actions .btn.hero-secondary{background:#203f36!important;color:#e2fff4!important}
-.noche .profile-body .profile-study small{color:#cae8dd!important}
 .noche .cv-identity .profile-role span{color:#cff5df}
 .noche .cv-profile .cv-dismiss{color:white!important;background:#254b40!important}
 .noche #aulaView .garden-bar button{border:1px solid #5d8d7e}
@@ -623,33 +560,13 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .cv-profile:has(.cv-identity){max-height:91dvh;overflow-y:auto;overscroll-behavior:contain}
 .cv-profile .cv-identity{padding-bottom:16px}
 .cv-profile .cv-identity .cv-text{border-radius:10px;margin-top:7px}
-.cv-profile .profile-body{padding:14px clamp(10px,3vw,22px) 20px}
-.profile-study .dias{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-.profile-study .dias b{display:grid;place-items:center;min-width:0;padding:0;aspect-ratio:1;border-radius:50%;font-size:.84rem}
-.profile-study .profile-stats{align-items:center;gap:4px;padding:14px 5px}
-.profile-study .profile-stats strong{font-size:clamp(1rem,4.4vw,1.32rem)}
-.profile-study .avance progress{max-width:100%}
 .noche .cv-profile:has(.cv-identity){border:1px solid var(--line);box-shadow:0 24px 70px #0008}
-.noche dialog.cv-profile .cv-identity{
-  background:radial-gradient(ellipse at 95% 0,#28896655,transparent 60%),linear-gradient(145deg,#153d3c,#163130)!important;
-  border-bottom:1px solid var(--line)
-}
-.noche .cv-identity .cv-avatar{box-shadow:0 0 0 4px #458b74,0 7px 18px #001a1a66}
-.noche .cv-profile .profile-study{background:transparent!important;padding:0}
-.noche .cv-profile .profile-stats,.noche .cv-profile .profile-study .racha,
-.noche .cv-profile .profile-study .avance{background:var(--raised)!important;border:1px solid var(--line)}
-.noche .cv-profile .profile-study .dias b{background:#132b29;color:#c1d9d3}
-.noche .cv-profile .profile-study .dias b.hecho{background:#135a47;color:#dbfff1}
-.noche .cv-profile .insignias span:not(.hecho){background:#1a3432;border-color:#405c54}
-.noche .cv-profile .insignias span:not(.hecho) b{background:#405d57;box-shadow:none;opacity:1;filter:grayscale(.5)}
-.noche .cv-profile .insignias .hecho small{color:#ceffed!important}
 .noche .cv-profile .cv-dismiss{border:1px solid #4a756c}
 .noche .cv-profile .profile-role strong{background:#185a49;color:#b8ffdc}
 .noche .cv-profile .cv-text{color:var(--link)!important}
 .noche .cv-profile .cv-roles label span{background:var(--raised)!important}
 .noche .cv-profile .cv-roles input:checked+span{background:#175940!important;box-shadow:inset 0 0 0 2px #85e7bd}
 .noche .cv-profile .cv-roles svg{background:#4e3924;stroke:#ffd389}
-@media(max-width:390px){.cv-profile .profile-study .racha{padding:12px}.profile-study .dias{gap:3px}}
 
 /* Explorador de temas */
 .topic-search{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:18px 0 14px}
@@ -1013,7 +930,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .noche #siteNav a .nav-icon {color:#9cd8c1}
 .noche #siteNav a:is(:hover,[aria-current]) .nav-icon-tile {background:#124f40}
 .noche .cv-footer-brand img {background:var(--panel-dark)}
-.noche .cv-profile .insignias .hecho b {background:#3f3925;box-shadow:inset 0 0 0 1px #786337}
 .noche .school-section {--school-tint:#17463d;--school-ink:#adebd2}
 .noche .school-detail-icon {background:#102322}
 .noche .school-review-state {background:#48371e;color:#ffe0a1!important}
@@ -1667,14 +1583,75 @@ dialog.cover-view {padding:0;width:min(1080px,90vw,210dvh);background:#0f332b}
   from { opacity: .6; }
 }
 
-.profile-received:not([hidden]) {
-  background: var(--raised, #edf7ef);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  margin-bottom: 14px;
-  padding: 13px;
-  animation: cv-section-in 220ms ease-out;
+/* Perfil personal */
+dialog.cv-profile:has(.cv-identity) {
+  --profile-surface: #f1f7f3;
+  --profile-label: #48655a;
+  --profile-accent: #176747;
+  --profile-day: #e3eee7;
+  width: min(510px, calc(100vw - 32px));
 }
-.profile-received h3 { margin: 0 0 9px; font-size: .96rem; }
-.profile-received div { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; }
-.profile-received strong { margin-inline-start: 5px; }
+.noche dialog.cv-profile:has(.cv-identity) {
+  --profile-surface: #1a3a31;
+  --profile-label: #b6d5c8;
+  --profile-accent: #9de9c3;
+  --profile-day: #274b40;
+}
+.cv-profile > .rank-cover { width: 100%; height: clamp(88px, 24vw, 125px); }
+.cv-profile > .rank-cover + .cv-identity { padding-bottom: 9px; }
+.cv-profile .cv-identity h2 { margin-top: 8px; }
+.cv-profile .cv-identity .cv-email { margin-bottom: 7px; }
+.cv-profile .profile-body { padding: 8px clamp(14px, 5vw, 26px) 24px; }
+.cv-profile :is(.profile-study, .profile-received) { color: var(--profile-label); }
+.cv-profile .profile-study { background: transparent; padding: 0; text-align: left; }
+.profile-received:not([hidden]) {
+  padding: 0 2px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+}
+.profile-received h3 { margin: 0; font-size: .88rem; }
+.profile-received div { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: .78rem; }
+.profile-received strong { margin-inline-start: 2px; color: var(--profile-accent); }
+.profile-activity { border-radius: 20px; padding: clamp(14px, 4vw, 22px); background: var(--profile-surface); }
+.profile-activity-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.profile-activity h3 { margin: 0; font-size: 1.12rem; color: var(--ink); }
+.profile-activity h4 { margin: 0; font-size: .96rem; color: var(--ink); }
+.profile-activity .profile-stats { gap: 10px; margin: 14px 0 16px; color: inherit; }
+.profile-activity .profile-stats span + span { border: 0; }
+.profile-activity .profile-stats strong { font-size: clamp(1.02rem, 4vw, 1.3rem); }
+.profile-activity :is(.racha, .avance) p { margin: 3px 0; max-width: none; color: inherit; font-size: .8rem; }
+.profile-activity .racha .btn { margin-top: 8px; }
+.profile-activity .dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.profile-activity .dias b {
+  display: grid; place-items: center; height: 30px; border: 0;
+  border-radius: 8px; background: var(--profile-day); color: var(--profile-label); font-size: .8rem;
+}
+.noche .cv-profile .profile-activity .dias b { background: var(--profile-day); }
+.cv-profile .profile-activity .dias b.hecho { background: #176747; color: #fff; }
+.profile-activity .avance { margin-top: 16px; }
+.profile-activity .avance h4 { display: flex; justify-content: space-between; gap: 8px; }
+.profile-activity .avance strong { color: var(--profile-accent); }
+.profile-activity progress, .profile-badges progress { width: 100%; height: 7px; accent-color: #22805a; }
+.profile-badges { margin-top: 10px; }
+.noche .cv-profile .profile-badges,
+.noche .cv-profile .profile-badges summary { background: transparent !important; }
+.profile-badges summary {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px;
+  cursor: pointer; padding: 9px 4px; font-weight: 800;
+}
+.profile-badges summary::after { content: "⌄"; margin-inline-start: auto; }
+.profile-badges[open] summary::after { rotate: 180deg; }
+.profile-badges summary small { font-weight: 650; }
+.profile-badges .insignias {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start; gap: 16px 12px; margin: 7px 4px 0;
+}
+.profile-badges .insignias span { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 7px; }
+.profile-badges .insignias b { grid-row: span 2; font-size: 1.15rem; }
+.profile-badges .insignias span:not(.hecho) b { filter: grayscale(1); }
+.profile-badges .insignias strong { font-size: .82rem; overflow-wrap: anywhere; }
+.profile-badges .insignias small { font-size: .72rem; }
+.profile-badges .insignias progress { grid-column: 2; margin-top: 5px; }
