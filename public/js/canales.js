@@ -1,3 +1,4 @@
+import { channelInput, profileLabel, publicProfile } from "./perfiles-publicos.mjs";
 import { googlePhoto } from "./google-photo.js?v=perfil-foto1";
 import { compressImage } from "/js/media.js?v=menu-editor1";
 
@@ -51,16 +52,6 @@ function channel(raw) {
     ]),
   );
 }
-function identity(key, value) {
-  if (key === "correo") return value;
-  const url = new URL(value);
-  const part = url.pathname.split("/").filter(Boolean);
-  const handle = part.find((p) => p.startsWith("@"));
-  return (
-    handle ||
-    [url.hostname.replace(/^www\./, ""), ...part].join("/").slice(0, 90)
-  );
-}
 function picture(src) {
   return typeof src === "string" &&
     (/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src) ||
@@ -93,7 +84,7 @@ function card(key, data) {
   const network = document.createElement("small");
   network.textContent = channels[key];
   const name = document.createElement("strong");
-  const handle = identity(key, data.url);
+  const handle = profileLabel(key, data.url);
   name.textContent = data.nombre || handle;
   copy.append(network, name);
   if (data.nombre && handle !== data.nombre) {
@@ -110,109 +101,42 @@ function card(key, data) {
   return link;
 }
 
-// Consultar únicamente servicios públicos oficiales, sin cookies ni intermediarios.
-function lookup(key, href) {
-  if (!href || key === "correo") return;
-  const url = new URL(href);
-  const host = url.hostname.replace(/^(www|m)\./, "");
-  const path = url.pathname.split("/").filter(Boolean);
-  if (
-    key === "bluesky" &&
-    host === "bsky.app" &&
-    path[0] === "profile" &&
-    path[1]
-  )
-    return (
-      "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=" +
-      encodeURIComponent(path[1])
-    );
-  if (key === "tiktok" && host === "tiktok.com" && path[0]?.startsWith("@"))
-    return (
-      "https://www.tiktok.com/oembed?url=" +
-      encodeURIComponent("https://www.tiktok.com/" + path[0])
-    );
-  if (key === "youtube" && ["youtube.com", "youtu.be"].includes(host)) {
-    const id =
-      host === "youtu.be"
-        ? path[0]
-        : path[0] === "watch"
-          ? url.searchParams.get("v")
-          : ["shorts", "live"].includes(path[0])
-            ? path[1]
-            : null;
-    if (/^[\w-]{11}$/.test(id))
-      return (
-        "https://www.youtube.com/oembed?format=json&url=" +
-        encodeURIComponent("https://www.youtube.com/watch?v=" + id)
-      );
-  }
-}
-async function fetchProfile(endpoint) {
-  const result = await fetch(endpoint, {
-    credentials: "omit",
-    referrerPolicy: "no-referrer",
-    signal: AbortSignal.timeout(8000),
-  });
-  if (!result.ok) throw Error();
-  const data = await result.json();
-  const nombre = data.displayName || data.author_name || data.handle;
-  if (typeof nombre !== "string" || !nombre) throw Error();
-  return {
-    nombre: nombre.slice(0, 80),
-    info: String(data.description || data.title || "").slice(0, 180),
-    foto: picture(data.avatar || data.thumbnail_url),
-  };
-}
-
 function editor(root, ref, saved, active) {
   const form = document.createElement("form");
   form.className = "network-form";
   form.innerHTML = `
-    <p>Selecciona un canal para configurar su ficha pública en Contacto.</p>
+    <p>Pega el enlace del perfil o escribe el correo. La ficha se completará con los datos públicos disponibles.</p>
     <div class="network-list" role="group" aria-label="Canales"></div>
     <label><span id="channelLabel"></span><input id="channelURL" autocomplete="off"></label>
-    <div class="profile-source"><button type="button" id="findProfile">Consultar perfil</button><small></small></div>
-    <label>Nombre visible<input name="nombre" maxlength="80" placeholder="Cultura Viva"></label>
-    <label>Descripción<textarea name="info" rows="2" maxlength="180" placeholder="Qué encontrará la comunidad"></textarea></label>
-    <div class="photo-row"><label class="upload-channel">Subir foto<input type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <small class="profile-source"></small>
+    <div class="photo-row"><label class="upload-channel">Elegir foto<input type="file" accept="image/jpeg,image/png,image/webp"></label>
       <button id="clearPhoto" type="button">Quitar foto</button></div>
     <div class="channel-preview" aria-label="Vista previa"></div>
     <p role="status" aria-live="polite"></p>
     <div class="network-actions"><button type="button" id="clearChannel">Retirar canal</button><button type="submit" class="btn">Guardar cambios</button></div>`;
   const el = (s) => form.querySelector(s);
   const url = el("#channelURL"),
-    name = el("[name=nombre]"),
-    info = el("[name=info]"),
     status = el("[role=status]"),
     preview = el(".channel-preview"),
-    find = el("#findProfile"),
     file = el("[type=file]");
   const drafts = {},
     buttons = {},
     dirty = new Set();
-  let key,
-    revision = 0,
-    importing = false;
+  const jobs = new Map();
+  const uploads = new Map();
+  const manualPhotos = new WeakSet();
+  let key;
+  let saving = false;
   function render() {
     const data = drafts[key],
       href = address(key, data.url);
-    const google =
-      key === "correo" &&
-      href &&
-      auth.currentUser?.email?.toLowerCase() === data.url.toLowerCase() &&
-      googlePhoto(auth.currentUser);
-    const endpoint = lookup(key, href);
-    find.hidden = !google && !endpoint;
-    find.textContent = google
-      ? "Usar mi foto de Google"
-      : "Consultar datos públicos";
-    el(".profile-source small").textContent = google
-      ? "Tu foto será pública al guardar."
-      : endpoint
-        ? "Puedes importar el nombre y la imagen que facilite la red."
-        : key === "correo"
-          ? "Para usar tu foto de Google, escribe el correo de tu sesión. Para otra dirección, sube una imagen."
-          : "Se mostrará el usuario o la dirección del enlace. Puedes personalizar la ficha.";
+    el(".profile-source").textContent = jobs.has(key)
+      ? "Consultando el perfil…"
+      : href && !data.foto
+        ? "Si el perfil no tiene una foto pública disponible, puedes añadir una."
+        : "";
+    if (!saving) file.disabled = !href;
+    el(".profile-source").hidden = !el(".profile-source").textContent;
     el("#clearPhoto").hidden = !data.foto;
     el("#clearChannel").disabled = !data.url && !saved[key];
     preview.replaceChildren();
@@ -234,29 +158,46 @@ function editor(root, ref, saved, active) {
   }
   function show(k) {
     key = k;
-    revision++;
-    importing = false;
     status.textContent = "";
     const data = drafts[key],
       mail = k === "correo";
     el("#channelLabel").textContent = mail
-      ? channels[k]
+      ? "Correo electrónico o enlace"
       : "Enlace de " + channels[k];
     url.name = k;
-    url.type = mail ? "email" : "url";
-    url.maxLength = mail ? 254 : 1024;
-    url.placeholder = mail ? "nombre@ejemplo.com" : "https://…";
+    url.type = "text";
+    url.inputMode = mail ? "email" : "url";
+    url.maxLength = 1024;
+    url.placeholder = mail ? "nombre@ejemplo.com o https://…" : "https://…";
     url.value = data.url;
-    name.value = data.nombre || "";
-    info.value = data.info || "";
     render();
   }
-  function change() {
-    dirty.add(key);
-    revision++;
-    importing = false;
-    status.textContent = "";
-    render();
+  function cancelLookup(k) {
+    jobs.get(k)?.controller.abort();
+    jobs.delete(k);
+  }
+  function lookupProfile(k, draft) {
+    cancelLookup(k);
+    if (!address(k, draft.url)) return;
+    const controller = new AbortController();
+    const job = { controller };
+    const timeout = setTimeout(() => controller.abort(), 4500);
+    jobs.set(k, job);
+    job.promise = (async () => {
+      const account = auth.currentUser;
+      const data = await publicProfile(
+        k, draft.url, controller.signal,
+        account && { email: account.email, name: account.displayName, photo: googlePhoto(account) },
+      );
+      if (!active() || drafts[k] !== draft || controller.signal.aborted) return;
+      draft.nombre = data.nombre;
+      draft.info = data.info;
+      if (!manualPhotos.has(draft)) draft.foto = data.foto;
+    })().catch(() => {}).finally(() => {
+      clearTimeout(timeout);
+      if (jobs.get(k) === job) jobs.delete(k);
+      if (active() && key === k && drafts[k] === draft) render();
+    });
   }
   for (const [k, label] of Object.entries(channels)) {
     drafts[k] = channel(saved[k]);
@@ -267,77 +208,72 @@ function editor(root, ref, saved, active) {
     buttons[k] = b;
     el(".network-list").append(b);
   }
-  url.oninput = () => {
-    const value = url.value.trim();
-    if (value !== drafts[key].url) {
-      if (drafts[key].url && drafts[key].foto === googlePhoto(auth.currentUser))
-        drafts[key].foto = "";
-      drafts[key].url = value;
-      if (!value) {
-        drafts[key] = { url: "" };
-        name.value = info.value = "";
-      }
-      change();
+  function commitAddress() {
+    const raw = url.value.trim();
+    if (raw === drafts[key].url) return;
+    const parsed = channelInput(raw);
+    const nextKey = parsed?.key || key;
+    const value = parsed?.value || raw;
+    if (drafts[nextKey].url === value) {
+      if (key !== nextKey) show(nextKey);
+      return;
     }
-  };
-  name.oninput = () => {
-    drafts[key].nombre = name.value;
-    change();
-  };
-  info.oninput = () => {
-    drafts[key].info = info.value;
-    change();
+    cancelLookup(nextKey);
+    const draft = { url: value };
+    drafts[nextKey] = draft;
+    dirty.add(nextKey);
+    if (key !== nextKey) show(nextKey);
+    else {
+      url.value = value;
+      status.textContent = "";
+    }
+    if (parsed) lookupProfile(nextKey, draft);
+    render();
+  }
+  url.onblur = commitAddress;
+  url.oninput = event => {
+    if (event.inputType === "insertFromPaste") commitAddress();
   };
   el("#clearPhoto").onclick = () => {
+    uploads.delete(drafts[key]);
+    manualPhotos.add(drafts[key]);
     drafts[key].foto = "";
-    change();
+    dirty.add(key);
+    render();
   };
   el("#clearChannel").onclick = () => {
+    cancelLookup(key);
     drafts[key] = { url: "" };
     dirty.add(key);
     show(key);
     status.textContent = "El canal se retirará al guardar.";
   };
-  async function importData(get) {
-    const version = ++revision;
-    importing = true;
-    status.textContent = "Preparando la vista previa…";
-    try {
-      const data = await get();
-      if (!active() || version !== revision) return;
-      for (const k of ["nombre", "info", "foto"])
-        if (data[k]) drafts[key][k] = data[k];
-      dirty.add(key);
-      show(key);
-      status.textContent = "Revisa la ficha antes de guardar.";
-    } catch (error) {
-      if (version === revision) importing = false;
-      if (active() && version === revision)
-        status.textContent =
-          "No se pudo importar. Escribe los datos o sube una imagen JPG, PNG o WebP de hasta 8 MB.";
-    }
-  }
-  find.onclick = () =>
-    importData(() =>
-      key === "correo"
-        ? { foto: googlePhoto(auth.currentUser) }
-        : fetchProfile(lookup(key, drafts[key].url)),
-    );
   file.onchange = () => {
     const selected = file.files[0];
     file.value = "";
-    if (selected)
-      void importData(async () => ({
-        foto: (await compressImage(selected, 40000, 200)).data,
-      }));
+    if (!selected) return;
+    const channelKey = key;
+    const draft = drafts[channelKey];
+    const upload = (async () => {
+      const compressed = await compressImage(selected, 40000, 200);
+      if (!active() || drafts[channelKey] !== draft || uploads.get(draft) !== upload) return;
+      manualPhotos.add(draft);
+      draft.foto = compressed.data;
+      dirty.add(channelKey);
+    })().catch(() => {
+      if (active() && key === channelKey && drafts[channelKey] === draft)
+        status.textContent = "No se pudo abrir la foto. Sube una imagen JPG, PNG o WebP de hasta 8 MB.";
+    }).finally(() => {
+      if (uploads.get(draft) === upload) uploads.delete(draft);
+      if (active() && key === channelKey && drafts[channelKey] === draft) render();
+    });
+    uploads.set(draft, upload);
   };
   form.onsubmit = async (event) => {
     event.preventDefault();
-    if (importing) {
-      status.textContent = "Espera a que se complete la vista previa.";
-      return;
-    }
-    if (!active() || !dirty.size) {
+    if (saving) return;
+    commitAddress();
+    if (!active() || (!dirty.size && !uploads.size)) {
       status.textContent = "No hay cambios pendientes.";
       return;
     }
@@ -356,11 +292,14 @@ function editor(root, ref, saved, active) {
         return;
       }
     }
-    revision++;
-    status.textContent = "Guardando…";
+    saving = true;
+    status.textContent = "Preparando y guardando los canales…";
     const controls = [...form.elements].filter((c) => !c.disabled);
     controls.forEach((c) => (c.disabled = true));
     try {
+      await Promise.all([...uploads.values(), ...Array.from(jobs.values(), job => job.promise)]);
+      if (!active()) return;
+      if (!dirty.size) return;
       const updated = await runTransaction(db, async (tx) => {
         const values = (await tx.get(ref)).data() || {};
         if (!active()) throw Error();
@@ -398,6 +337,7 @@ function editor(root, ref, saved, active) {
           ? "Otro administrador actualizó este canal. Recarga la página para ver su versión."
           : "No se guardaron los cambios. Inténtalo otra vez.";
     } finally {
+      saving = false;
       controls.forEach((c) => (c.disabled = false));
       render();
     }

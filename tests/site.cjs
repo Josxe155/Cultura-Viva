@@ -75,6 +75,14 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
  return {committed:value!==undefined,snapshot:snap(db)};
 },writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
+      if (u.host === "public.api.bsky.app" && path === "/xrpc/app.bsky.actor.getProfile") {
+        return r.fulfill({
+          contentType: "application/json",
+          body: JSON.stringify({ displayName: "Canal escolar", description: "Material del aula", avatar: "https://lh3.googleusercontent.com/escuela" }),
+        });
+      }
+      if (u.host === "www.youtube.com" && path === "/@ejemplo")
+        return r.fulfill({ contentType: "text/html", body: "<html></html>", headers: { "access-control-allow-origin": "*" } });
       if (u.host === "lh3.googleusercontent.com")
         return r.fulfill({ path: "public/assets/logo.svg", contentType: "image/svg+xml" });
       if (u.host === "www.googletagmanager.com") return r.fulfill({body:"",contentType:"application/javascript"});
@@ -1045,17 +1053,22 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     assert.equal(await p.isVisible("#sugerenciasAdmin"),false);
     await p.click("#openChannels");
     await p.fill("#social-admin [name=correo]","first@example.org");
-    await p.getByRole("button",{name:"Usar mi foto de Google"}).click();
+    await p.locator("#social-admin [name=correo]").press("Tab");
     await p.locator(".channel-preview img").waitFor();
     await p.getByRole("button",{name:"YouTube",exact:true}).click();
     await p.fill("#social-admin [name=youtube]","https://www.youtube.com/@ejemplo");
-    await p.fill("#social-admin [name=nombre]","Canal escolar");
+    await p.locator("#social-admin [name=youtube]").press("Tab");
+    await p.fill("#social-admin [name=youtube]","https://bsky.app/profile/escuela.bsky.social");
+    await p.locator("#social-admin [name=youtube]").press("Tab");
+    await p.locator('#social-admin .channel-preview').getByText("Canal escolar").waitFor();
     await p.getByRole("button",{name:"Guardar cambios"}).click();
     await p.getByText("Canales actualizados en Contacto.").waitFor();
     await p.keyboard.press("Escape");
     assert.equal(await p.isVisible("#social-admin"),false);
     await p.goto("https://localhost/contacto");
-    await p.locator('#channels a[href*="@ejemplo"]').getByText("Canal escolar").waitFor();
+    await p.locator('#channels a[href*="@ejemplo"]').getByText("@ejemplo").waitFor();
+    await p.locator('#channels a[href*="escuela.bsky.social"]').getByText("Canal escolar").waitFor();
+    await p.locator('#channels a[href*="escuela.bsky.social"] img').waitFor();
     await p.locator('#channels a[href^="mailto:"] img').waitFor();
     await p.goto("https://localhost/buzon");
     await p.selectOption("#buzon select","Error");
