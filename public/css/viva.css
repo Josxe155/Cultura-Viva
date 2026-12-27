@@ -1621,3 +1621,47 @@ dialog.cover-view {padding:0;width:min(1080px,90vw,210dvh);background:#0f332b}
   background:#137754!important;color:#fff!important;
 }
 .noche .cover-tools .cover-actions button[data-remove] {color:#ffb5b2!important}
+
+/* Entradas breves para orientar al usuario. El cierre responde de inmediato. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.menos-movimiento) {
+    --cv-enter-ease: cubic-bezier(.2, .75, .25, 1);
+  }
+
+  html:not(.menos-movimiento) :is(.hero-copy, .cv-section-hero > .wrap, .aula-hero > .wrap) > :is(.eyebrow, h1) {
+    animation: cv-section-in 280ms var(--cv-enter-ease);
+  }
+
+  html:not(.menos-movimiento) #siteNav.open {
+    animation: cv-menu-in 170ms var(--cv-enter-ease);
+  }
+
+  html:not(.menos-movimiento) dialog:is(.cv-profile, .preferencias, .cover-tools, .cover-view)[open] {
+    animation: cv-menu-in 200ms var(--cv-enter-ease);
+  }
+
+  html:not(.menos-movimiento) dialog:is(.cv-profile, .preferencias, .cover-tools, .cover-view)[open]::backdrop {
+    animation: cv-backdrop-in 180ms ease-out;
+  }
+
+  html:not(.menos-movimiento) :is(.aula-view-enter, #adminPanel .admin-tray:not([hidden])),
+  html:not(.menos-movimiento) .cv-practice details[open] > :not(summary) {
+    animation: cv-section-in 200ms var(--cv-enter-ease);
+  }
+
+  html:not(.menos-movimiento) :is(.aula-controls button, .rank-tabs button, #siteNav a) {
+    transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
+  }
+}
+
+@keyframes cv-section-in {
+  from { opacity: .74; translate: 0 7px; }
+}
+
+@keyframes cv-menu-in {
+  from { opacity: .76; translate: 0 -6px; }
+}
+
+@keyframes cv-backdrop-in {
+  from { opacity: .6; }
+}

@@ -97,6 +97,7 @@ export async function renderAula(root, user, active, registeredCourse) {
     : null;
   let state = emptyProgress;
   let view = "materias";
+  let previousView;
   let selected;
   let round = [];
   let reviewRound = false;
@@ -309,7 +310,12 @@ export async function renderAula(root, user, active, registeredCourse) {
       if (!available) panel.append("Inicia sesión para guardar tus avances.");
     } else renderQuestion(panel);
     updatePause();
-    if (focus) panel.querySelector("h2")?.focus();
+    const heading = panel.querySelector("h2");
+    if (previousView !== view && ["materias", "titulos", "ranking", "retos"].includes(view)) {
+      heading?.classList.add("aula-view-enter");
+    }
+    previousView = view;
+    if (focus) heading?.focus();
   }
 
   function renderTitles(panel) {
