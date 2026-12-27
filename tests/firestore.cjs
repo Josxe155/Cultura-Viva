@@ -219,6 +219,30 @@ async function request(method, path, auth, body, expected) {
     },
     200,
   );
+  const rank = "/rankingViva/student";
+  const vote = (who,valor,likes,dislikes,expected,as=who) => request("POST",":commit", token(as),{writes:[
+    {update:{name:database+"/documents"+rank+"/votos/"+who,fields:fields({valor})}},
+    {update:{name:database+"/documents"+rank+"/social/total",fields:fields({likes,dislikes})}}
+  ]},expected);
+  await vote("student",1,1,0,403);
+  await vote("other",1,1,0,403,"third");
+  await vote("other",1,99,0,403);
+  await vote("other",1,1,0,200);
+  await vote("other",1,2,0,403);
+  await vote("third",-1,1,1,200);
+  await vote("other",-1,0,2,200);
+  await vote("other",0,0,1,200);
+  await request("GET",rank+"/votos/third",user,null,403);
+  await request("GET",rank+"/votos/third",token("third"),null,200);
+  await request("GET",rank+"/social/total",null,null,403);
+  await request("PATCH",rank+"/social/total",token("other"),{fields:fields({likes:77,dislikes:0})},403);
+  await request("PATCH",rank+"/votos/third",token("third"),{fields:fields({valor:1})},403);
+  const card={nombre:"Test",foto:photo,semana:p.semana,semanal:p.semanal,total:25,titulo:0,racha:1,vigencia:0,insignias:1};
+  await request("PATCH",rank,user,{fields:fields(card)},200);
+  await request("PATCH",rank,user,{fields:fields({...card,correo:"a@b.com"})},403);
+  await request("PATCH",rank,user,{fields:fields({...card,titulo:4})},403);
+  await request("DELETE",rank,user,null,200);
+  await vote("third",0,0,0,403);
   p = { ...p, saldo: 10, compras: ["terreno"] };
   await save(p);
   await save({ ...p, saldo: 5, compras: ["terreno", "azada"] });

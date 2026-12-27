@@ -64,8 +64,8 @@ getDocFromServer=async path=>{
 },
 onAuthStateChanged=(a,f)=>{window.changeUser=u=>f(a.currentUser=u);window.logout=()=>window.changeUser(null);f(a.currentUser)},
 signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k),{exists:()=>!!localStorage[k],data:()=>localStorage[k]?JSON.parse(localStorage[k]):undefined}),getDocs=(q)=>{count(q.name);
-  if(!["buzon","paginas","ampliaciones","aportesEducativos","registroEscolar","visitasUnicas"].includes(q?.name))return [];
-  const docs=Object.keys(localStorage).filter(key=>key.startsWith(q.name+"/")).map(ref=>({ref,id:ref.split("/")[1],data:()=>JSON.parse(localStorage[ref])}))
+  if(!["rankingViva","buzon","paginas","ampliaciones","aportesEducativos","registroEscolar","visitasUnicas"].includes(q?.name))return [];
+  const docs=Object.keys(localStorage).filter(key=>key.startsWith(q.name+"/")&&key.split("/").length===2).map(ref=>({ref,id:ref.split("/")[1],data:()=>JSON.parse(localStorage[ref])}))
     .filter(item=>(q.filters||[]).every(filter=>!filter||item.data()[filter.field]===filter.value));
   return {docs,size:docs.length,forEach:fn=>docs.forEach(fn)};
 },getCountFromServer=async q=>({data:()=>({count:getDocs(q).size})}),collection=(db,name)=>({name}),query=({name},...filters)=>({name,filters}),where=(field,op,value)=>({field,value}),limit=()=>{},orderBy=()=>{},startAfter=()=>{},serverTimestamp=()=>Date.now(),deleteDoc=async k=>{localStorage.removeItem(k);badges.get(k)?.()},updateDoc=async(k,x)=>{localStorage[k]=JSON.stringify({...JSON.parse(localStorage[k]),...x})},setDoc=async(k,x)=>{if(window.failSave)throw Error("offline");localStorage[k]=JSON.stringify(x);badges.get(k)?.()},runTransaction=async (db, fn)=>{
@@ -975,7 +975,28 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-view="jardin"]');
     await p.locator('[data-cell="0"] .chorro').waitFor();
     assert.equal((await readGarden()).taller.ramo,1);
+    await p.evaluate(()=>{
+      const d=Math.floor((Date.now()-18000000)/86400000);
+      localStorage["rankingViva/vecino"]=JSON.stringify({nombre:"Andrea Méndez",foto:"https://lh3.googleusercontent.com/mock-photo",semana:d-(d+3)%7,semanal:55,total:380,racha:8,vigencia:d,titulo:3,insignias:127});
+    });
     for(const view of ['retos','ranking'])await p.click('[data-view="'+view+'"]');
+    await p.click(".rank-face img");
+    await p.waitForSelector(".rank-card[open]");
+    assert.ok((await p.innerText(".rank-card")).includes("Andrea Méndez"));
+    assert.ok(!(await p.innerText(".rank-card")).includes("@"));
+    assert.equal(await p.locator(".rank-collection li").count(),7);
+    assert.ok((await p.innerText(".rank-stats")).includes("8"));
+    await p.click('[data-vote="1"]');
+    await p.waitForSelector('[data-vote="1"][aria-pressed=true]');
+    await p.click('[data-vote="-1"]');
+    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage["rankingViva/vecino/social/total"])),{likes:0,dislikes:1});
+    await p.keyboard.press("Escape");
+    await p.click(".rank-tabs button:last-child");
+    await p.click(".rank-face");
+    await p.waitForSelector('[data-vote="-1"][aria-pressed=true]');
+    await p.click('[data-vote="-1"]');
+    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage["rankingViva/vecino/social/total"])),{likes:0,dislikes:0});
+    await p.click('.rank-cover button');
     await p.click('#hamb');await p.click('.cv-config');
     assert.equal(await p.locator(".preferencias select").count(), 0);
     await p.getByLabel("Modo oscuro").check();await p.getByText("Listo",{exact:true}).click();

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { earned, summary } from "../public/js/logros.mjs";
 import {
   dia,
   lunes,
@@ -25,3 +26,20 @@ p = actividad(p, "tres", "b", monday + 7);
 assert.equal(p.semanal, 5);
 assert.equal(p.saldo, 15);
 assert.equal(rachas(p, monday + 7).actual, 1);
+
+const today = dia();
+const progress = {
+  titulo: 3, semana: lunes(today), semanal: 25, resueltos: ["a","b","c","d","e"],
+  historial: [2, 1, 0].map(offset => ({ dia: today - offset })),
+};
+const card = summary(progress, false, 0, {
+  keys: ["uniforme"], extra: { temas: { uniforme: true }, jardin: { cesta: 11 } },
+});
+assert.equal(card.racha, 3);
+assert.equal(card.vigencia, today + 1);
+assert.equal(card.titulo, 3);
+assert.deepEqual(Object.keys(card).sort(), ["insignias", "racha", "titulo", "vigencia"]);
+assert.deepEqual(earned({ ...card, semana: progress.semana }).map(b => b[3]),
+  ["Primer acierto", "En marcha", "Impulso", "Temas al día", "Floración"]);
+assert.equal(earned({ ...card, semana: progress.semana - 7 }).length, 4);
+assert.deepEqual(summary(progress, false, card.insignias), card);

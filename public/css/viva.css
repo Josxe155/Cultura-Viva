@@ -1312,3 +1312,257 @@ html { -webkit-tap-highlight-color: transparent; }
   .forecast .btn,.canopy .btn {width:100%;justify-content:center}
   .garden-market .tienda {grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 }
+
+/* Perfiles del ranking */
+html:has(.rank-card[open]) {
+  overflow: hidden;
+}
+#aulaView .podio .rank-face {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px #44b88677;
+}
+.rank-face .cv-avatar {
+  width: 42px;
+  height: 42px;
+}
+.rank-face:is(:hover, :focus-visible) {
+  outline: 3px solid #24b884;
+  outline-offset: 2px;
+}
+dialog.rank-card {
+  --ink: #153c33;
+  --surface: #fff;
+  --soft: #eff8ef;
+  --line: #cee5d9;
+  --muted: #48655d;
+  --accent: #086649;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(452px, 94vw);
+  max-width: none;
+  max-height: 91dvh;
+  border: 0;
+  padding: 0;
+  border-radius: 28px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 22px 85px #001f2766;
+  text-align: center;
+  font:
+    650 1rem/1.35 Nunito,
+    sans-serif;
+}
+.noche dialog.rank-card {
+  --ink: #e1f9ed;
+  --surface: #112d27;
+  --soft: #1a3f35;
+  --line: #31594e;
+  --muted: #abd1bf;
+  --accent: #88edbe;
+}
+.rank-card::backdrop {
+  background: #042622a6;
+  backdrop-filter: blur(5px);
+}
+.rank-cover {
+  height: 95px;
+  background:
+    radial-gradient(circle at 24% 40%, #fff4b5 0 3px, transparent 4px),
+    radial-gradient(circle at 72% 28%, #a6faca 0 2px, transparent 3px),
+    radial-gradient(
+      ellipse 60% 99% at 10% 120%,
+      #30b482 0 70%,
+      transparent 71%
+    ),
+    radial-gradient(
+      ellipse 66% 124% at 90% 136%,
+      #65d593 0 70%,
+      transparent 71%
+    ),
+    linear-gradient(120deg, #073f37, #09966e);
+}
+#aulaView .rank-cover button {
+  position: absolute;
+  right: 14px;
+  top: 12px;
+  border: 1px solid #ffffff69;
+  background: #0b483fc9 !important;
+  color: white !important;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+}
+.rank-identity {
+  margin-top: -53px;
+  padding: 0 20px;
+}
+.rank-identity .cv-avatar {
+  width: 104px;
+  height: 104px;
+  border: 5px solid var(--surface);
+  box-shadow: 0 6px 14px #0e463920;
+  font-size: 2rem;
+}
+.rank-card .rank-identity h2 {
+  font-size: 1.5rem;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.rank-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 17px 0 14px;
+  background: var(--soft);
+  border-radius: 18px;
+  padding: 12px 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.rank-stats div + div {
+  border-left: 1px solid var(--line);
+}
+.rank-stats b {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 1.22rem;
+}
+.rank-collection {
+  padding: 0 20px 18px;
+}
+.rank-collection h3 {
+  text-align: left;
+  font-size: 1.05rem;
+  color: var(--ink);
+  margin: 0 0 10px;
+}
+.rank-collection small {
+  padding: 2px 9px;
+  border-radius: 20px;
+  background: var(--soft);
+  color: var(--accent);
+}
+.rank-collection ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  gap: 7px;
+}
+.rank-collection li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  font-size: 0.77rem;
+  padding: 11px 3px;
+  overflow-wrap: anywhere;
+  line-height: 1.18;
+  margin: 0;
+}
+.rank-collection b {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(#fff7c1, #ffc956);
+  box-shadow: 0 3px 0 #cf932e;
+  font-size: 1.4rem;
+}
+.rank-card .rank-reactions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  position: sticky;
+  bottom: 0;
+  padding: 14px 14px max(14px, env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+#aulaView .rank-card button[data-vote] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 44px;
+  font: inherit;
+  font-size: 0.86rem;
+  background: var(--soft) !important;
+  color: var(--ink) !important;
+  border: 1px solid var(--line);
+  border-radius: 23px;
+  padding: 7px 4px;
+  cursor: pointer;
+  opacity: 1;
+}
+#aulaView .rank-card button[data-vote]:disabled {
+  cursor: default;
+}
+#aulaView .rank-card button[data-vote][aria-pressed="true"] {
+  background: #087655 !important;
+  color: white !important;
+}
+#aulaView .rank-card button[data-vote="-1"][aria-pressed="true"] {
+  background: #a53d48 !important;
+}
+.rank-reactions svg {
+  width: 19px;
+  height: 19px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.rank-reactions [data-vote="-1"] svg {
+  transform: rotate(180deg);
+}
+.rank-reactions small {
+  grid-column: 1/-1;
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+.rank-reactions small:empty {
+  display: none;
+}
+@media (max-width: 400px) {
+  #aulaView .rank-card button[data-vote] {
+    font-size: 0.76rem;
+    gap: 4px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.menos-movimiento) .rank-card[open] {
+    animation: rankIn 0.2s ease-out;
+  }
+}
+@keyframes rankIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

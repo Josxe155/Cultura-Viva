@@ -272,7 +272,7 @@ export async function renderAula(root, user, active, registeredCourse) {
           }
         },
       );
-    else if (view === "ranking") void ranking(panel, available ? user : null);
+    else if (view === "ranking") void ranking(panel, available ? user : null, course.id);
     else if (view === "retos") {
       panel.dataset.week = lunes(dia());
       const week = lunes(dia()),
@@ -515,13 +515,13 @@ export async function renderAula(root, user, active, registeredCourse) {
         if (!current) throw new Error("Progreso no inicializado");
         const next = apply(current);
         if (next !== current) {
-          if (track && rankingHint !== false) {
+          if ((track || next.titulo !== current.titulo || next.compras !== current.compras) && rankingHint !== false) {
             const entry = await transaction.get(rankingRef);
             absent = !entry.exists();
             if (entry.exists())
               transaction.set(
                 rankingRef,
-                score(next, (await user.getIdTokenResult()).claims),
+                score(next, (await user.getIdTokenResult()).claims, course.id, entry.data()),
               );
           }
           transaction.set(ref, next);

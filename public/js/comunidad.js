@@ -1,4 +1,4 @@
-import { catalog } from "./catalogo.js";
+import { catalog as categorias } from "./catalogo.js";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
   doc,
@@ -10,21 +10,7 @@ import {
 import { guardar, leer, bonus } from "./viva-db.js";
 import { dia, lunes, moneda, rachas, valorRacha } from "./avance.mjs";
 import { schoolCourses } from "/js/cursos-escolares.mjs?v=cursos1";
-const temas = [
-  "estilo",
-  "uniforme",
-  "convivencia",
-  "valores",
-  "festividades",
-  "navidad",
-  "reciclaje",
-  "areas",
-  "embarazo",
-  "invierno",
-  "pirotecnia",
-  "recursos",
-  "bienestar",
-];
+import { temas, aulaBadges, extraBadges } from "./logros.mjs";
 export function login(box, text) {
   const b = document.createElement("button");
   b.className = "btn";
@@ -133,26 +119,7 @@ export async function resumen(box, user, course, p, catalog) {
  <p>Completa una actividad al día. Tienes ${r.quedan} recuperaciones para cubrir un día perdido.</p>
  ${r.recuperar ? '<button class="btn">Recuperar ayer</button>' : ""}</section>
  <h3>Resumen semanal</h3><p>${week / 5} ejercicios nuevos · +${week} Puntos Viva</p>
- <div class="avance">Consultando tus temas…</div><h3>Mis insignias</h3><div class="insignias">${[
-   [p.resueltos?.length || 0, 1, "⭐", "Primer acierto", "acierto"],
-   [r.mejor, 3, "🔥", "En marcha", "días seguidos"],
-   [r.mejor, 7, "🏅", "Semana perfecta", "días seguidos"],
-   [
-     p.compras?.includes("terreno") ? 1 : 0,
-     1,
-     "🌱",
-     "Jardín propio",
-     "terreno",
-   ],
-   [week / 5, 5, "🚀", "Impulso", "aciertos esta semana"],
-   ...[[10,"🎯","Buena puntería"],[25,"📖","Lector constante"],[50,"🧠","Mente curiosa"],[100,"💯","Centenario"],[200,"🔭","Gran explorador"],[300,"🎓","Academia Viva"]].map(([goal,icon,label])=>[p.resueltos?.length||0,goal,icon,label,"aciertos"]),
-   [r.mejor,14,"☀️","Dos semanas","días seguidos"],
-   [r.mejor,30,"🌙","Un mes de práctica","días seguidos"],
-   [week/5,15,"⚡","Semana intensa","aciertos esta semana"],
-   [p.rango||0,5,"🎖️","Coleccionista","niveles de título"],
-   [p.rango||0,15,"💎","Prisma","niveles de título"],
-   [done, bank.length, "🏆", "Curso completo", "ejercicios"],
- ]
+ <div class="avance">Consultando tus temas…</div><h3>Mis insignias</h3><div class="insignias">${aulaBadges(p,r,week,done,bank.length)
    .map(
      ([n, max, icon, name, unit]) =>
        `<span class="${n >= max ? "hecho" : ""}"><b aria-hidden="true">${icon}</b><strong>${name}</strong><small>${n >= max ? "✓ Conseguida" : Math.min(n, max) + " / " + max + " " + unit}</small><progress aria-label="${name}" value="${Math.min(n, max)}" max="${max}"></progress></span>`,
@@ -182,7 +149,7 @@ export async function resumen(box, user, course, p, catalog) {
     const [record, dayBoost, additions] = await Promise.all([
       leer(user, ""),
       bonus(user).catch(() => null),
-      catalog(false).catch(() => []),
+      categorias(false).catch(() => []),
     ]);
     const extra = record || {};
     // El bono solo afecta la puntuación interna, nunca el número de días.
@@ -196,16 +163,15 @@ export async function resumen(box, user, course, p, catalog) {
     const keys = [...temas, ...additions.map(item => item.clave)],
       count = keys.length,
       read = keys.filter((k) => extra.temas?.[k]).length;
+    if(extra.preferencias?.ranking === true && meter.isConnected){
+      void import("./ranking.js").then(({syncProfile})=>syncProfile(user,id,{extra,keys,boosts:dayBoost})).catch(()=>{});
+    }
     const percent = Math.floor(
       (60 * done) / bank.length +
         (35 * read) / count +
         (extra.compromiso ? 5 : 0),
     );
-    for(const [value,goal,icon,label] of [
-      [read,5,"🧭","En ruta"],[read,count,"📚","Temas al día"],[extra.compromiso?1:0,1,"🤝","Mi palabra"],
-      [extra.jardin?.cesta||0,10,"🌻","Floración"],[extra.jardin?.cesta||0,50,"🍓","Gran cosecha"],
-      [extra.jardin?.ampliacion||0,6,"🏡","Valle completo"]
-    ]){
+    for(const [value,goal,icon,label] of extraBadges(extra,read,count)){
       const tile=document.createElement("span");
       const unlocked=value>=goal;
       tile.className=unlocked?"hecho":"";

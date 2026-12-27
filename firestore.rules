@@ -342,8 +342,12 @@ service cloud.firestore {
     match /rankingViva/{uid} {
       function validScore(data) {
         let progress = getAfter(/databases/$(database)/documents/progresoAula/$(uid)).data;
-        return data.keys().hasOnly(['nombre','foto','semana','semanal','total'])
-          && data.nombre == request.auth.token.name
+        return data.keys().hasOnly(['nombre','foto','semana','semanal','total','titulo','racha','vigencia','insignias'])
+          && data.get('titulo',0) == progress.get('titulo',0)
+          && data.get('racha',0) is int && data.get('racha',0) >= 0 && data.get('racha',0) <= 403
+          && data.get('vigencia',0) is int && data.get('vigencia',0) <= int((request.time.toMillis() - 18000000) / 86400000) + 1
+          && data.get('insignias',0) is int && data.get('insignias',0) >= 0 && data.get('insignias',0) < 16777216
+          && (data.nombre == 'Participante' || (data.nombre == request.auth.token.name && !data.nombre.matches('.*@.*')))
           && data.foto == request.auth.token.get('picture','')
           && data.total == progress.resueltos.size()*5
           && data.semana == progress.get('semana',0) && data.semanal == progress.get('semanal',0);
@@ -351,6 +355,35 @@ service cloud.firestore {
       allow read: if googleVerified();
       allow create, update: if isOwner(uid) && googleVerified() && validScore(request.resource.data);
       allow delete: if isOwner(uid);
+      function participant() {
+        return googleVerified() && exists(/databases/$(database)/documents/rankingViva/$(uid));
+      }
+      function votePath() {
+        return /databases/$(database)/documents/rankingViva/$(uid)/votos/$(request.auth.uid);
+      }
+      function totalsPath() {
+        return /databases/$(database)/documents/rankingViva/$(uid)/social/total;
+      }
+      function validVote() {
+        let old = exists(votePath()) ? get(votePath()).data.valor : 0;
+        let vote = getAfter(votePath()).data;
+        let value = vote.valor;
+        let counts = exists(totalsPath()) ? get(totalsPath()).data : {'likes':0,'dislikes':0};
+        let next = getAfter(totalsPath()).data;
+        return vote.keys().hasOnly(['valor']) && value is int && value in [-1,0,1] && value != old
+          && next.keys().hasOnly(['likes','dislikes'])
+          && next.likes is int && next.dislikes is int && next.likes >= 0 && next.dislikes >= 0
+          && next.likes == counts.likes + (value == 1 ? 1 : 0) - (old == 1 ? 1 : 0)
+          && next.dislikes == counts.dislikes + (value == -1 ? 1 : 0) - (old == -1 ? 1 : 0);
+      }
+      match /votos/{voter} {
+        allow get: if isOwner(voter) && participant();
+        allow create, update: if isOwner(voter) && voter != uid && participant() && validVote();
+      }
+      match /social/total {
+        allow get: if participant();
+        allow create, update: if participant() && request.auth.uid != uid && validVote();
+      }
     }
     match /canales/oficiales {
       allow get: if true;
