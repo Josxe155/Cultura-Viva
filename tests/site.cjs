@@ -75,15 +75,6 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
  return {committed:value!==undefined,snapshot:snap(db)};
 },writeBatch=()=>({set:setDoc,commit:async()=>{}})`,
         });
-      if (u.host === "public.api.bsky.app" && path === "/xrpc/app.bsky.actor.getProfile") {
-        return r.fulfill({
-          contentType: "application/json",
-          headers: { "access-control-allow-origin": "*" },
-          body: JSON.stringify({ displayName: "Canal escolar", description: "Material del aula", avatar: "https://lh3.googleusercontent.com/escuela" }),
-        });
-      }
-      if (u.host === "www.youtube.com" && path === "/@ejemplo")
-        return r.fulfill({ contentType: "text/html", body: "<html></html>", headers: { "access-control-allow-origin": "*" } });
       if (u.host === "lh3.googleusercontent.com")
         return r.fulfill({ path: "public/assets/logo.svg", contentType: "image/svg+xml" });
       if (u.host === "www.googletagmanager.com") return r.fulfill({body:"",contentType:"application/javascript"});
@@ -1059,25 +1050,28 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click("#openReview");
     assert.equal(await p.isVisible("#sugerenciasAdmin"),false);
     await p.click("#openChannels");
-    assert.equal(await p.locator("#social-admin [name=nombre], #social-admin [name=info]").count(),0);
+    await p.locator("#social-admin [name=nombre]").waitFor();
+    assert.equal(await p.locator("#social-admin .network-form input").count(),2);
+    assert.equal(await p.locator("#social-admin textarea, #social-admin [type=file]").count(),0);
     await p.fill("#social-admin [name=correo]","first@example.org");
-    await p.locator("#social-admin [name=correo]").press("Tab");
-    await p.locator(".channel-preview img").waitFor();
+    await p.getByLabel("Nombre a mostrar").fill("Equipo Cultura Viva");
+    await p.locator('.channel-preview img[src="/assets/redes/correo.svg"]').waitFor();
     await p.getByRole("button",{name:"YouTube",exact:true}).click();
     await p.fill("#social-admin [name=youtube]","https://www.youtube.com/@ejemplo");
-    await p.locator("#social-admin [name=youtube]").press("Tab");
-    await p.fill("#social-admin [name=youtube]","https://bsky.app/profile/escuela.bsky.social");
-    await p.locator("#social-admin [name=youtube]").press("Tab");
-    await p.locator('#social-admin .channel-preview').getByText("Canal escolar").waitFor();
+    await p.getByLabel("Nombre a mostrar").fill("Canal escolar");
+    await p.getByRole("button",{name:"Facebook",exact:true}).click();
+    await p.fill("#social-admin [name=facebook]","https://www.facebook.com/cultura");
+    await p.getByLabel("Nombre a mostrar").fill("Comunidad escolar");
     await p.getByRole("button",{name:"Guardar cambios"}).click();
     await p.getByText("Canales actualizados en Contacto.").waitFor();
+    const official = await p.evaluate(()=>JSON.parse(localStorage["canales/oficiales"]));
+    assert.deepEqual(official.facebook,{url:"https://www.facebook.com/cultura",nombre:"Comunidad escolar"});
     await p.keyboard.press("Escape");
     assert.equal(await p.isVisible("#social-admin"),false);
     await p.goto("https://localhost/contacto");
-    await p.locator('#channels a[href*="@ejemplo"]').getByText("@ejemplo").waitFor();
-    await p.locator('#channels a[href*="escuela.bsky.social"]').getByText("Canal escolar").waitFor();
-    await p.locator('#channels a[href*="escuela.bsky.social"] img').waitFor();
-    await p.locator('#channels a[href^="mailto:"] img').waitFor();
+    await p.locator('#channels a[href*="@ejemplo"]').getByText("Canal escolar").waitFor();
+    await p.locator('#channels a[href*="/cultura"] img[src="/assets/redes/facebook.svg"]').waitFor();
+    await p.locator('#channels a[href^="mailto:"] img[src="/assets/redes/correo.svg"]').waitFor();
     await p.goto("https://localhost/buzon");
     await p.selectOption("#buzon select","Error");
     await p.fill("#buzon textarea","No carga el material");

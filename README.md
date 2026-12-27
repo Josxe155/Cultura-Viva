@@ -61,7 +61,7 @@ Ganas cinco Puntos Viva al resolver un ejercicio nuevo. El primer acierto de cad
 - **Perfil** · El progreso combina ejercicios del curso (60 %), temas visitados (35 %) y la publicación de un compromiso (5 %). El [buzón de sugerencias](https://cultura-viva-ec.web.app/buzon) permite guardar una sugerencia por cuenta y actualizarla.
 - **Docentes** · Elige Docente durante el registro y completa tu nombre y función. Cuando se apruebe tu ficha, usa **Agregar aporte** en la biblioteca. En Administración escolar se verifican las cuentas y se revisan los materiales antes de publicarlos.
 - **Paralelos** · Octavo, Noveno y Décimo permiten elegir A, B o C. Cada curso mantiene su selección independiente y se puede actualizar en el perfil.
-- **Contacto** · En Administración escolar abre **Contacto y redes sociales**. Cada canal admite una dirección, un nombre, una descripción y una foto. En los enlaces compatibles puedes consultar datos públicos de TikTok, Bluesky y videos de YouTube desde el navegador. Si el correo coincide con tu sesión, puedes elegir tu foto de Google. Revisa la vista previa y pulsa **Guardar cambios** para publicar en [Contacto](https://cultura-viva-ec.web.app/contacto). Para quitar una ficha, selecciona **Retirar canal** y guarda.
+- **Contacto** · En Administración escolar abre **Contacto y redes sociales**, selecciona la plataforma y escribe el enlace o correo y el nombre a mostrar. La ficha usa el logotipo local de la plataforma. Revisa la vista previa y pulsa **Guardar cambios** para publicar en [Contacto](https://cultura-viva-ec.web.app/contacto). Para quitar una ficha, selecciona **Retirar canal** y guarda.
 
 ### 💚 Vivi y bienestar
 

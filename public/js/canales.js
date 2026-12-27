@@ -1,14 +1,6 @@
-import { channelInput, profileLabel, publicProfile } from "./perfiles-publicos.mjs";
-import { googlePhoto } from "./google-photo.js?v=perfil-foto1";
-import { compressImage } from "/js/media.js?v=menu-editor1";
-
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
-import { auth, db } from "/js/firebase-client.js?v=menu-editor1";
-import {
-  doc,
-  getDoc,
-  runTransaction,
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { db } from "/js/firebase-client.js?v=menu-editor1";
+import { doc, getDoc, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const channels = {
   correo: "Correo electrónico",
@@ -28,299 +20,191 @@ const channels = {
   bluesky: "Bluesky",
   web: "Sitio web",
 };
+
 function address(key, value) {
-  if (!value || typeof value !== "string") return "";
-  if (key === "correo")
-    return /^[^\s@?&#]+@[^\s@?&#]+\.[^\s@?&#]+$/.test(value)
-      ? "mailto:" + value
-      : "";
+  const text = typeof value === "string" ? value.trim() : "";
+  if (key === "correo") {
+    const email = text.replace(/^mailto:/i, "");
+    return /^[^\s@?&#\/\\]+@[^\s@?&#\/\\]+\.[^\s@?&#\/\\]+$/.test(email) ? "mailto:" + email : "";
+  }
+  if (!text) return "";
   try {
-    const url = new URL(value);
-    return url.protocol === "https:" && !url.username && !url.password
-      ? url.href
-      : "";
+    const url = new URL(/^[a-z][\w+.-]*:/i.test(text) ? text : "https://" + text);
+    return url.protocol === "https:" && !url.username && !url.password && url.hostname.includes(".")
+      ? url.href : "";
   } catch {
     return "";
   }
 }
+
 function channel(raw) {
-  if (typeof raw === "string") return { url: raw };
-  return Object.fromEntries(
-    ["url", "nombre", "info", "foto"].map((k) => [
-      k,
-      typeof raw?.[k] === "string" ? raw[k] : "",
-    ]),
-  );
+  // Las fichas antiguas pueden ser un enlace o incluir foto y descripción.
+  return {
+    url: typeof raw === "string" ? raw : typeof raw?.url === "string" ? raw.url : "",
+    nombre: typeof raw?.nombre === "string" ? raw.nombre : "",
+  };
 }
-function picture(src) {
-  return typeof src === "string" &&
-    (/^data:image\/webp;base64,[A-Za-z0-9+/=]+$/.test(src) ||
-      address("web", src))
-    ? src
-    : "";
-}
-function card(key, data) {
-  const link = document.createElement("a");
-  link.href = address(key, data.url);
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link.className = "channel-card";
-  const avatar = document.createElement("b");
-  avatar.setAttribute("aria-hidden", "true");
-  avatar.append(
-    makeIcon(
-      key === "correo" ? "mail" : key === "whatsapp" ? "phone" : "globe",
-    ),
-  );
-  if (picture(data.foto)) {
-    const img = new Image(52, 52);
-    img.alt = "";
-    img.referrerPolicy = "no-referrer";
-    img.onerror = () => img.remove();
-    img.src = data.foto;
-    avatar.append(img);
+
+function logo(key) {
+  if (key === "web") {
+    const icon = makeIcon("globe");
+    icon.setAttribute("aria-hidden", "true");
+    return icon;
   }
+  const img = new Image();
+  img.src = "/assets/redes/" + key + ".svg";
+  img.alt = "";
+  img.width = 28;
+  img.height = 28;
+  return img;
+}
+
+function card(key, data, href, preview = false) {
+  const link = document.createElement(preview ? "div" : "a");
+  if (!preview) {
+    link.href = href;
+    if (key !== "correo") link.target = "_blank";
+    link.rel = "noopener noreferrer";
+  }
+  link.className = "channel-card";
+  link.dataset.network = key;
+  const mark = document.createElement("span");
+  mark.className = "channel-mark";
+  mark.append(logo(key));
+
   const copy = document.createElement("span");
+  copy.className = "channel-copy";
   const network = document.createElement("small");
   network.textContent = channels[key];
   const name = document.createElement("strong");
-  const handle = profileLabel(key, data.url);
-  name.textContent = data.nombre || handle;
-  copy.append(network, name);
-  if (data.nombre && handle !== data.nombre) {
-    const extra = document.createElement("span");
-    extra.textContent = handle;
-    copy.append(extra);
+  const displayName = data.nombre.trim();
+  name.textContent = displayName || (key === "correo" ? href.slice(7) : channels[key]);
+  if (name.textContent !== network.textContent) copy.append(network);
+  copy.append(name);
+  if (key === "correo" && displayName && displayName !== href.slice(7)) {
+    const email = document.createElement("span");
+    email.className = "channel-email";
+    email.textContent = href.slice(7);
+    copy.append(email);
   }
-  if (data.info) {
-    const desc = document.createElement("span");
-    desc.textContent = data.info;
-    copy.append(desc);
-  }
-  link.append(avatar, copy);
+
+  const svg = "http://www.w3.org/2000/svg";
+  const arrow = document.createElementNS(svg, "svg");
+  arrow.setAttribute("class", "channel-arrow");
+  arrow.setAttribute("viewBox", "0 0 24 24");
+  arrow.setAttribute("fill", "none");
+  arrow.setAttribute("stroke", "currentColor");
+  arrow.setAttribute("stroke-width", "1.7");
+  arrow.setAttribute("stroke-linecap", "round");
+  arrow.setAttribute("stroke-linejoin", "round");
+  arrow.setAttribute("aria-hidden", "true");
+  const direction = document.createElementNS(svg, "path");
+  direction.setAttribute("d", key === "correo" ? "M4 12h15m-6-6 6 6-6 6" : "M6 18 18 6M8 6h10v10");
+  arrow.append(direction);
+  link.append(mark, copy, arrow);
   return link;
 }
 
 function editor(root, ref, saved, active) {
   const form = document.createElement("form");
   form.className = "network-form";
+  form.noValidate = true;
   form.innerHTML = `
-    <p>Pega el enlace del perfil o escribe el correo. La ficha se completará con los datos públicos disponibles.</p>
-    <div class="network-list" role="group" aria-label="Canales"></div>
+    <p>Selecciona una plataforma y escribe su enlace y el nombre que se verá en Contacto.</p>
+    <div class="network-list" role="group" aria-label="Plataformas"></div>
     <label><span id="channelLabel"></span><input id="channelURL" autocomplete="off"></label>
-    <small class="profile-source"></small>
-    <div class="photo-row"><label class="upload-channel">Elegir foto<input type="file" accept="image/jpeg,image/png,image/webp"></label>
-      <button id="clearPhoto" type="button">Quitar foto</button></div>
+    <label>Nombre a mostrar<input name="nombre" maxlength="80"></label>
     <div class="channel-preview" aria-label="Vista previa"></div>
-    <p role="status" aria-live="polite"></p>
+    <p role="status"></p>
     <div class="network-actions"><button type="button" id="clearChannel">Retirar canal</button><button type="submit" class="btn">Guardar cambios</button></div>`;
-  const el = (s) => form.querySelector(s);
-  const url = el("#channelURL"),
-    status = el("[role=status]"),
-    preview = el(".channel-preview"),
-    file = el("[type=file]");
-  const drafts = {},
-    buttons = {},
-    dirty = new Set();
-  const jobs = new Map();
-  const uploads = new Map();
-  const manualPhotos = new WeakSet();
-  let key;
-  let saving = false;
+  const el = (selector) => form.querySelector(selector);
+  const url = el("#channelURL"), name = el("[name=nombre]");
+  const status = el("[role=status]"), preview = el(".channel-preview");
+  const drafts = {}, buttons = {}, dirty = new Set();
+  let key, saving = false;
+
   function render() {
-    const data = drafts[key],
-      href = address(key, data.url);
-    el(".profile-source").textContent = jobs.has(key)
-      ? "Consultando el perfil…"
-      : href && !data.foto
-        ? "Si el perfil no tiene una foto pública disponible, puedes añadir una."
-        : "";
-    if (!saving) file.disabled = !href;
-    el(".profile-source").hidden = !el(".profile-source").textContent;
-    el("#clearPhoto").hidden = !data.foto;
-    el("#clearChannel").disabled = !data.url && !saved[key];
+    const data = drafts[key];
+    const href = address(key, data.url);
     preview.replaceChildren();
-    if (href) preview.append(card(key, data));
-    else
-      preview.textContent = data.url
-        ? "Revisa la dirección antes de guardar."
-        : "La vista previa aparecerá al escribir la dirección.";
-    for (const [k, b] of Object.entries(buttons)) {
-      b.setAttribute("aria-pressed", String(k === key));
-      b.title = dirty.has(k)
-        ? "Cambios pendientes"
-        : drafts[k].url
-          ? "Configurado"
-          : "Sin configurar";
-      b.classList.toggle("configured", !!drafts[k].url);
-      b.classList.toggle("modified", dirty.has(k));
+    if (href) preview.append(card(key, data, href, true));
+    else preview.textContent = data.url ? "Revisa la dirección." : "Añade una dirección para ver la tarjeta.";
+    el("#clearChannel").disabled = saving || (!data.url && !saved[key]);
+    for (const [id, button] of Object.entries(buttons)) {
+      button.setAttribute("aria-pressed", String(id === key));
+      button.classList.toggle("configured", Boolean(drafts[id].url));
+      button.classList.toggle("modified", dirty.has(id));
     }
   }
-  function show(k) {
-    key = k;
+
+  function show(next) {
+    key = next;
+    const mail = key === "correo";
+    el("#channelLabel").textContent = mail ? "Dirección de correo" : "Enlace de " + channels[key];
+    url.name = key;
+    url.type = mail ? "email" : "url";
+    url.maxLength = mail ? 254 : 1024;
+    url.placeholder = mail ? "nombre@ejemplo.com" : "https://…";
+    url.value = drafts[key].url;
+    name.value = drafts[key].nombre;
+    name.placeholder = channels[key];
     status.textContent = "";
-    const data = drafts[key],
-      mail = k === "correo";
-    el("#channelLabel").textContent = mail
-      ? "Correo electrónico o enlace"
-      : "Enlace de " + channels[k];
-    url.name = k;
-    url.type = "text";
-    url.inputMode = mail ? "email" : "url";
-    url.maxLength = 1024;
-    url.placeholder = mail ? "nombre@ejemplo.com o https://…" : "https://…";
-    url.value = data.url;
     render();
   }
-  function cancelLookup(k) {
-    jobs.get(k)?.controller.abort();
-    jobs.delete(k);
+
+  for (const [id, label] of Object.entries(channels)) {
+    drafts[id] = channel(saved[id]);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.network = id;
+    button.append(logo(id), label);
+    button.onclick = () => show(id);
+    el(".network-list").append(button);
+    buttons[id] = button;
   }
-  function lookupProfile(k, draft) {
-    cancelLookup(k);
-    if (!address(k, draft.url)) return;
-    const controller = new AbortController();
-    const job = { controller };
-    const timeout = setTimeout(() => controller.abort(), 4500);
-    jobs.set(k, job);
-    job.promise = (async () => {
-      const account = auth.currentUser;
-      const data = await publicProfile(
-        k, draft.url, controller.signal,
-        account && { email: account.email, name: account.displayName, photo: googlePhoto(account) },
-      );
-      if (!active() || drafts[k] !== draft || controller.signal.aborted) return;
-      draft.nombre = data.nombre;
-      draft.info = data.info;
-      if (!manualPhotos.has(draft)) draft.foto = data.foto;
-    })().catch(() => {}).finally(() => {
-      clearTimeout(timeout);
-      if (jobs.get(k) === job) jobs.delete(k);
-      if (active() && key === k && drafts[k] === draft) render();
-    });
-  }
-  for (const [k, label] of Object.entries(channels)) {
-    drafts[k] = channel(saved[k]);
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = label;
-    b.onclick = () => show(k);
-    buttons[k] = b;
-    el(".network-list").append(b);
-  }
-  function commitAddress() {
-    const raw = url.value.trim();
-    if (raw === drafts[key].url) return;
-    const parsed = channelInput(raw);
-    const nextKey = parsed?.key || key;
-    const value = parsed?.value || raw;
-    if (drafts[nextKey].url === value) {
-      if (key !== nextKey) show(nextKey);
-      return;
-    }
-    cancelLookup(nextKey);
-    const draft = { url: value };
-    drafts[nextKey] = draft;
-    dirty.add(nextKey);
-    if (key !== nextKey) show(nextKey);
-    else {
-      url.value = value;
-      status.textContent = "";
-    }
-    if (parsed) lookupProfile(nextKey, draft);
-    render();
-  }
-  url.onblur = commitAddress;
-  url.oninput = event => {
-    if (event.inputType === "insertFromPaste") commitAddress();
-  };
-  el("#clearPhoto").onclick = () => {
-    uploads.delete(drafts[key]);
-    manualPhotos.add(drafts[key]);
-    drafts[key].foto = "";
+
+  function change() {
+    drafts[key] = { url: url.value.trim(), nombre: name.value };
     dirty.add(key);
+    status.textContent = "";
     render();
-  };
+  }
+  url.oninput = name.oninput = change;
   el("#clearChannel").onclick = () => {
-    cancelLookup(key);
-    drafts[key] = { url: "" };
+    drafts[key] = { url: "", nombre: "" };
     dirty.add(key);
     show(key);
     status.textContent = "El canal se retirará al guardar.";
   };
-  file.onchange = () => {
-    const selected = file.files[0];
-    file.value = "";
-    if (!selected) return;
-    const channelKey = key;
-    const draft = drafts[channelKey];
-    const upload = (async () => {
-      const compressed = await compressImage(selected, 40000, 200);
-      if (!active() || drafts[channelKey] !== draft || uploads.get(draft) !== upload) return;
-      manualPhotos.add(draft);
-      draft.foto = compressed.data;
-      dirty.add(channelKey);
-    })().catch(() => {
-      if (active() && key === channelKey && drafts[channelKey] === draft)
-        status.textContent = "No se pudo abrir la foto. Sube una imagen JPG, PNG o WebP de hasta 8 MB.";
-    }).finally(() => {
-      if (uploads.get(draft) === upload) uploads.delete(draft);
-      if (active() && key === channelKey && drafts[channelKey] === draft) render();
-    });
-    uploads.set(draft, upload);
-  };
+
   form.onsubmit = async (event) => {
     event.preventDefault();
-    if (saving) return;
-    commitAddress();
-    if (!active() || (!dirty.size && !uploads.size)) {
-      status.textContent = "No hay cambios pendientes.";
-      return;
-    }
-    for (const k of dirty) {
-      const d = drafts[k];
-      if (
-        (d.url && !address(k, d.url)) ||
-        (!d.url && (d.foto || d.nombre || d.info))
-      ) {
-        show(k);
-        status.textContent =
-          k === "correo"
-            ? "Revisa el correo electrónico."
-            : "Añade un enlace HTTPS válido.";
+    if (saving || !active() || !dirty.size) return;
+    for (const id of dirty) {
+      const data = drafts[id];
+      if ((data.url || data.nombre.trim()) && !address(id, data.url)) {
+        show(id);
+        status.textContent = id === "correo" ? "Escribe un correo válido." : "Escribe un enlace HTTPS válido.";
         url.focus();
         return;
       }
     }
+
     saving = true;
-    status.textContent = "Preparando y guardando los canales…";
-    const controls = [...form.elements].filter((c) => !c.disabled);
-    controls.forEach((c) => (c.disabled = true));
+    status.textContent = "Guardando…";
+    const controls = [...form.elements];
+    controls.forEach(control => control.disabled = true);
     try {
-      await Promise.all([...uploads.values(), ...Array.from(jobs.values(), job => job.promise)]);
-      if (!active()) return;
-      if (!dirty.size) return;
       const updated = await runTransaction(db, async (tx) => {
         const values = (await tx.get(ref)).data() || {};
         if (!active()) throw Error();
-        for (const k of dirty) {
-          if (
-            JSON.stringify(channel(values[k])) !==
-            JSON.stringify(channel(saved[k]))
-          )
+        for (const id of dirty) {
+          if (JSON.stringify(channel(values[id])) !== JSON.stringify(channel(saved[id])))
             throw Error("conflict");
-          const d = drafts[k];
-          if (!d.url) delete values[k];
-          else
-            values[k] =
-              d.foto || d.nombre || d.info
-                ? {
-                    url: d.url,
-                    nombre: d.nombre?.trim() || "",
-                    info: d.info?.trim() || "",
-                    foto: d.foto || "",
-                  }
-                : d.url;
+          const data = drafts[id];
+          const href = address(id, data.url);
+          if (!href) delete values[id];
+          else values[id] = { url: id === "correo" ? href.slice(7) : href, nombre: data.nombre.trim() };
         }
         tx.set(ref, values);
         return values;
@@ -328,23 +212,24 @@ function editor(root, ref, saved, active) {
       if (!active()) return;
       saved = updated;
       dirty.clear();
-      for (const k of Object.keys(channels)) drafts[k] = channel(saved[k]);
+      for (const id of Object.keys(channels)) drafts[id] = channel(saved[id]);
       show(key);
       status.textContent = "Canales actualizados en Contacto.";
     } catch (error) {
-      status.textContent =
-        error.message === "conflict"
-          ? "Otro administrador actualizó este canal. Recarga la página para ver su versión."
-          : "No se guardaron los cambios. Inténtalo otra vez.";
+      status.textContent = error.message === "conflict"
+        ? "Otro administrador guardó cambios en este canal. Vuelve a abrir el editor."
+        : "No se guardaron los cambios. Inténtalo otra vez.";
     } finally {
       saving = false;
-      controls.forEach((c) => (c.disabled = false));
+      controls.forEach(control => control.disabled = false);
       render();
     }
   };
+
   show("correo");
   root.replaceChildren(form);
 }
+
 export async function channelsView(root, admin = false, active = () => true) {
   const ref = doc(db, "canales", "oficiales");
   root.textContent = "Cargando canales…";
@@ -356,15 +241,15 @@ export async function channelsView(root, admin = false, active = () => true) {
     box.className = "channels";
     for (const key of Object.keys(channels)) {
       const entry = channel(data[key]);
-      if (address(key, entry.url)) box.append(card(key, entry));
+      const href = address(key, entry.url);
+      if (href) box.append(card(key, entry, href));
     }
-    if (!box.childElementCount)
-      box.textContent =
-        "Próximamente encontrarás aquí el correo y las redes oficiales de Cultura Viva.";
+    if (!box.childElementCount) {
+      box.className = "contact-empty";
+      box.textContent = "Próximamente encontrarás aquí el correo y las redes oficiales de Cultura Viva.";
+    }
     root.replaceChildren(box);
   } catch {
-    if (active())
-      root.textContent =
-        "No se pudieron consultar los canales. Vuelve a intentarlo.";
+    if (active()) root.textContent = "No se pudieron consultar los canales. Vuelve a intentarlo.";
   }
 }

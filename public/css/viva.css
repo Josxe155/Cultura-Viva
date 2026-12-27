@@ -796,9 +796,7 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 #commitmentList:empty:before {content:"Aquí aparecerán los compromisos de esta semana.";display:block;padding:28px;border:1px dashed #6cae98;border-radius:18px}
 #buzon {max-width:740px;margin:0 auto}
 #main:has(>#buzon)>.eyebrow {max-width:740px;margin:10px auto}
-.channels {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px;padding:18px 0}
-.channels a {display:flex;align-items:center;gap:12px;padding:18px;border:1px solid #85ae966e;border-radius:18px;background:#60b39614;overflow-wrap:anywhere}
-.channels b,.podio i {display:grid;place-items:center;flex:none;border-radius:50%;background:#196852;color:white;width:42px;height:42px}
+.podio i {display:grid;place-items:center;flex:none;border-radius:50%;background:#196852;color:white;width:42px;height:42px}
 .cv-identity select {padding:7px 12px;border-radius:12px;font:inherit}
 .week-grid {display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));margin-block:22px}
 .week-grid article {display:flex;flex-direction:column;gap:10px;min-width:0}
@@ -1037,7 +1035,7 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 }
 body:has(#social-admin[open]){overflow:hidden}
 #social-admin::backdrop{background:#072b21c4;backdrop-filter:blur(5px)}
-.social-head,.network-actions,.photo-row,.profile-source{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.social-head,.network-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .social-head{padding:18px 24px;background:var(--admin-paper);position:sticky;top:0;z-index:2;border-bottom:1px solid var(--admin-border);flex-wrap:nowrap;justify-content:space-between}
 .social-head h2{font-size:clamp(1.3rem,4vw,1.8rem);margin:0}
 #adminPanel #closeChannels{padding:0;width:44px;flex:none;font-size:1.6rem}
@@ -1050,24 +1048,67 @@ body:has(#social-admin[open]){overflow:hidden}
 .network-list .configured::before,.network-list .modified::before{content:"";width:8px;height:8px;border-radius:50%;background:#2caf87}
 .network-list .modified::before{background:#efa637}
 .network-form label{display:grid;gap:5px;font-weight:800}
-.network-form :is(input:not([type=file]),textarea){
+.network-form input{
   width:100%;min-width:0;box-sizing:border-box;padding:12px 14px;background:var(--admin-paper);
   color:var(--admin-fg);font:500 1rem/1.4 Nunito,sans-serif;border:1px solid var(--admin-border);border-radius:16px
 }
-.profile-source small{flex:1 1 190px;line-height:1.45}
-.upload-channel{position:relative;overflow:hidden}
-.upload-channel:focus-within{outline:3px solid #bf780e}
-.upload-channel input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
-.network-actions{justify-content:space-between}
-.channel-preview{background:var(--admin-soft);border-radius:20px;padding:14px;overflow-wrap:anywhere}
-.channel-preview .channel-card,.channels .channel-card{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--deep);overflow-wrap:anywhere}
-.channel-card>span{display:grid;gap:3px;min-width:0}
-.channel-card strong{font-size:1.1rem;line-height:1.25}
-.channel-card small{font-weight:900;letter-spacing:.06em;text-transform:uppercase;font-size:.74rem}
-.channel-card span span{font-size:.9rem;font-weight:600}
-.channel-card b,.channels .channel-card b{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;overflow:hidden;flex:none;background:var(--admin-solid,#175e69);color:white}
-.channel-card b svg{width:24px;height:24px}
-.channel-card b img{position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
+#social-admin .network-list button { display: inline-flex; align-items: center; gap: 7px; }
+.network-list :is(img,svg) { width: 20px; height: 20px; flex: none; }
+.network-list img { padding: 3px; border-radius: 5px; background: #fff; }
+.network-actions { justify-content: space-between; }
+.channel-preview { background: var(--admin-soft); border-radius: 18px; padding: 12px; }
+.channel-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: clamp(10px, 2vw, 16px); min-width: 0; text-decoration: none; overflow-wrap: anywhere;
+}
+.channel-mark {
+  display: grid; place-items: center; width: 52px; height: 52px;
+  border-radius: 15px; background: #fff; box-shadow: inset 0 0 0 1px #dce8e1; color: #176447;
+}
+.channel-mark :is(img,svg) { width: 28px; height: 28px; object-fit: contain; }
+[data-network="snapchat"] .channel-mark { background: #fffc59; box-shadow: none; }
+.channel-copy { display: grid; gap: 4px; }
+.channel-copy small { color: var(--channel-muted, #426650); font-size: .74rem; font-weight: 800; }
+.channel-copy strong { font-size: clamp(.95rem, 2vw, 1.13rem); line-height: 1.25; }
+.channel-email { color: var(--channel-muted, #426650); font-size: .84rem; }
+.channel-arrow { width: 18px; height: 18px; color: var(--channel-muted, #426650); }
+.noche { --channel-muted: #a7ccbc; }
+
+.contact-page { --contact-surface: #f4f8ef; --contact-card: #fff; --contact-line: #d9e6d9; }
+.contact-hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: clamp(50px, 8vw, 100px) 0;
+  background: radial-gradient(ellipse 45% 92% at 92% 100%, #68c6a0 0 63%, transparent 64%),
+    radial-gradient(ellipse 34% 95% at 86% 80%, #b1e5b7 0 75%, transparent 76%),
+    linear-gradient(110deg, #eaf5e8, #f1f7ea 42%, #d2ebdc);
+}
+.contact-hero .wrap { position: relative; }
+.contact-hero .eyebrow { color: #195a42; }
+.contact-hero h1 { margin: 0 0 12px; font-size: clamp(2.6rem, 7vw, 5.15rem); line-height: 1; }
+.contact-hero p:not(.eyebrow) { margin: 0; max-width: 34ch; }
+.contact-directory { padding-block: clamp(26px, 5vw, 56px); }
+.contact-directory h2 { margin: 0 0 18px; }
+.contact-directory .channels {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); gap: 12px;
+}
+.contact-directory .channel-card {
+  min-height: 92px; padding: 14px; border-radius: 20px;
+  background: var(--contact-card); border: 1px solid var(--contact-line); color: var(--deep);
+}
+.contact-directory .channel-card:is(:hover,:focus-visible) { background: var(--contact-surface); }
+.contact-directory .channel-card:focus-visible { outline: 3px solid #16875d; outline-offset: 2px; }
+.contact-empty { padding: 20px; background: var(--contact-surface); border-radius: 16px; }
+.noche .contact-page { --contact-surface: #193b31; --contact-card: #132f29; --contact-line: #345a4e; }
+.noche .contact-hero {
+  background: radial-gradient(ellipse 45% 92% at 92% 100%, #1d5746 0 63%, transparent 64%),
+    radial-gradient(ellipse 34% 95% at 86% 80%, #286b56 0 75%, transparent 76%),
+    linear-gradient(110deg, #16372d, #153e35 70%, #205548);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.menos-movimiento) .contact-directory .channel-card {
+    transition: background-color .18s ease, border-color .18s ease;
+  }
+}
 @media(min-width:1000px){#adminHeading .dashboard-totals{grid-template-columns:repeat(6,minmax(0,1fr))}#accountTotals :is(button,.cv-visitors){padding:16px}}
 @media(max-width:860px){
   #adminPanel .admin-tools{grid-template-columns:1fr;gap:9px}

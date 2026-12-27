@@ -1,0 +1,9 @@
+Logotipos de plataformas
+
+SVG Logos de Gil Barbara (CC0), vía @iconify-json/logos 1.2.21.
+https://github.com/gilbarbara/logos
+
+Snapchat y Twitch proceden de Simple Icons 16.42.0 (CC0).
+https://github.com/simple-icons/simple-icons
+
+Las marcas identifican los servicios enlazados y pertenecen a sus titulares.
