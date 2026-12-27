@@ -87,7 +87,7 @@ Para probar las reglas de preferencias en local después de instalar las depende
 
 El panel cuenta **una ficha por cuenta registrada** en `registroEscolar/{uid}` mediante consultas de agregación. Las recargas y visitas repetidas no suman cuentas. El resumen se actualiza al abrir el panel, al pulsar **Actualizar** y al revisar solicitudes.
 
-**Visitantes únicos** cuenta una vez cada cuenta verificada que entra a Cultura Viva. El marcador está ligado a la cuenta, por lo que una recarga, otro navegador u otro dispositivo no suman otra visita. Solo el equipo administrador puede consultar el total. Las visitas sin sesión y el histórico anterior por navegador quedan fuera de esta cifra.
+**Visitantes únicos** cuenta una vez cada navegador, con o sin sesión. Volver a entrar o recargar en el mismo navegador conserva la marca. Un navegador, perfil o dispositivo distinto suma otra visita. El modo privado y borrar los datos del sitio pueden generar una nueva marca. El panel conserva el historial de marcas por navegador y excluye el recuento anterior por cuenta.
 
 **Medición de secciones** usa la misma propiedad GA4 en un documento separado. Se envía una vista por navegación, se omiten recargas y cada sección genera un evento por documento, por ejemplo `abrir_jardin` y `abrir_perfil`. Solo se admiten nombres predefinidos. La medición excluye referencias, parámetros, contenido y datos de la cuenta. El almacenamiento analítico y la publicidad están desactivados. Google puede procesar datos técnicos de conexión. Las señales de privacidad GPC y DNT desactivan la etiqueta. Los informes de Analytics pueden diferir del contador local.
 

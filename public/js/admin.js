@@ -136,7 +136,7 @@ function openPanel(active) {
       where("estado", "==", "pendiente"),
     ),
   ];
-  queries.push(collection(db, "visitasPorCuenta"));
+  queries.push(collection(db, "visitasUnicas"));
   const counts = groups.map(([key, title, icon]) => {
     const button = document.createElement("button");
     const label = document.createElement("span");
@@ -172,7 +172,7 @@ function openPanel(active) {
     "Visitantes únicos",
     document.createElement("small"),
   );
-  visitors.lastChild.textContent = "Por cuenta verificada";
+  visitors.lastChild.textContent = "Por navegador o dispositivo";
   totals.append(visitors, reviewButton);
   async function updateSummary() {
     const version = ++summaryVersion;

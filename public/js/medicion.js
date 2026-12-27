@@ -2,31 +2,39 @@ import { allowedPage, allowedSection } from "./secciones.js";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import { doc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-const visited = new Set();
-const pending = new Map();
+const visitorKey = "cv-visita-v1";
+const visitorId = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/;
 
-export function countVisitor(user) {
-  if (!user?.emailVerified || window !== top || !allowedPage(page)) return;
-  const uid = user.uid;
-  if (visited.has(uid)) return;
-  const key = "cv-visita-cuenta-v1:" + uid;
-  try {
-    if (localStorage.getItem(key) === "1") return;
-  } catch {}
-  if (pending.has(uid)) {
-    visitReady = pending.get(uid);
-    return;
-  }
+// La transacción de IndexedDB comparte el marcador entre pestañas sin Web Locks.
+function claimWithoutLocks(preferred) {
+  return new Promise((resolve, reject) => {
+    const opening = indexedDB.open("cv-visitas", 1);
+    opening.onerror = () => reject(opening.error);
+    opening.onupgradeneeded = () => opening.result.createObjectStore("marcadores");
+    opening.onsuccess = () => {
+      const database = opening.result;
+      const transaction = database.transaction("marcadores", "readwrite");
+      const store = transaction.objectStore("marcadores");
+      const read = store.get(visitorKey);
+      let id;
+      read.onsuccess = () => {
+        id = read.result || preferred || crypto.randomUUID();
+        if (!read.result) store.put(id, visitorKey);
+      };
+      transaction.oncomplete = () => { database.close(); resolve(id); };
+      transaction.onabort = () => { database.close(); reject(transaction.error); };
+    };
+  });
+}
 
-  // La misma cuenta escribe siempre en el mismo documento, incluso con un navegador nuevo.
-  visitReady = setDoc(doc(db, "visitasPorCuenta", uid), { visita: 1 })
-    .then(() => {
-      visited.add(uid);
-      try { localStorage.setItem(key, "1"); } catch {}
-    })
-    .catch(() => {}) // El contador se reintenta al volver a entrar.
-    .finally(() => pending.delete(uid));
-  pending.set(uid, visitReady);
+async function countBrowser() {
+  const stored = localStorage.getItem(visitorKey);
+  if (stored === "ok") return;
+  const pending = visitorId.test(stored || "") ? stored : "";
+  const id = navigator.locks ? pending || crypto.randomUUID() : await claimWithoutLocks(pending);
+  localStorage.setItem(visitorKey, id);
+  await setDoc(doc(db, "visitasUnicas", id), { visita: 1 });
+  localStorage.setItem(visitorKey, "ok");
 }
 
 const route = location.pathname.slice(1).replace(/\.html$/, "");
@@ -35,6 +43,7 @@ const sent = new Set();
 let frame;
 const queue = [];
 let ready = false;
+let started = false;
 export let visitReady = Promise.resolve();
 function send(name) {
   if (!frame || sent.has(name)) return;
@@ -47,7 +56,11 @@ export function section(name) {
 }
 
 export function startMetrics() {
-  if (window !== top || frame || !allowedPage(page)) return;
+  if (window !== top || started || !allowedPage(page)) return;
+  started = true;
+  visitReady = (navigator.locks
+    ? navigator.locks.request("cv-visita", countBrowser)
+    : countBrowser()).catch(() => {});
   if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
   frame = document.createElement("iframe");
   frame.hidden = true;
