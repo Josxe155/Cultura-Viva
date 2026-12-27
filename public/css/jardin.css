@@ -1,5 +1,5 @@
-/* Valle Miel */
-#aulaView.miel {
+/* Jardín Virtual */
+#aulaView.juego-jardin {
   --card: #fffef7;
   --fern: #17543e;
   --stroke: #c8dfc8;
@@ -10,73 +10,73 @@
     650 1rem/1.4 Nunito,
     sans-serif;
 }
-.noche #aulaView.miel {
+.noche #aulaView.juego-jardin {
   --card: #142f2c;
   --fern: #e1f9e9;
   --stroke: #396353;
   --pale: #203e36;
 }
-.miel button {
+.juego-jardin button {
   cursor: pointer;
   touch-action: manipulation;
   font: inherit;
 }
-.miel button:disabled {
+.juego-jardin button:disabled {
   cursor: default;
 }
-.miel .campo.cerrado {
-  background: #60b957 url("/assets/valle-miel.svg") center top/cover no-repeat;
+.juego-jardin .campo.cerrado {
+  background: #60b957 url("/assets/jardin.svg") center top/cover no-repeat;
   min-height: clamp(435px, 44vw, 600px);
   padding: 24px;
   border-radius: 32px;
   place-items: center end;
 }
-.miel .finca {
+.juego-jardin .finca {
   padding: clamp(18px, 3vw, 38px);
   background: #fffdf1fa;
   border-radius: 28px;
   box-shadow: 0 9px 0 #215d4533;
 }
-.miel .finca h2,
-.miel .garden-head h2 {
+.juego-jardin .finca h2,
+.juego-jardin .garden-head h2 {
   font: 730 clamp(1.55rem, 3vw, 2.3rem) / 1.12 var(--display);
   letter-spacing: -0.04em;
   margin: 4px 0;
 }
-.miel .finca progress {
+.juego-jardin .finca progress {
   width: 100%;
   display: block;
   accent-color: #159265;
   height: 12px;
   margin-bottom: 20px;
 }
-.miel .garden-head small,
-.miel .finca small {
+.juego-jardin .garden-head small,
+.juego-jardin .finca small {
   font:
     950 0.69rem Nunito,
     sans-serif;
   letter-spacing: 0.13em;
 }
-.miel .garden-head {
+.juego-jardin .garden-head {
   margin-bottom: 0;
 }
-#aulaView.miel .garden-links {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+#aulaView.juego-jardin .garden-links {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   border-radius: 21px;
   background: #123f36;
   gap: 4px;
   padding: 6px;
   box-shadow: 0 4px 0 #07382b24;
 }
-#aulaView.miel .garden-links button {
+#aulaView.juego-jardin .garden-links button {
   background: transparent !important;
   color: #eaffe9 !important;
 }
-#aulaView.miel .garden-links button:is(:hover, :focus-visible) {
+#aulaView.juego-jardin .garden-links button:is(:hover, :focus-visible) {
   background: #246451 !important;
 }
-.miel .campo.valley {
-  background: #60b957 url("/assets/valle-miel.svg") center top/100% auto no-repeat;
+.juego-jardin .campo.valley {
+  background: #60b957 url("/assets/jardin.svg") center top/100% auto no-repeat;
   isolation: isolate;
   border-radius: 26px;
   padding: 32% 0 36px;
@@ -85,7 +85,7 @@
     inset 0 -9px #36784665,
     0 8px 26px #173a3412;
 }
-.miel .meadow {
+.juego-jardin .meadow {
   position: absolute;
   inset: 0;
   z-index: -1;
@@ -96,7 +96,7 @@
     radial-gradient(ellipse 8px 5px at 20px 5px, #418e423b 90%, transparent) 0 0/41px 68px;
   mask-image: linear-gradient(transparent 0, transparent 185px, #000 310px);
 }
-.miel .valley .parcelas {
+.juego-jardin .valley .parcelas {
   background: #693822;
   border: 3px solid #ac5e28;
   border-radius: 20px;
@@ -107,7 +107,7 @@
     0 10px 0 4px #774225,
     0 20px 14px #225c3980;
 }
-.miel .valley .parcelas button:not(.arada) {
+.juego-jardin .valley .parcelas button:not(.arada) {
   background:
     radial-gradient(ellipse at 19% 73%, #ae5931 0 3%, transparent 4%),
     radial-gradient(ellipse at 25% 68%, #ffe4b8 0 2%, transparent 3%),
@@ -117,66 +117,66 @@
     inset 0 3px #ffda9188,
     inset 0 -5px #8c452958;
 }
-.miel .valley .parcelas button.eligible {
+.juego-jardin .valley .parcelas button.eligible {
   outline: 2px solid #fff192;
   outline-offset: -2px;
 }
-.miel .valley .parcelas .arada {
+.juego-jardin .valley .parcelas .arada {
   background: repeating-linear-gradient(163deg, #9a502e, #ad6137 5px, #7a4127 10px, #582d1b 14px);
 }
-.miel .valley .parcelas button:focus-visible {
+.juego-jardin .valley .parcelas button:focus-visible {
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
-.miel .tools-panel,
-.miel .garden-market,
-.miel .seed-book {
+.juego-jardin .tools-panel,
+.juego-jardin .garden-market,
+.juego-jardin .seed-book {
   background: var(--card);
   border: 1px solid var(--stroke);
   border-radius: 24px;
   padding: clamp(12px, 1.6vw, 22px);
 }
-.miel .tools-panel h3 {
+.juego-jardin .tools-panel h3 {
   font-size: 1.1rem;
   margin: 14px 0 10px;
 }
-#aulaView.miel .basic {
+#aulaView.juego-jardin .basic {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
-#aulaView.miel .basic button:not([data-tool="auto"]) {
+#aulaView.juego-jardin .basic button:not([data-tool="auto"]) {
   flex-direction: column;
   font-size: clamp(0.72rem, 1vw, 0.85rem);
   padding: 7px 1px;
   gap: 2px;
 }
-#aulaView.miel .basic button {
+#aulaView.juego-jardin .basic button {
   grid-column: auto;
 }
-#aulaView.miel .basic [data-tool="auto"] {
+#aulaView.juego-jardin .basic [data-tool="auto"] {
   grid-column: 1/-1;
   min-height: 42px;
 }
-#aulaView.miel .seeds {
+#aulaView.juego-jardin .seeds {
   grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
   gap: 6px;
   max-height: 206px;
   overflow: auto;
   padding: 2px;
 }
-#aulaView.miel .seeds button {
+#aulaView.juego-jardin .seeds button {
   grid-column: auto;
   font-size: 0.83rem;
   min-height: 42px;
   gap: 4px;
   line-height: 1.15;
 }
-.miel .shelf {
+.juego-jardin .shelf {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
 }
-.miel .shelf button {
+.juego-jardin .shelf button {
   border-radius: 13px;
   padding: 9px 10px;
   flex: 1;
@@ -188,20 +188,20 @@
   color: var(--fern);
   min-height: 42px;
 }
-#aulaView.miel :is(.shelf, .utensilios) button[aria-pressed="true"] {
+#aulaView.juego-jardin :is(.shelf, .utensilios) button[aria-pressed="true"] {
   background: #12664d !important;
   color: white !important;
   border-color: #65c892;
 }
-.miel .tools-panel [role="status"],
-.miel .no-items,
-.miel .guide p {
+.juego-jardin .tools-panel [role="status"],
+.juego-jardin .no-items,
+.juego-jardin .guide p {
   font-size: 0.9rem;
 }
-.miel .guide p {
+.juego-jardin .guide p {
   padding: 0 16px;
 }
-.miel .garden-batch {
+.juego-jardin .garden-batch {
   margin: 12px 0;
 }
 .upgrades {
@@ -226,53 +226,53 @@
 .upgrades button {
   margin-top: auto;
 }
-.miel .seed-book > div {
+.juego-jardin .seed-book > div {
   grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
 }
-.miel .seed-book article {
+.juego-jardin .seed-book article {
   border: 1px solid var(--stroke);
   padding: 14px 6px;
 }
 @media (max-width: 800px) {
-  .miel .campo.cerrado {
+  .juego-jardin .campo.cerrado {
     place-items: end center;
     padding: 37% 12px 16px;
     background-size: 100% auto;
   }
 }
 @media (max-width: 560px) {
-  #aulaView.miel .garden-links {
+  #aulaView.juego-jardin .garden-links {
     padding: 4px;
     gap: 1px;
   }
-  #aulaView.miel .garden-links button {
+  #aulaView.juego-jardin .garden-links button {
     font-size: clamp(0.65rem, 2.85vw, 0.8rem);
     padding: 3px 0;
   }
-  .miel .upgrades {
+  .juego-jardin .upgrades {
     grid-template-columns: 1fr;
   }
-  .miel .seed-book > div {
+  .juego-jardin .seed-book > div {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .miel .campo.valley {
+  .juego-jardin .campo.valley {
     padding-bottom: 28px;
   }
 }
-.miel .garden-head {
+.juego-jardin .garden-head {
   margin: 0 0 16px;
   align-items: center;
 }
-.miel .wallet,
-.miel .wallet span,
-.miel .garden-actions,
+.juego-jardin .wallet,
+.juego-jardin .wallet span,
+.juego-jardin .garden-actions,
 .seed-choice,
 .farm-heading {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.miel .wallet span {
+.juego-jardin .wallet span {
   padding: 8px 13px;
   background: #fff1be;
   color: #65420b;
@@ -281,9 +281,9 @@
   font-size: 0.92rem;
   font-weight: 900;
 }
-.miel .wallet button,
-.miel [data-close],
-.miel [data-untrack] {
+.juego-jardin .wallet button,
+.juego-jardin [data-close],
+.juego-jardin [data-untrack] {
   display: grid;
   place-items: center;
   background: var(--pale);
@@ -296,22 +296,22 @@
     900 1.25rem/1 Nunito,
     sans-serif;
 }
-.miel [data-screen] {
+.juego-jardin [data-screen] {
   font-size: 1.6rem !important;
 }
-.miel .garden-links button:hover svg {
+.juego-jardin .garden-links button:hover svg {
   transform: translateY(-2px);
 }
-.miel .garden-links svg {
+.juego-jardin .garden-links svg {
   transition: transform 0.2s;
 }
-.miel .field-goal {
+.juego-jardin .field-goal {
   position: relative;
   margin: 14px 0;
   padding: 0 4px;
 }
-.miel .field-goal small,
-.miel .seed-choice small,
+.juego-jardin .field-goal small,
+.juego-jardin .seed-choice small,
 .farm-heading small {
   display: block;
   font-size: 0.67rem;
@@ -332,41 +332,41 @@
   right: 0;
   top: 0;
 }
-.miel .forecast {
+.juego-jardin .forecast {
   padding: 12px;
   gap: 8px;
   justify-content: space-between;
   border-radius: 16px;
 }
-.miel .forecast strong {
+.juego-jardin .forecast strong {
   font-size: 1rem;
 }
-.miel .forecast span {
+.juego-jardin .forecast span {
   font-size: 0.79rem;
 }
-.miel .forecast p {
+.juego-jardin .forecast p {
   flex-basis: 100%;
 }
-#aulaView.miel .forecast .btn {
+#aulaView.juego-jardin .forecast .btn {
   width: auto;
   min-height: 38px;
   font-size: 0.8rem;
   padding: 8px 12px;
 }
-.miel .garden-actions {
+.juego-jardin .garden-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
 }
-.miel .garden-actions button {
+.juego-jardin .garden-actions button {
   border: 0;
   background: #17694c;
   color: white;
   min-width: 0;
 }
-.miel .garden-actions button:not(:disabled):hover {
+.juego-jardin .garden-actions button:not(:disabled):hover {
   background: #124232;
 }
-.miel .seed-choice {
+.juego-jardin .seed-choice {
   border-radius: 16px;
   border: 1px solid var(--stroke);
   background: var(--pale);
@@ -384,14 +384,14 @@
   font-size: 0.84rem;
   font-weight: 850;
 }
-.miel .garden-layout {
+.juego-jardin .garden-layout {
   grid-template-columns: minmax(0, 1.65fr) minmax(342px, 1fr);
 }
-.miel .parcelas button.ingredient {
+.juego-jardin .parcelas button.ingredient {
   outline: 3px solid #7effeb;
   outline-offset: -3px;
 }
-.miel .parcelas button.ingredient::before {
+.juego-jardin .parcelas button.ingredient::before {
   content: "◆";
   position: absolute;
   bottom: 3%;
@@ -400,13 +400,13 @@
   z-index: 2;
   text-shadow: 0 1px 3px #194b39;
 }
-.miel .garden-batch:empty {
+.juego-jardin .garden-batch:empty {
   display: none;
 }
 html:has(.farm-dialog[open]) {
   overflow: hidden;
 }
-.miel .farm-dialog {
+.juego-jardin .farm-dialog {
   position: fixed;
   inset: 0;
   margin: auto;
@@ -422,7 +422,7 @@ html:has(.farm-dialog[open]) {
   overflow: hidden;
   overscroll-behavior: contain;
 }
-.miel .farm-dialog[open] {
+.juego-jardin .farm-dialog[open] {
   display: flex;
   flex-direction: column;
 }
@@ -460,30 +460,30 @@ html:has(.farm-dialog[open]) {
 .farm-dialog:has(.delivery:not([hidden]), .guide:not([hidden]), .pack:not([hidden])) {
   width: min(590px, 94vw);
 }
-.miel .farm-dialog :is(.garden-market, .seed-book, .delivery) {
+.juego-jardin .farm-dialog :is(.garden-market, .seed-book, .delivery) {
   margin: 0;
   border: 0;
   background: none;
   padding: 0;
 }
-.miel .farm-dialog .delivery {
+.juego-jardin .farm-dialog .delivery {
   grid-template-columns: 90px 1fr;
 }
-.miel .delivery button {
+.juego-jardin .delivery button {
   grid-column: 1/-1;
 }
-.miel .delivery h3 {
+.juego-jardin .delivery h3 {
   margin: 6px 0;
 }
-.miel .farm-dialog .shelf {
+.juego-jardin .farm-dialog .shelf {
   margin-bottom: 14px;
 }
-.miel .farm-dialog .garden-market select {
+.juego-jardin .farm-dialog .garden-market select {
   background: var(--pale);
   color: var(--fern);
   border: 1px solid var(--stroke);
 }
-.miel .farm-notice:not(:empty) {
+.juego-jardin .farm-notice:not(:empty) {
   flex: none;
   padding: 12px 20px;
   text-align: center;
@@ -491,14 +491,14 @@ html:has(.farm-dialog[open]) {
   background: var(--pale);
   border-top: 1px solid var(--stroke);
 }
-#aulaView.miel .pack .seeds {
+#aulaView.juego-jardin .pack .seeds {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
   gap: 8px;
   overflow: visible;
   max-height: none;
 }
-#aulaView.miel .pack .seeds button {
+#aulaView.juego-jardin .pack .seeds button {
   border: 1px solid var(--stroke);
   color: var(--fern);
   background: var(--pale);
@@ -508,16 +508,16 @@ html:has(.farm-dialog[open]) {
   justify-items: center;
   font-weight: 850;
 }
-.miel .pack .seeds svg {
+.juego-jardin .pack .seeds svg {
   width: 62px;
   height: 62px;
 }
-.miel .recipes {
+.juego-jardin .recipes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.miel .recipes article {
+.juego-jardin .recipes article {
   padding: 14px;
   display: grid;
   grid-template-columns: 66px 1fr;
@@ -560,55 +560,55 @@ html:has(.farm-dialog[open]) {
   width: 25px;
   height: 25px;
 }
-.miel .seed-book .undiscovered svg {
+.juego-jardin .seed-book .undiscovered svg {
   filter: grayscale(1);
   opacity: 0.48;
 }
 @media (max-width: 860px) {
-  .miel .garden-layout {
+  .juego-jardin .garden-layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  .miel .garden-head {
+  .juego-jardin .garden-head {
     margin: 0 0 8px;
   }
-  .miel .garden-batch {
+  .juego-jardin .garden-batch {
     margin: 8px 0;
   }
-  .miel .tools-panel .utensilios {
+  .juego-jardin .tools-panel .utensilios {
     margin-block: 8px;
   }
-  .miel .tools-panel .forecast {
+  .juego-jardin .tools-panel .forecast {
     order: 2;
     margin-top: 12px;
   }
-  .miel .tools-panel .field-goal {
+  .juego-jardin .tools-panel .field-goal {
     order: 3;
     margin-bottom: 0;
   }
-  .miel .tools-panel [role="status"] {
+  .juego-jardin .tools-panel [role="status"] {
     margin: 8px 0;
   }
 }
 @media (max-width: 620px) {
-  .miel .recipes {
+  .juego-jardin .recipes {
     grid-template-columns: 1fr;
   }
-  .miel .wallet {
+  .juego-jardin .wallet {
     width: 100%;
     gap: 5px;
   }
-  .miel .wallet span {
+  .juego-jardin .wallet span {
     flex: 1;
     justify-content: center;
     font-size: 0.77rem;
     padding: 8px 2px;
   }
-  .miel .wallet button {
+  .juego-jardin .wallet button {
     width: 36px;
     height: 36px;
   }
-  .miel .farm-dialog[open] {
+  .juego-jardin .farm-dialog[open] {
     inset: auto 0 0;
     width: 100%;
     border-radius: 24px 24px 0 0;
@@ -620,14 +620,14 @@ html:has(.farm-dialog[open]) {
   .farm-scroll {
     padding: 15px 14px max(22px, env(safe-area-inset-bottom));
   }
-  .miel .farm-dialog .delivery {
+  .juego-jardin .farm-dialog .delivery {
     grid-template-columns: 60px 1fr;
   }
-  .miel .garden-actions button {
+  .juego-jardin .garden-actions button {
     padding: 8px 4px;
     font-size: 0.8rem;
   }
-  #aulaView.miel .garden-links button {
+  #aulaView.juego-jardin .garden-links button {
     flex-direction: column;
   }
 }
@@ -648,5 +648,178 @@ html:has(.farm-dialog[open]) {
 @keyframes fadeFarm {
   from {
     opacity: 0;
+  }
+}
+
+.island-info,
+.island-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.island-info {
+  margin-bottom: 10px;
+}
+.island-info span {
+  background: #144537;
+  color: #ffda58;
+  padding: 4px 12px;
+  border-radius: 22px;
+  white-space: nowrap;
+}
+.island-body {
+  display: grid;
+  grid-template-columns: 1fr 35%;
+  gap: 14px;
+  align-items: center;
+}
+.sea {
+  position: relative;
+  aspect-ratio: 6/5;
+  background: radial-gradient(ellipse, #91fff0 14%, #53d6d9 58%, #2181b3);
+  border-radius: 20px;
+  overflow: hidden;
+}
+.sea .ocean,
+.sea .land {
+  position: absolute;
+  inset: 0;
+}
+.sea canvas {
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+}
+#aulaView .sea .land button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 16.6667%;
+  height: 23.667%;
+  min-height: 0;
+  min-width: 0;
+  box-shadow: none;
+  outline: 0;
+  padding: 0;
+  background: transparent !important;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+#aulaView .sea .land button:is(:focus-visible, :hover) {
+  background: #fffcaa59 !important;
+}
+.island .pieces {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+#aulaView .island .pieces button,
+.island-bar button {
+  color: var(--fern);
+  background: var(--pale) !important;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  font-size: 0.81rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  line-height: 1.2;
+  padding: 5px 2px;
+  font-weight: 850;
+  min-width: 0;
+}
+.island .pieces i {
+  width: 35px;
+  aspect-ratio: 120/142;
+  display: block;
+  background-image: url(/assets/isla/terreno.png);
+  background-size: 500% 200%;
+}
+#aulaView .island .pieces button[aria-pressed="true"],
+#aulaView .island [data-keep] {
+  color: white !important;
+  background: #09624b !important;
+  box-shadow: inset 0 0 0 2px #61e39a;
+}
+.island .pieces button:disabled {
+  opacity: 0.7;
+  filter: grayscale(0.85);
+}
+.island .island-hint {
+  background: var(--pale);
+  border-radius: 12px;
+  padding: 9px 15px;
+  margin: 12px 0;
+}
+.island .island-bar button {
+  padding: 12px 18px;
+  border-radius: 24px;
+}
+@media (max-width: 680px) {
+  .island-body {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .island .pieces {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+  }
+  #aulaView .island .pieces button {
+    font-size: clamp(0.6rem, 2.6vw, 0.78rem);
+  }
+  .island .pieces i {
+    width: 26px;
+  }
+  .island-info,
+  .island .island-hint {
+    font-size: 0.83rem;
+  }
+}
+@media (max-width: 415px) {
+  #aulaView.juego-jardin .garden-links {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #aulaView.juego-jardin .garden-links button {
+    flex-direction: row;
+    min-height: 39px;
+    font-size: 0.76rem;
+  }
+}
+#aulaView .sea .land button {
+  border: 0 !important;
+  border-radius: 0;
+}
+.juego-jardin .basic button svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.island .island-intro {
+  font-size: 0.89rem;
+  margin: 0 0 10px;
+}
+.sea.complete::after {
+  content: "⛵";
+  position: absolute;
+  left: 6%;
+  bottom: 6%;
+  font-size: 2.2rem;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.menos-movimiento) .sea.complete::after {
+    animation: navegar 3s ease-in-out infinite alternate;
+  }
+}
+@keyframes navegar {
+  from {
+    transform: translateY(3px) rotate(-5deg);
+  }
+  to {
+    transform: translateY(-4px) rotate(5deg);
   }
 }

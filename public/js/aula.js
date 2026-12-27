@@ -178,7 +178,7 @@ export async function renderAula(root, user, active, registeredCourse) {
       <button type="button" data-view="materias" aria-pressed="${view === "materias"}">Asignaturas</button>
       <button type="button" data-view="titulos" aria-pressed="${view === "titulos"}">Colección de títulos</button>
       ${Object.entries({
-        jardin: "Jardín virtual",
+        jardin: "Jardín Virtual",
         ranking: "Ranking",
         retos: "Retos semanales",
       })

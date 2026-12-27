@@ -165,7 +165,7 @@ function art(item) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="79" rx="30" ry="8" fill="#48200630"/>${shape}</svg>`;
 }
 export async function garden(panel, state, user, buy) {
-  panel.classList.add("miel");
+  panel.classList.add("juego-jardin");
   const sound = (key) => {
     iniciarAudio();
     sonar(key);
@@ -173,7 +173,7 @@ export async function garden(panel, state, user, buy) {
   const owns = state.compras || [];
   const cost = (key) => moneda + " " + precios[key];
   if (!owns.includes("terreno")) {
-    panel.innerHTML = `<section class="campo cerrado"><div class="finca"><small>JARDÍN VIRTUAL</small><h2 tabindex="-1">Valle Miel</h2><p>Cultiva tu huerto, prepara productos en el taller y entrega pedidos para ampliar tu terreno.</p><progress aria-label="Puntos para el terreno" value="${Math.min(15, state.saldo)}" max="15"></progress><button class="btn" ${!user || state.saldo < 15 ? "disabled" : ""}>Desbloquear por ${cost("terreno")}</button><p>${user ? (state.saldo < 15 ? "Te faltan " + (15 - state.saldo) + " Puntos Viva." : "") : "Inicia sesión para comprar y guardar tu jardín."}</p></div></section>`;
+    panel.innerHTML = `<section class="campo cerrado"><div class="finca"><small>JARDÍN VIRTUAL</small><h2 tabindex="-1">Jardín Virtual</h2><p>Cultiva tu huerto, prepara productos en el taller y entrega pedidos para ampliar tu terreno.</p><progress aria-label="Puntos para el terreno" value="${Math.min(15, state.saldo)}" max="15"></progress><button class="btn" ${!user || state.saldo < 15 ? "disabled" : ""}>Desbloquear por ${cost("terreno")}</button><p>${user ? (state.saldo < 15 ? "Te faltan " + (15 - state.saldo) + " Puntos Viva." : "") : "Inicia sesión para comprar y guardar tu jardín."}</p></div></section>`;
     panel.querySelector("button").onclick = () => {
       sound("expand");
       return buy("terreno");
@@ -181,7 +181,7 @@ export async function garden(panel, state, user, buy) {
     return;
   }
   if (!panel.querySelector(".valley"))
-    panel.innerHTML = '<h2 tabindex="-1">Mi jardín</h2><p role="status">Abriendo tu terreno…</p>';
+    panel.innerHTML = '<h2 tabindex="-1">Jardín Virtual</h2><p role="status">Abriendo tu terreno…</p>';
   let cells;
   try {
     cells = (await leer(user, "jardin")) || {};
@@ -205,28 +205,13 @@ export async function garden(panel, state, user, buy) {
     ...Object.keys(flowers),
   ];
   const water = stages;
+  // Iconos Lucide 0.468.0. Licencia en public/vendor/jardin.
   const symbols = {
-    limonero: "🍋",
-    cerezo: "🍒",
-    ciruelo: "🟣",
-    peral: "🍐",
-    tulipan: "🌷",
-    margarita: "🌼",
-    amapola: "🌺",
-    hortensia: "🪻",
-    farol: "🏮",
-    estanque: "🪷",
-    refugio: "🏡",
-    colmena: "🐝",
-    surco: "⛏️",
-    brote: "🌱",
-    agua: "💧",
-    cosecha: "🧺",
-    quitar: "✕",
-    girasol: "🌻",
-    manzano: "🍎",
-    naranjo: "🍊",
-    fuente: "⛲",
+    auto: '<svg viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" />  <path d="m14 7 3 3" />  <path d="M5 6v4" />  <path d="M19 14v4" />  <path d="M10 2v2" />  <path d="M7 8H3" />  <path d="M21 16h-4" />  <path d="M11 3H9" /></svg>',
+    surco: '<svg viewBox="0 0 24 24"><path d="M14.531 12.469 6.619 20.38a1 1 0 1 1-3-3l7.912-7.912" />  <path d="M15.686 4.314A12.5 12.5 0 0 0 5.461 2.958 1 1 0 0 0 5.58 4.71a22 22 0 0 1 6.318 3.393" />  <path d="M17.7 3.7a1 1 0 0 0-1.4 0l-4.6 4.6a1 1 0 0 0 0 1.4l2.6 2.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z" />  <path d="M19.686 8.314a12.501 12.501 0 0 1 1.356 10.225 1 1 0 0 1-1.751-.119 22 22 0 0 0-3.393-6.319" /></svg>',
+    agua: '<svg viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" />  <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg>',
+    cosecha: '<svg viewBox="0 0 24 24"><path d="m15 11-1 9" />  <path d="m19 11-4-7" />  <path d="M2 11h20" />  <path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" />  <path d="M4.5 15.5h15" />  <path d="m5 11 4-7" />  <path d="m9 11 1 9" /></svg>',
+    quitar: '<svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />  <path d="M22 21H7" />  <path d="m5 11 9 9" /></svg>',
   };
   const tools = {
     surco: "Azada",
@@ -235,7 +220,6 @@ export async function garden(panel, state, user, buy) {
     cosecha: "Cosechar",
     quitar: "Retirar",
   };
-  for (const { key, icon } of varieties) symbols[key + "1"] = icon;
   const costs = [0, 6, 18, 34, 54, 78, 108, 142, 180, 222];
   const milestones = [
     [2, "atraer mariposas"],
@@ -273,6 +257,7 @@ export async function garden(panel, state, user, buy) {
     ".seed-book": "Álbum",
     ".garden-market": "Tienda",
     ".guide": "Cómo jugar",
+    ".island": "Mi isla",
   };
   const labelFor = (key) => (key === "flor" ? "Flor" : nombres[key]);
 
@@ -338,19 +323,20 @@ export async function garden(panel, state, user, buy) {
     const space = 12 + size * 4;
     const list = [...seeds, ...owns.filter((k) => k !== "terreno" && k !== "azada")];
     const toolButton = (k) =>
-      `<button data-tool="${k}" aria-pressed="${tool === k}"><span aria-hidden="true">${list.includes(k) ? art(k === "brote" ? "flor" : seeds.includes(k) ? k.slice(0, -1) : k) : k === "auto" ? "🪄" : symbols[k]}</span>${k === "auto" ? "Multiuso" : tools[k] || nombres[k]}</button>`;
+      `<button data-tool="${k}" aria-pressed="${tool === k}"><span aria-hidden="true">${list.includes(k) ? art(k === "brote" ? "flor" : seeds.includes(k) ? k.slice(0, -1) : k) : symbols[k]}</span>${k === "auto" ? "Multiuso" : tools[k] || nombres[k]}</button>`;
     const filter = panel.querySelector(".garden-market select")?.value || "todo";
     const preview = document.createElement("template");
-    preview.innerHTML = `<div class="garden-head"><div><small>VALLE MIEL · DÍA ${day + 1}</small><h2 tabindex="-1">${level}</h2></div>
+    preview.innerHTML = `<div class="garden-head"><div><small>JARDÍN VIRTUAL · DÍA ${day + 1}</small><h2 tabindex="-1">${level}</h2></div>
       <div class="wallet"><span>🧺 ${stock} en cesta</span><span>🪙 ${balance(cells)} fichas</span>
       <button data-go=".guide" aria-label="Cómo jugar">?</button>
       <button data-screen aria-pressed="${wasFull}" aria-label="Pantalla completa">⛶</button></div></div>
     <nav class="garden-links" aria-label="Menús del jardín">
-      <button data-go=".pack"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20V9a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v11a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1ZM8 21v-8h8v8M9 8h6M8 16h8"/></svg>Mochila</button>
-      <button data-go=".workshop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 3h14v4H5zM7 7l-2 4v8q0 2 2 2h10q2 0 2-2v-8l-2-4M5 12h14M5 17h14"/></svg>Taller</button>
-      <button data-go=".delivery"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5V13"/></svg>Pedidos</button>
-      <button data-go=".seed-book"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9l2 .5M16 9.5l2-.5"/></svg>Álbum</button>
-      <button data-go=".garden-market"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 9l2-6h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM10 21v-6h4v6"/></svg>Tienda</button>
+      <button data-go=".pack"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" />  <path d="M8 10h8" />  <path d="M8 18h8" />  <path d="M8 22v-6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v6" />  <path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2" /></svg>Mochila</button>
+      <button data-go=".workshop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9" />  <path d="m18 15 4-4" />  <path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" /></svg>Taller</button>
+      <button data-go=".delivery"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />  <path d="M12 22V12" />  <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />  <path d="m7.5 4.27 9 5.15" /></svg>Pedidos</button>
+      <button data-go=".seed-book"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7v14" />  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg>Álbum</button>
+      <button data-go=".island"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z" />  <path d="M7 16v6" />  <path d="M13 19v3" />  <path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5" /></svg>Isla</button>
+      <button data-go=".garden-market"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />  <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />  <path d="M2 7h20" />  <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7" /></svg>Tienda</button>
     </nav>
     <div class="garden-layout">
 <div class="campo valley ${effect}">
@@ -395,8 +381,9 @@ export async function garden(panel, state, user, buy) {
 ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disabled" : ""}>+4 parcelas · ${fee} fichas</button>` : "<span>48 parcelas</span>"}</div>
     </div></div>
     <dialog class="farm-dialog" aria-labelledby="farm-title">
-      <div class="farm-heading"><div><small>VALLE MIEL</small><h2 id="farm-title"></h2></div><button data-close aria-label="Cerrar y volver al jardín" autofocus>×</button></div>
+      <div class="farm-heading"><div><small>JARDÍN VIRTUAL</small><h2 id="farm-title"></h2></div><button data-close aria-label="Cerrar y volver al jardín" autofocus>×</button></div>
       <div class="farm-scroll">
+        <section class="island"></section>
         <section class="guide"><p>Con Multiuso, toca varias veces una parcela para arar, sembrar, regar y cosechar. Elige otra semilla en la mochila y vuelve a Multiuso para usarla. Deja plantas maduras en la tierra para los pedidos.</p>
       <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. En el taller, combina cultivos maduros antes de cosechar. Coloca la fuente y tócala para regar todo desde el principio. Para moverla, usa Retirar.</li><li>La lluvia suave riega una vez. La lluvia fuerte arruina los brotes ya húmedos y encharca el terreno. Recupéralo con la azada. La cubierta evita el daño. Puedes avanzar un día cada 60 segundos. La fuente y Regar todo comparten una pausa de 15 segundos. Puedes regar a mano en cualquier momento.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></section>
         <section class="pack">      <div class="shelf"><button data-shelf="semillas" aria-pressed="${drawer === "semillas"}">Semillas</button><button data-shelf="compras" aria-pressed="${drawer === "compras"}">Mis compras</button></div>
@@ -480,9 +467,11 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
     valley.dataset.sky = sky;
     const modal = panel.querySelector(".farm-dialog");
     const closeButton = modal.querySelector("[data-close]");
+    let island;
     function closeMenu() {
       if (!modal.open) return;
       section = "";
+      island?.abort();
       modal.close();
     }
     function displayMenu(key) {
@@ -491,6 +480,22 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       modal.querySelector("h2").textContent = menus[key];
       modal.querySelector(".farm-notice").textContent = "";
       if (!modal.open) modal.showModal();
+      if (key === ".island") {
+        const host = modal.querySelector(key);
+        island = new AbortController();
+        const {signal} = island;
+        host.textContent = "Preparando la isla…";
+        import("./isla.js").then(({build}) => build(host, cells, signal, layout => {
+          closeMenu();
+          apply(map => {
+            if (map.isla !== cells.isla) return;
+            map.isla = layout;
+            return map;
+          }, -1, "expand", "Tu isla está guardada.");
+        })).catch(() => {
+          if (!signal.aborted) host.textContent = "No se pudo cargar la isla. Cierra esta ventana y vuelve a intentarlo.";
+        });
+      }
       modal.querySelector(".farm-scroll").scrollTop = 0;
     }
     closeButton.onclick = closeMenu;
