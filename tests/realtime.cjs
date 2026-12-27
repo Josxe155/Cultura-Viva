@@ -70,6 +70,12 @@ function account(uid, verified = true) {
     await assert.rejects(plot.update({riegoEn:stamp}),/permission.denied/i);
     await assert.rejects(plot.update({avanceEn:null,riegoEn:null}),/permission.denied/i);
     await plot.update({vendidas:2,ampliacion:1,15:"fuente"});
+    await assert.rejects(plot.update({fuenteEn:0}),/permission.denied/i);
+    const watered = await plot.transaction(old=>({...old,1:"flor",fuenteEn:stamp}));
+    assert.ok(watered.committed);
+    assert.equal(watered.snapshot.val()[1],"flor");
+    await assert.rejects(plot.update({fuenteEn:stamp}),/permission.denied/i);
+    await assert.rejects(plot.update({fuenteEn:null}),/permission.denied/i);
     await assert.rejects(plot.child("vendidas").set(3),/permission.denied/i);
     await plot.update({ampliacion:6,20:"fresa1",25:"calabaza2",35:"lavanda"});
     await plot.update({ampliacion:9,47:"colmena",36:"tulipan",pedidos:1});

@@ -897,7 +897,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-go=".garden-market"]');
     await p.selectOption(".garden-market select","frutas");
     assert.equal(await p.locator("[data-buy]:visible").count(),6);
-    await p.evaluate(()=>localStorage["viva/test/jardin"]=JSON.stringify({0:"brote",1:"fuente",cesta:12,vendidas:12}));
+    await p.evaluate(()=>localStorage["viva/test/jardin"]=JSON.stringify({0:"brote",cesta:12,vendidas:12}));
     await p.reload();
     await p.click('[data-view="jardin"]');
     const readGarden = () => p.evaluate(()=>JSON.parse(localStorage["viva/test/jardin"]));
@@ -992,6 +992,16 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-view="jardin"]');
     await p.locator('[data-cell="0"] .chorro').waitFor();
     assert.equal((await readGarden()).taller.ramo,1);
+    await p.evaluate(()=>localStorage["viva/test/jardin"]=JSON.stringify({0:"brote",1:"fuente"}));
+    await p.reload();
+    await p.click('[data-view="jardin"]');
+    const installedFountain = await p.waitForSelector('[data-cell="1"] .chorro');
+    await adelantarReloj(61000);
+    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"])[0]==="regado");
+    assert.equal((await readGarden())[1],"fuente");
+    assert.ok(await installedFountain.evaluate(node=>node.isConnected));
+    await adelantarReloj(61000);
+    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"])[0]==="flor");
     await p.evaluate(()=>{
       const d=Math.floor((Date.now()-18000000)/86400000);
       localStorage["rankingViva/vecino"]=JSON.stringify({nombre:"Andrea Méndez",foto:"https://lh3.googleusercontent.com/mock-photo",semana:d-(d+3)%7,semanal:55,total:380,racha:8,vigencia:d,titulo:3,insignias:127});

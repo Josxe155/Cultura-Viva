@@ -1,10 +1,11 @@
+import { cieloGuayaquil } from "./jardin-cielo.mjs";
 import { horaServidor } from "./viva-db.js";
 
-// Una mezcla por jardín. El cielo del juego y la luz de Guayaquil son independientes.
 const localTime = new Intl.DateTimeFormat("es-EC", {
   timeZone: "America/Guayaquil", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
 });
 
+// Una mezcla por jardín. Cada pista conserva su instancia y su posición.
 let current;
 export function ambiente(panel, sky, fountain) {
   if (!panel.isConnected) return;
@@ -23,36 +24,65 @@ export function ambiente(panel, sky, fountain) {
   function sync() {
     if (events.signal.aborted) return;
     if (!panel.isConnected) return dispose();
-    const time = localTime.format(horaServidor());
-    const hour = Number(time.split(":")[0]);
-    const light = hour < 6 || hour >= 19 ? "noche" : hour === 6 ? "amanecer" : hour === 18 ? "atardecer" : "dia";
-    panel.querySelector(".valley").dataset.light = light;
-    panel.querySelector(".garden-time").textContent = time + " · Guayaquil";
+    const valley = panel.querySelector(".valley");
+    const clockLabel = panel.querySelector(".garden-time");
+    if (!valley || !clockLabel) return;
+
+    const now = horaServidor();
+    const { light, sun, x, y } = cieloGuayaquil(now);
+    if (valley.dataset.light !== light) valley.dataset.light = light;
+    valley.toggleAttribute("data-sun", sun);
+    valley.style.setProperty("--solar-x", x.toFixed(2) + "%");
+    valley.style.setProperty("--solar-y", y.toFixed(2) + "%");
+    const label = localTime.format(now) + " · Guayaquil";
+    if (clockLabel.textContent !== label) clockLabel.textContent = label;
+
     const rain = sky === 1 ? "suave" : sky === 2 ? "fuerte" : null;
     const desired = rain
-      ? [[`/assets/lluvia/${rain}.mp3`, sky === 1 ? .38 : .72]]
-      : [[`/assets/huerto-audio/${light === "noche" ? "noche" : "aves"}.mp3`, light === "noche" ? .27 : .33]];
-    if (!rain && fountain) desired.push(["/assets/huerto-audio/fuente.mp3", .23]);
-    for (const [file, audio] of tracks) {
+      ? [[`/assets/lluvia/${rain}.mp3`, sky === 1 ? .31 : .50]]
+      : [[`/assets/huerto-audio/${light === "noche" ? "noche" : "aves"}.mp3`, light === "noche" ? .22 : .29]];
+    if (!rain && fountain) desired.push(["/assets/huerto-audio/fuente.mp3", .21]);
+    for (const [file, track] of tracks) {
       if (desired.some(([src]) => src === file)) continue;
       tracks.delete(file);
-      audio.unload();
+      track.audio.unload();
     }
     const volume = Number(html.dataset.volumen ?? 100) / 100;
     if (hidden || document.hidden || html.classList.contains("sin-jardin") || !volume) {
-      for (const audio of tracks.values()) audio.pause();
+      for (const track of tracks.values()) {
+        if (!track.paused && track.id != null) {
+          track.paused = true;
+          track.audio.pause(track.id);
+        }
+      }
       return;
     }
+
     if (!window.Howl) return;
     for (const [file, level] of desired) {
-      if (!tracks.has(file)) {
-        const audio = new window.Howl({ src: [file], loop: true, volume: volume * level, onload: sync,
-          onplayerror: () => audio.once("unlock", sync) });
-        tracks.set(file, audio);
+      const target = volume * level;
+      let track = tracks.get(file);
+      if (!track) {
+        track = { id: null, paused: false, waiting: false };
+        track.audio = new window.Howl({
+          src: [file], loop: true, volume: target, onload: sync,
+          onplayerror() {
+            track.waiting = true;
+            track.paused = true;
+            track.audio.once("unlock", () => {
+              track.waiting = false;
+              sync();
+            });
+          },
+        });
+        tracks.set(file, track);
       }
-      const audio = tracks.get(file);
-      audio.volume(volume * level);
-      if (audio.state() === "loaded" && !audio.playing()) audio.play();
+      track.audio.volume(target);
+      if (track.audio.state() !== "loaded" || track.waiting) continue;
+      if (track.id == null || track.paused) {
+        track.paused = false;
+        track.id = track.audio.play(track.id ?? undefined);
+      }
     }
   }
 
@@ -62,13 +92,13 @@ export function ambiente(panel, sky, fountain) {
   document.addEventListener("visibilitychange", sync, options);
   window.addEventListener("pagehide", () => { hidden = true; sync(); }, options);
   window.addEventListener("pageshow", () => { hidden = false; sync(); }, options);
-  const clock = setInterval(sync, 15000);
+  const clock = setInterval(sync, 10000);
 
   function dispose() {
     events.abort();
     observer.disconnect();
     clearInterval(clock);
-    for (const audio of tracks.values()) audio.unload();
+    for (const track of tracks.values()) track.audio.unload();
     current = null;
   }
   current = {

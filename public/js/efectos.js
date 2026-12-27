@@ -75,8 +75,7 @@ export function sonar(tipo, grupo = "jardin") {
     if (!effects.has(file)) effects.set(file, new Audio(`/assets/huerto-audio/${file}.mp3`));
     const clip = effects.get(file);
     clip.volume = .55 * volume;
-    clip.currentTime = 0;
-    void clip.play().catch(() => {});
+    if (clip.paused) void clip.play().catch(() => {});
     return;
   }
   let at = audio.currentTime;

@@ -434,6 +434,8 @@ html.noche {
 #aulaApp .aula-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px;gap:8px}
 #aulaApp .aula-summary>div{justify-content:center;justify-items:center;align-items:center;grid-template-columns:auto auto;gap:4px 8px;padding:14px 6px;background:#fff;border-radius:14px;text-align:center}
 #aulaApp .aula-summary :is(.aula-badge,small){grid-column:1/-1}
+#aulaApp .aula-summary .aula-badge { gap: 5px; padding: 3px 8px; font-size: .8rem; line-height: 1.25; }
+#aulaApp .aula-summary .aula-badge svg { flex-basis: 1.1em; width: 1.1em; height: 1.1em; }
 #aulaApp .aula-summary :is(.moneda,.metric){width:27px!important;height:27px!important;margin:0}
 #aulaApp .aula-summary strong{white-space:nowrap;line-height:1.1;font-size:clamp(1rem,2.2vw,1.4rem)}
 @media(max-width:850px){#aulaApp .aula-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -459,7 +461,6 @@ html.noche {
 .valley .parcelas button span{position:absolute;top:4%;right:7%;color:#fff592;text-shadow:0 1px 3px #784413;font-size:1.2rem;animation:glint 1.6s infinite alternate}
 .valley .bloom svg{animation:germina .46s ease-out}
 .valley.picked .bloom:after{content:"+1";position:absolute;font:bold 1.5rem Nunito;color:#fff5a8;text-shadow:0 2px 4px #593a10;animation:recoge .95s forwards}
-.valley.rain:after{content:"";pointer-events:none;position:absolute;inset:-35% 0;background:repeating-linear-gradient(105deg,transparent 0 30px,#dcffff 31px 32px,transparent 33px 60px) 0 0/60px 14px space;animation:riega .6s forwards}
 .fireflies{position:absolute;top:45%;left:6%;width:7px;height:7px;background:#fffd93;box-shadow:0 0 14px 5px #fff680,8px 100px 6px 4px #fff680,26px -50px 4px 4px #fff680,16px -15px 8px 2px #fff680;border-radius:50%;animation:glint 1.8s infinite alternate}
 .tools-panel{min-width:0;padding:20px;border:1px solid #79b69466;border-radius:23px;background:#a5d6b21a}
 .tools-panel .utensilios{margin:12px 0}
@@ -470,7 +471,6 @@ html.noche {
 @keyframes glint{from{opacity:.55;transform:scale(.7)}to{opacity:1;transform:scale(1.15)}}
 @keyframes germina{0%{transform:scale(.36)}68%{transform:scale(1.13)}}
 @keyframes recoge{to{opacity:0;transform:translateY(-55px)}}
-@keyframes riega{from{transform:translateY(-25%);opacity:.7}to{transform:translateY(25%);opacity:0}}
 @media(max-width:800px){
  .garden-layout{grid-template-columns:1fr;gap:10px}
  .valley .parcelas{width:88%;padding:5px;gap:4px;border-radius:16px}
@@ -479,7 +479,7 @@ html.noche {
 }
 @media(prefers-reduced-motion:reduce){
  .valley *,.valley *:after,.valley:after{animation:none!important;transition:none!important}
- .valley.rain:after,.valley.picked .bloom:after{display:none}
+ .valley.picked .bloom:after{display:none}
 }
 
 /* Apariencia y preferencias */
@@ -883,10 +883,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .canopy{margin:14px 0}
 .canopy>span{font-size:2rem}
 #aulaView :is(.forecast,.canopy) .btn{padding:9px 13px;font-size:.85rem}
-.valley[data-sky="2"]{box-shadow:inset 0 38px 80px #17204791}
-.valley:is([data-sky="1"],[data-sky="2"]):before{content:"";display:block;position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(112deg,transparent 46%,#efffff99 48% 50%,transparent 52%) 0 0/38px 22px;animation:drizzle .9s linear infinite}
-.valley[data-sky="2"]:before{background-size:24px 22px;animation-duration:.45s}
-@keyframes drizzle{to{background-position:0 88px}}
 .parcelas button.at-risk{outline:3px solid #ffbb48;outline-offset:-3px}
 @media(max-width:520px){.forecast,.canopy{gap:8px;padding:13px}.forecast .btn,.canopy .btn{width:100%}}
 
@@ -1622,8 +1618,6 @@ dialog.cv-profile:has(.cv-identity) {
 .profile-received div { display: flex; justify-content: center; flex-wrap: wrap; gap: 4px 16px; font-size: .8rem; }
 .profile-received strong { margin-inline-start: 2px; color: var(--profile-accent); }
 
-.profile-title .aula-badge { gap: 5px; padding: 3px 8px; font-size: .8rem; line-height: 1.25; }
-.profile-title .aula-badge svg { flex-basis: 1.1em; width: 1.1em; height: 1.1em; }
 .profile-study .profile-stats { margin: 10px 0 16px; gap: 10px; color: inherit; }
 .profile-study .profile-stats span + span { border: 0; }
 .profile-study .profile-stats strong { font-size: clamp(1.02rem, 4vw, 1.3rem); }

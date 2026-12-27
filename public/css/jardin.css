@@ -76,7 +76,7 @@
   background: #246451 !important;
 }
 .juego-jardin .campo.valley {
-  background: #60b957 url("/assets/jardin.svg") center top/100% auto no-repeat;
+  background: #60b957;
   isolation: isolate;
   border-radius: 26px;
   padding: 32% 0 36px;
@@ -675,26 +675,107 @@ html:has(.farm-dialog[open]) {
   font-size: .78rem;
   font-variant-numeric: tabular-nums;
 }
-.juego-jardin .valley .garden-light {
+/* El paisaje y sus capas permanecen montados al cambiar las parcelas. */
+.garden-scene {
   position: absolute;
-  inset: 0;
-  z-index: -1;
+  inset: 0 0 auto;
+  aspect-ratio: 9 / 5;
+  z-index: -2;
+  overflow: hidden;
   pointer-events: none;
-  --garden-light: transparent;
-  box-shadow: inset 0 180px 130px -45px var(--garden-light);
-  transition: box-shadow .8s ease;
 }
-.juego-jardin .valley[data-light="amanecer"] .garden-light { --garden-light: #ffd69359; }
-.juego-jardin .valley[data-light="atardecer"] .garden-light { --garden-light: #ff80528f; }
-.juego-jardin .valley[data-light="noche"] .garden-light {
-  --garden-light: #101c4de6;
-  background:
-    radial-gradient(circle at 74% 12%, #fff2bc 0 13px, transparent 14px),
-    radial-gradient(circle at 17% 15%, #fff4d0 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 51% 8%, #fff4d0 0 1.5px, transparent 2.5px),
-    linear-gradient(#101945ce, #22376952 60%, transparent);
-  box-shadow: none;
+.garden-sky, .garden-land, .garden-current, .garden-birds { position: absolute; inset: 0; }
+.garden-sky {
+  background: linear-gradient(#398bc5, #86d2ed 23%, #e3f6e6 44%, #fff2c4 55%);
 }
+.garden-land {
+  background: url("/assets/jardin-paisaje.svg") center top / 100% auto no-repeat;
+  mask-image: linear-gradient(#000 70%, transparent 100%);
+}
+.garden-sun, .garden-moon {
+  position: absolute; border-radius: 50%; aspect-ratio: 1;
+  width: clamp(22px, 9%, 68px); translate: -50% -50%;
+}
+.garden-sun {
+  left: var(--solar-x, 50%); top: var(--solar-y, 12%);
+  background: radial-gradient(circle at 45% 40%, #fffde9 18%, #ffed99 75%);
+  box-shadow: 0 0 1.8em 1em #ffe99d75;
+  opacity: 0; transition: top 8s linear, left 8s linear, opacity .8s ease;
+}
+[data-sun] .garden-sun { opacity: 1; }
+.garden-moon {
+  display: none; top: 19%; left: 75%; width: 8%;
+  background: #f9eac3; box-shadow: 0 0 1.5em .45em #eff7fb5c;
+}
+.garden-cloud {
+  position: absolute; top: 18%; width: 19%; height: 6%; left: 9%;
+  border-radius: 50%; background: #f9fffa99;
+  box-shadow: 10px -8px 5px #f9fffa77, 26px -2px 12px #f9fffa65;
+  animation: garden-cloud-drift 50s ease-in-out infinite alternate;
+}
+[data-light="amanecer"] .garden-sky { background: linear-gradient(#4760a0, #eaa5b1 28%, #ffe6ad 53%); }
+[data-light="atardecer"] .garden-sky { background: linear-gradient(#4a539e, #ce7988 28%, #ffc676 53%); }
+[data-light="noche"] .garden-sky {
+  background: radial-gradient(circle at 18% 12%, #fffae1 1px, transparent 2px),
+    radial-gradient(circle at 53% 17%, #dbecff 1px, transparent 2px),
+    radial-gradient(circle at 32% 24%, #e6eeff 1px, transparent 2px),
+    linear-gradient(#071832, #24416e 47%, #3d5476);
+}
+.juego-jardin .campo.valley[data-light="noche"] { background-color: #2c563e; }
+[data-light="noche"] .garden-land { filter: brightness(.48) saturate(.74) hue-rotate(13deg); }
+[data-light="noche"] .meadow { opacity: .48; }
+[data-light="noche"] .garden-moon { display: block; }
+[data-light="noche"] :is(.garden-cloud, .garden-birds) { visibility: hidden; }
+[data-sky="1"] .garden-land { filter: brightness(.87) saturate(.84); }
+[data-sky="2"] .garden-land { filter: brightness(.71) saturate(.78); }
+[data-light="noche"]:is([data-sky="1"], [data-sky="2"]) .garden-land { filter: brightness(.4) saturate(.6); }
+:is([data-sky="1"], [data-sky="2"]) .garden-sky { box-shadow: inset 0 17vh 12vh -10vh #233752ba; }
+:is([data-sky="1"], [data-sky="2"]) :is(.garden-sun, .garden-moon) { opacity: .25; }
+[data-sky="2"] .garden-birds { visibility: hidden; }
+.garden-current path {
+  stroke: #e8ffff; fill: none; stroke-width: 2.8; stroke-linecap: round;
+  stroke-dasharray: 10 30 3 22;
+  opacity: .74; animation: garden-current-flow 5s linear infinite;
+}
+.garden-current path + path { opacity: .46; animation-duration: 3.4s; }
+[data-light="noche"] .garden-current { opacity: .45; }
+.garden-birds { animation: garden-cross 20s linear infinite; }
+.garden-birds svg {
+  position: absolute; width: clamp(10px, 2.2vw, 20px);
+  top: calc(17% + var(--bird) * 2.4%); left: calc(var(--bird) * -3.2%);
+  stroke: #284b60; fill: none; stroke-width: 2; stroke-linecap: round;
+  animation: garden-wings .76s ease-in-out infinite alternate;
+  animation-delay: calc(var(--bird) * -.21s);
+}
+.garden-rain { display: none; position: absolute; inset: 0; overflow: hidden; z-index: 2; pointer-events: none; }
+:is([data-sky="1"], [data-sky="2"]) .garden-rain { display: block; }
+[data-sky="1"] .garden-rain i:nth-child(2n) { display: none; }
+.garden-rain i {
+  position: absolute; top: -100%; left: var(--x); width: 2px; height: 102%;
+  animation: garden-drop var(--fall) linear var(--delay) infinite;
+}
+.garden-rain i::after {
+  content: ""; position: absolute; bottom: 0; width: 2px; height: var(--length);
+  border-radius: 50%; background: linear-gradient(transparent, #e3f7ff);
+  opacity: var(--strength); rotate: 13deg;
+}
+.garden-rain::after, .valley.irrigating::after {
+  content: ""; pointer-events: none; position: absolute; z-index: 3;
+  inset: 48% 4% 3%; background:
+    radial-gradient(ellipse 8px 3px at 10% 42%, transparent 55%, #d8ffffc0 70%, transparent 96%),
+    radial-gradient(ellipse 9px 3px at 67% 64%, transparent 52%, #e6ffff90 70%, transparent 96%),
+    radial-gradient(ellipse 7px 3px at 38% 80%, transparent 47%, #ebffffa0 70%, transparent 96%),
+    radial-gradient(ellipse 11px 4px at 84% 85%, transparent 52%, #e8ffff94 70%, transparent 96%);
+  animation: garden-splashes 1.1s ease-out infinite;
+}
+.valley.irrigating::after { animation-iteration-count: 1; animation-fill-mode: both; }
+@keyframes garden-drop { to { translate: -64px 198%; } }
+@keyframes garden-splashes { 0%, 100% { opacity: 0; } 55% { opacity: .85; } }
+@keyframes garden-current-flow { to { stroke-dashoffset: -65; } }
+@keyframes garden-cloud-drift { to { translate: 180% 15%; } }
+@keyframes garden-cross { from { translate: -18% 0; } to { translate: 123% -6%; } }
+@keyframes garden-wings { from { scale: 1 .36; } to { scale: 1 1.1; } }
+
 .juego-jardin .valley:not([data-light="noche"]) .fireflies,
 .juego-jardin .valley[data-light="noche"] .butterfly { visibility: hidden; }
 .juego-jardin .parcelas button .watering {
@@ -730,5 +811,10 @@ html:has(.farm-dialog[open]) {
 @keyframes garden-droplets { to { background-position-y: 13px; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .juego-jardin .valley .garden-light, .juego-jardin .watering * { animation: none; transition: none; }
+  .garden-scene *, .garden-rain *, .garden-rain::after, .valley.irrigating::after, .juego-jardin .watering * { animation: none; transition: none; }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .garden-rain, .valley.irrigating::after { display: none !important; }
+}
+html.menos-movimiento :is(.garden-rain, .garden-birds), html.menos-movimiento .valley.irrigating::after { display: none !important; }
