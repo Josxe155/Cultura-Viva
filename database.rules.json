@@ -31,6 +31,10 @@
           "$other": { ".validate": false }
         },
         "jardin": {
+          "taller": {
+            ".validate": "newData.hasChildren()",
+            "$producto": { ".validate": "$producto.matches(/^(ramo|dulce|crema|esencia|jugo|fresco)$/) && newData.isNumber() && newData.val() > 0 && newData.val() % 1 === 0 && newData.val() * 3 <= newData.parent().parent().child('vendidas').val()" }
+          },
           "rutas": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 6" },
           "compost": { ".validate": "newData.val() === true" },
           "bomba": { ".validate": "newData.val() === true" },

@@ -38,8 +38,7 @@
   box-shadow: 0 9px 0 #215d4533;
 }
 .miel .finca h2,
-.miel .garden-head h2,
-.miel .flights h3 {
+.miel .garden-head h2 {
   font: 730 clamp(1.55rem, 3vw, 2.3rem) / 1.12 var(--display);
   letter-spacing: -0.04em;
   margin: 4px 0;
@@ -52,9 +51,7 @@
   margin-bottom: 20px;
 }
 .miel .garden-head small,
-.miel .finca small,
-.miel .flight-top small,
-.next-flight small {
+.miel .finca small {
   font:
     950 0.69rem Nunito,
     sans-serif;
@@ -62,16 +59,6 @@
 }
 .miel .garden-head {
   margin-bottom: 0;
-}
-.miel .garden-head p {
-  font-size: 0.9rem;
-}
-.miel .garden-head strong {
-  border-radius: 16px;
-  padding: 12px 18px;
-}
-.miel .garden-bar {
-  margin: 14px 0;
 }
 #aulaView.miel .garden-links {
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -87,14 +74,6 @@
 }
 #aulaView.miel .garden-links button:is(:hover, :focus-visible) {
   background: #246451 !important;
-}
-#aulaView.miel .garden-links button[aria-pressed="true"] {
-  color: #173d2a !important;
-  background: #daf796 !important;
-  border-radius: 15px;
-}
-#aulaView.miel .garden-links [data-go=".flights"]:not([aria-pressed="true"]) {
-  color: #ffdb7b !important;
 }
 .miel .campo.valley {
   background: #60b957 url("/assets/valle-miel.svg") center top/100% auto no-repeat;
@@ -149,34 +128,7 @@
   outline: 3px solid #fff;
   outline-offset: 2px;
 }
-.skybees {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 2;
-}
-.skybees i {
-  position: absolute;
-  top: calc(5% + var(--i) * 1.4%);
-  left: calc(8% + var(--i) * 14%);
-  font-style: normal;
-  font-size: clamp(15px, 2vw, 24px);
-  animation: nectar 4.5s ease-in-out infinite alternate;
-  animation-delay: calc(-1s * var(--i));
-}
-@keyframes nectar {
-  0% {
-    transform: translate(0, 0) rotate(-15deg);
-  }
-  42% {
-    transform: translate(17px, 16px) rotate(10deg);
-  }
-  100% {
-    transform: translate(-12px, 30px) rotate(-20deg);
-  }
-}
 .miel .tools-panel,
-.miel .flights,
 .miel .garden-market,
 .miel .seed-book {
   background: var(--card);
@@ -187,31 +139,6 @@
 .miel .tools-panel h3 {
   font-size: 1.1rem;
   margin: 14px 0 10px;
-}
-#aulaView.miel .next-flight {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  border: 1px solid #ecbc51;
-  padding: 12px 15px;
-  background: linear-gradient(115deg, #fff3b9, #ffdd83) !important;
-  color: #623716 !important;
-  font:
-    750 0.83rem/1.4 Nunito,
-    sans-serif;
-  border-radius: 18px;
-  width: 100%;
-}
-.next-flight span {
-  font-size: 1.65rem;
-}
-.next-flight span:last-child {
-  margin-left: auto;
-}
-.next-flight b {
-  display: block;
-  font-size: 1.05rem;
 }
 #aulaView.miel .basic {
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -244,15 +171,12 @@
   gap: 4px;
   line-height: 1.15;
 }
-.miel .shelf,
-.flight-buttons {
+.miel .shelf {
   display: flex;
   gap: 6px;
   flex-wrap: wrap;
 }
-.miel .shelf button,
-.flight-buttons button,
-.route-list button {
+.miel .shelf button {
   border-radius: 13px;
   padding: 9px 10px;
   flex: 1;
@@ -264,7 +188,7 @@
   color: var(--fern);
   min-height: 42px;
 }
-#aulaView.miel :is(.shelf, .route-list, .utensilios) button[aria-pressed="true"] {
+#aulaView.miel :is(.shelf, .utensilios) button[aria-pressed="true"] {
   background: #12664d !important;
   color: white !important;
   border-color: #65c892;
@@ -280,9 +204,7 @@
 .miel .garden-batch {
   margin: 12px 0;
 }
-.upgrades,
-.route-list,
-.flight-game {
+.upgrades {
   display: grid;
   gap: 12px;
 }
@@ -311,137 +233,11 @@
   border: 1px solid var(--stroke);
   padding: 14px 6px;
 }
-.flight-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.flight-top p,
-.flight-info p {
-  margin: 8px 0;
-}
-.flight-top strong,
-.miel .fuel {
-  display: inline-block;
-  background: #ffedb5;
-  color: #613d12;
-  padding: 9px 12px;
-  border-radius: 14px;
-  font-size: 0.92rem;
-}
-.route-list {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 14px 0;
-  gap: 7px;
-}
-.route-list button {
-  text-align: left;
-}
-.route-list small {
-  display: block;
-  margin-top: 4px;
-}
-.route-list button:disabled {
-  opacity: 0.7;
-}
-.flight-game:not(:empty) {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(16px, 4vw, 48px);
-  margin: 24px auto 0;
-  max-width: 900px;
-}
-.flight-game h3 {
-  font-size: 1.65rem;
-}
-.flight-note:not(:empty) {
-  text-align: center;
-  padding: 20px;
-  border-radius: 16px;
-  background: var(--pale);
-}
-.honey-grid {
-  display: grid;
-  grid-template-columns: repeat(var(--side), minmax(0, 1fr));
-  background: #235b46;
-  gap: 5px;
-  padding: 10px;
-  border-radius: 20px;
-  box-shadow: 0 5px #12382a;
-}
-#aulaView.miel .honey-grid button {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  min-width: 0;
-  min-height: 0;
-  line-height: 1;
-  padding: 0;
-  background: #96cf75 !important;
-  color: #654215 !important;
-  border: 0;
-  border-radius: 20%;
-  font-size: clamp(1rem, 5.5vw, 2rem);
-  box-shadow: inset 0 -4px #183b2924;
-}
-#aulaView.miel .honey-grid .neighbor {
-  background: #dcf5a6 !important;
-}
-#aulaView.miel .honey-grid .trail {
-  background: #ffd35c !important;
-}
-#aulaView.miel .honey-grid .hint {
-  background: #fff1ba !important;
-  outline: 4px solid #ffae22;
-  outline-offset: -4px;
-}
-.honey-grid button:hover {
-  transform: translateY(-2px);
-}
-.honey-grid button:focus-visible {
-  outline: 3px solid white;
-  outline-offset: -3px;
-}
 @media (max-width: 800px) {
   .miel .campo.cerrado {
     place-items: end center;
     padding: 37% 12px 16px;
     background-size: 100% auto;
-  }
-  .miel .forecast p {
-    flex-basis: 150px;
-  }
-  .miel .tools-panel {
-    display: flex;
-    flex-direction: column;
-  }
-  .miel .next-flight {
-    order: 3;
-    margin-top: 12px;
-  }
-  .miel .tools-panel h3 {
-    margin-top: 0;
-  }
-  .miel .flight-game:not(:empty) {
-    grid-template-columns: 1fr;
-    max-width: 450px;
-  }
-  .route-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .miel .garden-head {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .miel .garden-head strong {
-    padding: 7px 12px;
-    font-size: 0.87rem;
-  }
-  .miel .garden-bar {
-    gap: 6px;
-    margin: 10px 0;
   }
 }
 @media (max-width: 560px) {
@@ -453,114 +249,404 @@
     font-size: clamp(0.65rem, 2.85vw, 0.8rem);
     padding: 3px 0;
   }
-  .miel .honey-grid {
-    padding: 6px;
-    gap: 4px;
-  }
   .miel .upgrades {
     grid-template-columns: 1fr;
   }
   .miel .seed-book > div {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .miel .forecast {
-    gap: 8px;
-  }
-  .miel .forecast p {
-    font-size: 0.8rem;
-  }
-  .miel .garden-actions [data-screen] {
-    min-height: 36px;
-  }
   .miel .campo.valley {
     padding-bottom: 28px;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .skybees i {
-    animation: none;
-  }
+.miel .garden-head {
+  margin: 0 0 16px;
+  align-items: center;
 }
-.menos-movimiento .skybees i {
-  animation: none;
+.miel .wallet,
+.miel .wallet span,
+.miel .garden-actions,
+.seed-choice,
+.farm-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
-.honey-grid svg {
-  width: 79%;
-  height: 79%;
-  pointer-events: none;
+.miel .wallet span {
+  padding: 8px 13px;
+  background: #fff1be;
+  color: #65420b;
+  border: 1px solid #f5d883;
+  border-radius: 16px;
+  font-size: 0.92rem;
+  font-weight: 900;
 }
-.honey-grid [data-kind="Abeja"] svg {
-  width: 94%;
-  height: 94%;
-}
-.miel .next-flight svg,
-.miel .flight-note svg {
+.miel .wallet button,
+.miel [data-close],
+.miel [data-untrack] {
+  display: grid;
+  place-items: center;
+  background: var(--pale);
+  color: var(--fern);
+  border: 1px solid var(--stroke);
+  border-radius: 50%;
   width: 40px;
-  vertical-align: middle;
+  height: 40px;
+  font:
+    900 1.25rem/1 Nunito,
+    sans-serif;
 }
-.miel .skybees i svg {
-  width: 1.25em;
+.miel [data-screen] {
+  font-size: 1.6rem !important;
 }
-.noche #aulaView.miel .next-flight :is(small, b, span, div) {
-  color: #623716 !important;
+.miel .garden-links button:hover svg {
+  transform: translateY(-2px);
 }
-#aulaView.miel .flight-note {
-  scroll-margin-top: 100px;
+.miel .garden-links svg {
+  transition: transform 0.2s;
 }
-.miel .flight-note:empty {
+.miel .field-goal {
+  position: relative;
+  margin: 14px 0;
+  padding: 0 4px;
+}
+.miel .field-goal small,
+.miel .seed-choice small,
+.farm-heading small {
+  display: block;
+  font-size: 0.67rem;
+  font-weight: 900;
+  letter-spacing: 0.11em;
+}
+.field-goal p {
+  margin: 3px 0;
+  font-size: 0.87rem;
+}
+.field-goal progress {
+  display: block;
+  height: 9px;
+  margin-top: 6px;
+}
+.field-goal button {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.miel .forecast {
+  padding: 12px;
+  gap: 8px;
+  justify-content: space-between;
+  border-radius: 16px;
+}
+.miel .forecast strong {
+  font-size: 1rem;
+}
+.miel .forecast span {
+  font-size: 0.79rem;
+}
+.miel .forecast p {
+  flex-basis: 100%;
+}
+#aulaView.miel .forecast .btn {
+  width: auto;
+  min-height: 38px;
+  font-size: 0.8rem;
+  padding: 8px 12px;
+}
+.miel .garden-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.miel .garden-actions button {
+  border: 0;
+  background: #17694c;
+  color: white;
+  min-width: 0;
+}
+.miel .garden-actions button:not(:disabled):hover {
+  background: #124232;
+}
+.miel .seed-choice {
+  border-radius: 16px;
+  border: 1px solid var(--stroke);
+  background: var(--pale);
+  color: var(--fern);
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+}
+.seed-choice svg {
+  width: 42px;
+  height: 42px;
+}
+.seed-choice span:last-child {
+  margin-left: auto;
+  font-size: 0.84rem;
+  font-weight: 850;
+}
+.miel .garden-layout {
+  grid-template-columns: minmax(0, 1.65fr) minmax(342px, 1fr);
+}
+.miel .parcelas button.ingredient {
+  outline: 3px solid #7effeb;
+  outline-offset: -3px;
+}
+.miel .parcelas button.ingredient::before {
+  content: "◆";
+  position: absolute;
+  bottom: 3%;
+  left: 6%;
+  color: #7effeb;
+  z-index: 2;
+  text-shadow: 0 1px 3px #194b39;
+}
+.miel .garden-batch:empty {
   display: none;
 }
-@media (max-width: 640px) {
-  #aulaView.miel .garden-actions button {
+html:has(.farm-dialog[open]) {
+  overflow: hidden;
+}
+.miel .farm-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(790px, 94vw);
+  max-width: none;
+  max-height: min(86dvh, 820px);
+  border: 1px solid var(--stroke);
+  border-radius: 28px;
+  background: var(--card);
+  color: var(--fern);
+  box-shadow: 0 25px 100px #031e1d66;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.miel .farm-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.farm-dialog::backdrop {
+  background: #061f24a8;
+  backdrop-filter: blur(5px);
+}
+.farm-heading {
+  padding: 18px 24px;
+  justify-content: space-between;
+  background: var(--pale);
+  border-bottom: 1px solid var(--stroke);
+  flex: none;
+}
+.farm-heading h2 {
+  margin: 0;
+  font: 730 1.7rem/1.18 var(--display);
+}
+.farm-heading [data-close] {
+  font-size: 1.7rem;
+  background: var(--card);
+}
+.farm-scroll {
+  padding: 20px 24px 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.farm-scroll p {
+  font-size: 0.94rem;
+}
+.farm-scroll > section > :first-child {
+  margin-top: 0;
+}
+.farm-dialog:has(.delivery:not([hidden]), .guide:not([hidden]), .pack:not([hidden])) {
+  width: min(590px, 94vw);
+}
+.miel .farm-dialog :is(.garden-market, .seed-book, .delivery) {
+  margin: 0;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.miel .farm-dialog .delivery {
+  grid-template-columns: 90px 1fr;
+}
+.miel .delivery button {
+  grid-column: 1/-1;
+}
+.miel .delivery h3 {
+  margin: 6px 0;
+}
+.miel .farm-dialog .shelf {
+  margin-bottom: 14px;
+}
+.miel .farm-dialog .garden-market select {
+  background: var(--pale);
+  color: var(--fern);
+  border: 1px solid var(--stroke);
+}
+.miel .farm-notice:not(:empty) {
+  flex: none;
+  padding: 12px 20px;
+  text-align: center;
+  font-weight: 850;
+  background: var(--pale);
+  border-top: 1px solid var(--stroke);
+}
+#aulaView.miel .pack .seeds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(115px, 100%), 1fr));
+  gap: 8px;
+  overflow: visible;
+  max-height: none;
+}
+#aulaView.miel .pack .seeds button {
+  border: 1px solid var(--stroke);
+  color: var(--fern);
+  background: var(--pale);
+  padding: 12px;
+  border-radius: 16px;
+  display: grid;
+  justify-items: center;
+  font-weight: 850;
+}
+.miel .pack .seeds svg {
+  width: 62px;
+  height: 62px;
+}
+.miel .recipes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.miel .recipes article {
+  padding: 14px;
+  display: grid;
+  grid-template-columns: 66px 1fr;
+  gap: 8px;
+  align-items: center;
+  background: var(--pale);
+  border: 1px solid var(--stroke);
+  border-radius: 20px;
+}
+.recipes article > svg {
+  width: 66px;
+}
+.recipes small {
+  display: block;
+  font-weight: 700;
+}
+.recipes .ingredients,
+.recipes button {
+  grid-column: 1/-1;
+}
+.recipes .ingredients {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ingredients span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  background: var(--card);
+  border-radius: 15px;
+  font-size: 0.78rem;
+}
+.ingredients .enough {
+  box-shadow: inset 0 0 0 2px #4ab878;
+}
+.ingredients svg {
+  width: 25px;
+  height: 25px;
+}
+.miel .seed-book .undiscovered svg {
+  filter: grayscale(1);
+  opacity: 0.48;
+}
+@media (max-width: 860px) {
+  .miel .garden-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .miel .garden-head {
+    margin: 0 0 8px;
+  }
+  .miel .garden-batch {
+    margin: 8px 0;
+  }
+  .miel .tools-panel .utensilios {
+    margin-block: 8px;
+  }
+  .miel .tools-panel .forecast {
+    order: 2;
+    margin-top: 12px;
+  }
+  .miel .tools-panel .field-goal {
+    order: 3;
+    margin-bottom: 0;
+  }
+  .miel .tools-panel [role="status"] {
+    margin: 8px 0;
+  }
+}
+@media (max-width: 620px) {
+  .miel .recipes {
+    grid-template-columns: 1fr;
+  }
+  .miel .wallet {
+    width: 100%;
+    gap: 5px;
+  }
+  .miel .wallet span {
+    flex: 1;
+    justify-content: center;
+    font-size: 0.77rem;
+    padding: 8px 2px;
+  }
+  .miel .wallet button {
+    width: 36px;
+    height: 36px;
+  }
+  .miel .farm-dialog[open] {
+    inset: auto 0 0;
+    width: 100%;
+    border-radius: 24px 24px 0 0;
+    max-height: 90dvh;
+  }
+  .farm-heading {
+    padding: 12px 16px;
+  }
+  .farm-scroll {
+    padding: 15px 14px max(22px, env(safe-area-inset-bottom));
+  }
+  .miel .farm-dialog .delivery {
+    grid-template-columns: 60px 1fr;
+  }
+  .miel .garden-actions button {
+    padding: 8px 4px;
     font-size: 0.8rem;
   }
-  #aulaView.miel:is(:fullscreen, .garden-wide) .garden-bar {
-    position: static;
+  #aulaView.miel .garden-links button {
+    flex-direction: column;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.menos-movimiento) .honey-grid [data-kind="Abeja"] svg {
-    animation: miel-pop 0.26s ease-out;
+  html:not(.menos-movimiento) .farm-dialog[open] {
+    animation: openFarm 0.22s ease-out;
   }
-  html:not(.menos-movimiento) .miel .flight-note:not(:empty) {
-    animation: miel-pop 0.45s ease-out;
+  html:not(.menos-movimiento) .farm-dialog::backdrop {
+    animation: fadeFarm 0.18s ease-out;
   }
 }
-@keyframes miel-pop {
+@keyframes openFarm {
   from {
-    transform: scale(0.78) rotate(-5deg);
-  }
-  70% {
-    transform: scale(1.06);
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
   }
 }
-.miel .flight-demo {
-  margin-top: 18px;
-  padding: 14px;
-  border: 1px solid var(--stroke);
-  background: var(--card);
-  border-radius: 20px;
-}
-.miel .flight-demo summary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  list-style: none;
-  font-weight: 900;
-  cursor: pointer;
-}
-.miel .flight-demo summary svg {
-  width: 38px;
-  flex: none;
-}
-.miel .flight-demo summary::after {
-  content: "+";
-  font-size: 1.45rem;
-}
-.miel .flight-demo[open] summary::after {
-  content: "−";
-}
-.miel .flight-demo p {
-  text-align: center;
+@keyframes fadeFarm {
+  from {
+    opacity: 0;
+  }
 }
