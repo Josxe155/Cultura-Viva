@@ -1,39 +1,59 @@
-// Una sola pista por jardín, aunque se redibujen las parcelas.
-let current;
+import { horaServidor } from "./viva-db.js";
 
-export function ambiente(panel, sky) {
+// Una mezcla por jardín. El cielo del juego y la luz de Guayaquil son independientes.
+const localTime = new Intl.DateTimeFormat("es-EC", {
+  timeZone: "America/Guayaquil", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+
+let current;
+export function ambiente(panel, sky, fountain) {
   if (!panel.isConnected) return;
-  const file = sky === 1 ? "suave" : sky === 2 ? "fuerte" : null;
-  if (current?.panel === panel && current.file === file) return;
+  if (current?.panel === panel) {
+    current.update(sky, fountain);
+    return;
+  }
   current?.dispose();
-  if (!file || !window.Howl) return;
 
   const html = document.documentElement;
-  let rain;
-  let hidden = false;
+  const tracks = new Map();
   const events = new AbortController();
   const options = { signal: events.signal };
+  let hidden = false;
+
   function sync() {
     if (events.signal.aborted) return;
     if (!panel.isConnected) return dispose();
-    const volume = Number(html.dataset.volumen ?? 100) / 100 * (sky === 1 ? 0.38 : 0.72);
+    const time = localTime.format(horaServidor());
+    const hour = Number(time.split(":")[0]);
+    const light = hour < 6 || hour >= 19 ? "noche" : hour === 6 ? "amanecer" : hour === 18 ? "atardecer" : "dia";
+    panel.querySelector(".valley").dataset.light = light;
+    panel.querySelector(".garden-time").textContent = time + " · Guayaquil";
+    const rain = sky === 1 ? "suave" : sky === 2 ? "fuerte" : null;
+    const desired = rain
+      ? [[`/assets/lluvia/${rain}.mp3`, sky === 1 ? .38 : .72]]
+      : [[`/assets/huerto-audio/${light === "noche" ? "noche" : "aves"}.mp3`, light === "noche" ? .27 : .33]];
+    if (!rain && fountain) desired.push(["/assets/huerto-audio/fuente.mp3", .23]);
+    for (const [file, audio] of tracks) {
+      if (desired.some(([src]) => src === file)) continue;
+      tracks.delete(file);
+      audio.unload();
+    }
+    const volume = Number(html.dataset.volumen ?? 100) / 100;
     if (hidden || document.hidden || html.classList.contains("sin-jardin") || !volume) {
-      rain?.pause();
+      for (const audio of tracks.values()) audio.pause();
       return;
     }
-    if (!rain) {
-      rain = new window.Howl({
-        src: ["/assets/lluvia/" + file + ".mp3"],
-        loop: true,
-        volume,
-        onload: sync,
-        onplayerror() {
-          rain?.once("unlock", sync);
-        },
-      });
+    if (!window.Howl) return;
+    for (const [file, level] of desired) {
+      if (!tracks.has(file)) {
+        const audio = new window.Howl({ src: [file], loop: true, volume: volume * level, onload: sync,
+          onplayerror: () => audio.once("unlock", sync) });
+        tracks.set(file, audio);
+      }
+      const audio = tracks.get(file);
+      audio.volume(volume * level);
+      if (audio.state() === "loaded" && !audio.playing()) audio.play();
     }
-    rain.volume(volume);
-    if (rain.state() === "loaded" && !rain.playing()) rain.play();
   }
 
   const observer = new MutationObserver(sync);
@@ -42,12 +62,22 @@ export function ambiente(panel, sky) {
   document.addEventListener("visibilitychange", sync, options);
   window.addEventListener("pagehide", () => { hidden = true; sync(); }, options);
   window.addEventListener("pageshow", () => { hidden = false; sync(); }, options);
+  const clock = setInterval(sync, 15000);
+
   function dispose() {
     events.abort();
     observer.disconnect();
-    rain?.unload();
+    clearInterval(clock);
+    for (const audio of tracks.values()) audio.unload();
     current = null;
   }
-  current = { panel, file, dispose };
+  current = {
+    panel, dispose,
+    update(weather, hasFountain) {
+      sky = weather;
+      fountain = hasFountain;
+      sync();
+    },
+  };
   sync();
 }

@@ -17,6 +17,7 @@ import {
 import { db, signInWithGoogle, authErrorMessage } from "/js/firebase-client.js?v=menu-editor1";
 import {
   doc,
+  getDoc,
   getDocFromServer,
   setDoc,
   updateDoc,
@@ -401,11 +402,23 @@ export function profileSession(user, active, logout, admin) {
         <p class="profile-role"><strong></strong><span></span></p>
       </div>
       <div class="profile-body">
+        <section class="profile-received" aria-label="Reacciones del ranking" hidden>
+          <h3>Reacciones recibidas</h3>
+          <div><span>👍 Me gusta <strong></strong></span><span>👎 No me gusta <strong></strong></span></div>
+        </section>
         <div class="profile-study"></div>
 
       </div>`;
     const identity = dialog.querySelector(".cv-identity");
     editCover(dialog, user.uid);
+    const received = dialog.querySelector(".profile-received");
+    void getDoc(doc(db, "rankingViva", user.uid, "social", "total")).then(snapshot => {
+      const { likes = 0, dislikes = 0 } = snapshot.data() || {};
+      const [positive, negative] = received.querySelectorAll("strong");
+      positive.textContent = likes;
+      negative.textContent = dislikes;
+      received.hidden = false;
+    }).catch(() => {});
     identity.prepend(avatar(user));
     identity.querySelector("h2").textContent = user.displayName || "Mi cuenta";
     identity.querySelector(".cv-email").textContent = user.email || "";

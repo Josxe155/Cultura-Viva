@@ -159,9 +159,11 @@ La web muestra los compromisos de los últimos siete días. El borrado en Firest
 
 ### Recursos de Jardín Virtual
 
-Los iconos del menú y las herramientas proceden de Lucide 0.468.0. Howler Core 2.2.4 reproduce los ambientes de lluvia. Sus licencias están en [public/vendor/jardin](public/vendor/jardin).
+Los iconos del menú y las herramientas proceden de Lucide 0.468.0. Howler Core 2.2.4 reproduce los ambientes del jardín. Sus licencias están en [public/vendor/jardin](public/vendor/jardin).
 
 Las grabaciones de lluvia se recortaron, se convirtieron a MP3 y se enlazaron los extremos para reproducirlas en bucle.
 
 - [Lluvia suave](public/assets/lluvia/suave.mp3) · Adaptación de [Garden rainfall](https://commons.wikimedia.org/wiki/File:Garden_rainfall.ogg) de Lionel Allorge, Lune Rouge. Tanto la grabación como la adaptación se distribuyen bajo la [Licencia Arte Libre](https://artlibre.org/licence/lal/en/).
 - [Lluvia fuerte](public/assets/lluvia/fuerte.mp3) · [Rain](https://commons.wikimedia.org/wiki/File:Rain.ogg) de ジダネ, dominio público.
+
+Los ambientes de aves, fuente y noche y los efectos de tierra, siembra, riego y cosecha se generaron para el jardín y se sirven desde [public/assets/huerto-audio](public/assets/huerto-audio). La luz sigue la hora de Guayaquil. El avance de día del juego controla el clima de las parcelas.

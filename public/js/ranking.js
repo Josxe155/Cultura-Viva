@@ -147,7 +147,7 @@ async function profile(panel, user, uid, data) {
       <h2 id="rank-name"></h2>
       ${titleBadge(rank)}
       <div class="rank-stats">
-        <div><b>🔥 ${streak}</b>${streak === 1 ? "día de racha" : "días de racha"}</div>
+        <div><b>🔥 ${streak}</b>${streak === 1 ? "DÍA de racha" : "DÍAS de racha"}</div>
         <div><b>${moneda} ${data.total}</b>Puntos ganados</div>
       </div>
     </section>

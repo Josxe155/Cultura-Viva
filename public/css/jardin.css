@@ -667,3 +667,68 @@ html:has(.farm-dialog[open]) {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+.juego-jardin .garden-time {
+  display: block;
+  color: inherit;
+  opacity: .85;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+.juego-jardin .valley .garden-light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  --garden-light: transparent;
+  box-shadow: inset 0 180px 130px -45px var(--garden-light);
+  transition: box-shadow .8s ease;
+}
+.juego-jardin .valley[data-light="amanecer"] .garden-light { --garden-light: #ffd69359; }
+.juego-jardin .valley[data-light="atardecer"] .garden-light { --garden-light: #ff80528f; }
+.juego-jardin .valley[data-light="noche"] .garden-light {
+  --garden-light: #101c4de6;
+  background:
+    radial-gradient(circle at 74% 12%, #fff2bc 0 13px, transparent 14px),
+    radial-gradient(circle at 17% 15%, #fff4d0 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 51% 8%, #fff4d0 0 1.5px, transparent 2.5px),
+    linear-gradient(#101945ce, #22376952 60%, transparent);
+  box-shadow: none;
+}
+.juego-jardin .valley:not([data-light="noche"]) .fireflies,
+.juego-jardin .valley[data-light="noche"] .butterfly { visibility: hidden; }
+.juego-jardin .parcelas button .watering {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  animation: garden-pour .9s ease-out both;
+}
+.juego-jardin .watering svg.watering-can {
+  position: absolute;
+  width: 53%;
+  height: auto;
+  top: 3%;
+  right: 1%;
+  transform: rotate(-28deg);
+  animation: none;
+}
+.juego-jardin .watering .watering-drops {
+  position: absolute;
+  width: 32%;
+  height: 47%;
+  top: 36%;
+  left: 27%;
+  background: radial-gradient(ellipse, #dffaff 20%, #6ccff1 44%, transparent 53%) 0 0 / 9px 13px;
+  transform: skewX(-17deg);
+  animation: garden-droplets .23s linear infinite;
+}
+@keyframes garden-pour {
+  0%, 100% { opacity: 0; }
+  16%, 83% { opacity: 1; }
+}
+@keyframes garden-droplets { to { background-position-y: 13px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .juego-jardin .valley .garden-light, .juego-jardin .watering * { animation: none; transition: none; }
+}

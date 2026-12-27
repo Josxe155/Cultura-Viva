@@ -198,7 +198,8 @@ export async function renderAula(root, user, active, registeredCourse) {
   }
   function render(focus = false) {
     if (!active()) return;
-    root.innerHTML = `<div class="aula-summary">
+    const frame = document.createElement("template");
+    frame.innerHTML = `<div class="aula-summary">
       <div>${titleBadge(state.titulo)}<small>Título activo</small></div>
       <div>${moneda}<strong>${state.saldo}</strong><small>Puntos Viva</small></div>
       <div><svg class="metric" viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="26" rx="6" fill="#168c83"/><rect x="10" y="2" width="12" height="6" rx="3" fill="#82e6cc"/><path d="m10 17 4 4 8-9" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><strong>${progress()}</strong><small>${user ? "Ejercicios acreditados" : "Ejercicios practicados"}</small></div>
@@ -225,6 +226,20 @@ export async function renderAula(root, user, active, registeredCourse) {
       }
     </div>
     ${controls()}<p id="aulaPause" role="status"></p><p id="aulaNotice" role="status"></p><div id="aulaView"></div>`;
+    const summary = root.querySelector(".aula-summary");
+    const incoming = frame.content.firstElementChild;
+    if (summary) {
+      const badge = summary.querySelector(".aula-badge");
+      const updated = incoming.querySelector(".aula-badge");
+      if (badge.dataset.rank !== updated.dataset.rank) badge.replaceWith(updated);
+      const metrics = incoming.querySelectorAll("strong");
+      summary.querySelectorAll("strong").forEach((value, i) => {
+        if (value.textContent !== metrics[i].textContent) value.textContent = metrics[i].textContent;
+      });
+      incoming.remove();
+      while (summary.nextSibling) summary.nextSibling.remove();
+      root.append(frame.content);
+    } else root.replaceChildren(frame.content);
     byId("aulaNotice").textContent = message;
     const panel = byId("aulaView");
     if (view === "materias") {
@@ -325,7 +340,8 @@ export async function renderAula(root, user, active, registeredCourse) {
       ["Títulos legendarios", 10, 15],
       ["Título supremo", 15, 16],
     ];
-    panel.innerHTML = `<h2 tabindex="-1">Colección de títulos</h2>
+    const template = document.createElement("template");
+    template.innerHTML = `<h2 tabindex="-1">Colección de títulos</h2>
       <p>Desbloquea los títulos en orden y elige cuál llevar.</p>
       ${groups
         .map(
@@ -355,6 +371,18 @@ export async function renderAula(root, user, active, registeredCourse) {
           .join("")}</div>`,
         )
         .join("")}`;
+    if (!panel.querySelector(".aula-titles")) {
+      panel.replaceChildren(template.content);
+      return;
+    }
+    for (const updated of template.content.querySelectorAll("[data-title]")) {
+      const button = panel.querySelector(`[data-title="${updated.dataset.title}"]`);
+      button.disabled = updated.disabled;
+      button.textContent = updated.textContent;
+      const item = button.parentElement;
+      item.classList.toggle("equipped", updated.parentElement.classList.contains("equipped"));
+      item.querySelector("p").textContent = updated.parentElement.querySelector("p").textContent;
+    }
   }
 
   function updatePause() {
@@ -598,7 +626,11 @@ export async function renderAula(root, user, active, registeredCourse) {
     if (!button || button.disabled) return;
     const data = button.dataset;
     message = "";
-    if ("view" in data) { view = data.view; section(view); }
+    if ("view" in data) {
+      if (view === data.view) return;
+      view = data.view;
+      section(view);
+    }
     else if ("step" in data) number += Number(data.step);
     else if ("subject" in data) {
       selected = subjectsForCourse(course.id).find(([id]) => id === data.subject);

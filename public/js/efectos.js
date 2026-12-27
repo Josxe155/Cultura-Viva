@@ -7,14 +7,12 @@ export function iniciarAudio() {
   } catch {}
 }
 const clips = {
-  tap: [[520,680,.055]],
   sun: [[600,910,.1],[880,1220,.12]],
   storm: [[146,52,.32],[90,38,.4]],
   cover: [[330,440,.09],[440,660,.12],[660,880,.16]],
   expand: [[200,320,.12],[320,480,.15]],
   plant: [[320,450,.09],[410,560,.12]],
   harvest: [[520,780,.11],[660,990,.1],[780,1170,.13]],
-  fuente: [[900,520,.1],[620,960,.12]],
   feliz: [
     [420, 620, 0.12],
     [500, 720, 0.12],
@@ -58,8 +56,12 @@ const clips = {
   ],
   quitar: [[310, 160, 0.12]],
 };
+const gardenClips = { agua: "riego", surco: "tierra", plant: "siembra", cosecha: "cosecha", quitar: "tierra" };
+const effects = new Map();
+
 export function sonar(tipo, grupo = "jardin") {
   if (
+    tipo === "tap" ||
     !audio ||
     audio.state !== "running" ||
     document.hidden ||
@@ -68,6 +70,15 @@ export function sonar(tipo, grupo = "jardin") {
     return;
   const volume = Number(document.documentElement.dataset.volumen ?? 100) / 100;
   if (!volume) return;
+  const file = grupo === "jardin" && gardenClips[tipo];
+  if (file) {
+    if (!effects.has(file)) effects.set(file, new Audio(`/assets/huerto-audio/${file}.mp3`));
+    const clip = effects.get(file);
+    clip.volume = .55 * volume;
+    clip.currentTime = 0;
+    void clip.play().catch(() => {});
+    return;
+  }
   let at = audio.currentTime;
   for (const [from, to, duration] of clips[tipo] || clips.brote) {
     const voice = audio.createOscillator(),

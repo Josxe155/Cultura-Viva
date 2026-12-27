@@ -253,6 +253,8 @@ async function request(method, path, auth, body, expected) {
   await request("GET",cover,null,null,403);
   await request("DELETE",cover,token("other"),null,403);
   await request("DELETE",rank,user,null,200);
+  await request("GET",rank+"/social/total",user,null,200);
+  await request("GET",rank+"/social/total",token("other"),null,403);
   await request("GET",cover,token("other"),null,403);
   await request("GET",cover,user,null,200);
   await request("DELETE",cover,user,null,200);

@@ -193,10 +193,11 @@ export async function garden(panel, state, user, buy) {
   try {
     cells = (await leer(user, "jardin")) || {};
   } catch {
-    panel.querySelector("[role=status]").textContent =
-      "No se pudo leer tu jardín. Vuelve a abrir la pestaña para reintentar.";
+    const status = panel.querySelector("[role=status]");
+    if (status) status.textContent = "No se pudo leer tu jardín. Vuelve a abrir la pestaña para reintentar.";
     return;
   }
+  if (!panel.isConnected) return;
   let tool = owns.includes("azada") ? "auto" : "";
   let chosen = "brote";
   let target = null;
@@ -336,7 +337,7 @@ export async function garden(panel, state, user, buy) {
       `<button data-tool="${k}" aria-pressed="${tool === k}"><span aria-hidden="true">${list.includes(k) ? art(k === "brote" ? "flor" : seeds.includes(k) ? k.slice(0, -1) : k) : symbols[k]}</span>${k === "auto" ? "Multiuso" : tools[k] || nombres[k]}</button>`;
     const filter = panel.querySelector(".garden-market select")?.value || "todo";
     const preview = document.createElement("template");
-    preview.innerHTML = `<div class="garden-head"><div><small>JARDÍN VIRTUAL · DÍA ${day + 1}</small><h2 tabindex="-1">${level}</h2></div>
+    preview.innerHTML = `<div class="garden-head"><div><small>JARDÍN VIRTUAL · DÍA ${day + 1}</small><time class="garden-time"></time><h2 tabindex="-1">${level}</h2></div>
       <div class="wallet"><span>🧺 ${stock} en cesta</span><span>🪙 ${balance(cells)} fichas</span>
       <button data-go=".guide" aria-label="Cómo jugar">?</button>
       <button data-screen aria-pressed="${wasFull}" aria-label="Pantalla completa">⛶</button></div></div>
@@ -349,11 +350,11 @@ export async function garden(panel, state, user, buy) {
     </nav>
     <div class="garden-layout">
 <div class="campo valley ${effect}">
-<div class="meadow" aria-hidden="true"></div>
+<div class="meadow" aria-hidden="true"></div><div class="garden-light" aria-hidden="true"></div>
       <div class="brisa" aria-hidden="true"><svg viewBox="-94 -94 188 188">${[0, 90, 180, 270].map((angle) => `<g transform="rotate(${angle})"><path fill="#fff8df" stroke="#8c5334" stroke-width="4" d="M0 0V-87h24l-6 56H0"/><path stroke="#cc9057" stroke-width="3" d="M0-70h22M0-51h20"/></g>`).join("")}<circle r="12" fill="#e7a753" stroke="#78472c" stroke-width="5"/></svg></div>
       ${total >= 2 ? '<div class="butterfly" aria-hidden="true"><i></i></div>' : ""}
       ${total >= 10 ? '<div class="fireflies" aria-hidden="true"></div>' : ""}
-      <div class="parcelas" data-fields="${space}">${Array.from({ length: 12 + size * 4 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""} ${i === changed ? "bloom" : ""}" aria-label="Parcela ${i + 1}, ${nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}${ready.includes(cells[i]) ? '<span aria-hidden="true">✦</span>' : ""}</button>`).join("")}</div></div>
+      <div class="parcelas" data-fields="${space}">${Array.from({ length: 12 + size * 4 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""} ${i === changed ? "bloom" : ""}" aria-label="Parcela ${i + 1}, ${cells[i] === "fuente" ? "Fuente · Regar todo" : nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}${ready.includes(cells[i]) ? '<span aria-hidden="true">✦</span>' : ""}</button>`).join("")}</div></div>
     <div class="tools-panel">
       <div class="forecast sky-${sky}"><div><strong>${forecast[sky]}</strong><span>Mañana · ${forecast[tomorrow]}</span></div>
         <button class="btn" data-day>Avanzar día →</button>
@@ -488,7 +489,15 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
     }
     const valley = panel.querySelector(".valley");
     valley.dataset.sky = sky;
-    ambiente(panel, sky);
+    if (effect === "water" && changed >= 0) {
+      valley.querySelector(`[data-cell="${changed}"]`).insertAdjacentHTML(
+        "beforeend",
+        '<span class="watering" aria-hidden="true"><svg class="watering-can" viewBox="0 0 64 46"><path d="M39 15c0-12 18-15 19-2 1 8-5 14-15 15" fill="none" stroke="#e4fbea" stroke-width="5"/><path d="M24 22 8 7 3 10l18 23" fill="#51cbb1" stroke="#154c47" stroke-width="3"/><path d="M23 13h21l5 24q0 5-6 5H25q-6 0-6-5Z" fill="#75e3b9" stroke="#154c47" stroke-width="3"/><path d="M21 18h25" stroke="#d6ffe9" stroke-width="3"/></svg><span class="watering-drops"></span></span>',
+      );
+      const watering = valley.querySelector(".watering");
+      setTimeout(() => watering.remove(), 950);
+    }
+    ambiente(panel, sky, fountain);
     const modal = panel.querySelector(".farm-dialog");
     const closeButton = modal.querySelector("[data-close]");
     function closeMenu() {
@@ -590,7 +599,6 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
     panel.querySelectorAll("[data-shelf]").forEach(
       (b) =>
         (b.onclick = () => {
-          sound("tap");
           shelf(b.dataset.shelf);
         }),
     );
@@ -606,7 +614,6 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       const item = cells[tile.dataset.cell];
       tile.classList.toggle("ingredient", plan?.selected.includes(Number(tile.dataset.cell)) || false);
       tile.classList.toggle("at-risk", danger && wet(item));
-      if (item === "fuente") tile.setAttribute("aria-label", "Fuente · Regar todo");
     }
     panel.scrollTop = position;
     const screen = panel.querySelector("[data-screen]");
@@ -628,7 +635,6 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       }
     };
     screen.onclick = async () => {
-      sound("tap");
       if (document.fullscreenElement === panel) await document.exitFullscreen();
       else if (panel.classList.contains("garden-wide")) panel.classList.remove("garden-wide");
       else {
@@ -704,7 +710,6 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
     panel.querySelectorAll("[data-tool]").forEach(
       (b) =>
         (b.onclick = () => {
-          sound("tap");
           tool = b.dataset.tool;
           if (seeds.includes(tool)) {
             chosen = tool;
@@ -739,17 +744,8 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         if (!panel.isConnected) return;
         if (result.committed && crafted === target) target = null;
         if (result.committed && fx !== "storm" && !(fx === "rain" && cells.dia !== day && cells.dia != null))
-          sonar(
-            ["cover", "storm", "sun", "expand", "plant", "harvest"].includes(fx)
-              ? fx
-              : fx === "sold"
-                ? "vender"
-                : fx === "rain"
-                  ? "agua"
-                  : fx === "picked"
-                    ? "cosecha"
-                    : tool,
-          );
+          sonar({ rain: "agua", water: "agua", dig: "surco", picked: "cosecha",
+            harvest: "cosecha", sold: "vender", clear: "quitar" }[fx] || fx);
         const unlocks = milestones.filter(([n]) => n > oldTotal && n <= cells.cesta);
         const news = unlocks.length
           ? "¡Ya puedes " + unlocks.map(([, name]) => name).join(", ") + "!"
@@ -812,7 +808,6 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       };
     }
     const market = panel.querySelector(".garden-market select");
-    market.addEventListener("change", () => sound("tap"));
     market.value = filter;
     market.onchange = () => {
       for (const b of panel.querySelectorAll("[data-buy]")) {
@@ -836,7 +831,6 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
     for (const b of panel.querySelectorAll("[data-go]")) {
       b.setAttribute("aria-haspopup", "dialog");
       b.onclick = () => {
-        sound("tap");
         const metric = { ".delivery": "pedidos", ".seed-book": "album", ".garden-market": "tienda" }[
           b.dataset.go
         ];
@@ -988,7 +982,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
               return map;
             },
             Number(i),
-            harvest ? "picked" : action === "agua" ? "rain" : action === "surco" ? "plant" : "tap",
+            harvest ? "picked" : action === "agua" ? "water" : action === "surco" ? "dig" : next ? "plant" : "clear",
           );
         }),
     );

@@ -1523,12 +1523,13 @@ dialog.rank-card {
 #aulaView .rank-card button[data-vote]:disabled {
   cursor: default;
 }
-#aulaView .rank-card button[data-vote][aria-pressed="true"] {
-  background: #087655 !important;
-  color: white !important;
+.rank-reactions [aria-pressed="true"] svg {
+  fill: var(--accent);
+  stroke: var(--accent);
+  animation: cv-reaction-set 220ms ease-out;
 }
-#aulaView .rank-card button[data-vote="-1"][aria-pressed="true"] {
-  background: #a53d48 !important;
+@keyframes cv-reaction-set {
+  50% { scale: 1.18; }
 }
 .rank-reactions svg {
   width: 19px;
@@ -1665,3 +1666,15 @@ dialog.cover-view {padding:0;width:min(1080px,90vw,210dvh);background:#0f332b}
 @keyframes cv-backdrop-in {
   from { opacity: .6; }
 }
+
+.profile-received:not([hidden]) {
+  background: var(--raised, #edf7ef);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  margin-bottom: 14px;
+  padding: 13px;
+  animation: cv-section-in 220ms ease-out;
+}
+.profile-received h3 { margin: 0 0 9px; font-size: .96rem; }
+.profile-received div { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px 20px; }
+.profile-received strong { margin-inline-start: 5px; }

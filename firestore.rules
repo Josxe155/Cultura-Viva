@@ -391,7 +391,7 @@ service cloud.firestore {
         allow create, update: if isOwner(voter) && voter != uid && participant() && validVote();
       }
       match /social/total {
-        allow get: if participant();
+        allow get: if participant() || (isOwner(uid) && googleVerified());
         allow create, update: if participant() && request.auth.uid != uid && validVote();
       }
     }

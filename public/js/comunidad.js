@@ -114,7 +114,7 @@ export async function resumen(box, user, course, p, catalog) {
   const week = p.semana === start ? p.semanal : 0;
   const days = new Set((p.historial || []).map((a) => a.dia));
   box.innerHTML = `${titleBadge(p.titulo || 0)}<div class="profile-stats"><span><strong>${done} / ${bank.length}</strong> Ejercicios</span><span><strong>${moneda} ${p.saldo || 0}</strong> Puntos Viva</span></div>
- <section class="racha"><h3>🔥 ${r.actual} días de racha</h3><p>Mejor racha · ${r.mejor} días</p>
+ <section class="racha"><h3>🔥 ${r.actual} ${r.actual === 1 ? "DÍA" : "DÍAS"} de racha</h3><p>Mejor racha · ${r.mejor} días</p>
  <div class="dias">${[..."LMXJVSD"].map((s, i) => `<b class="${days.has(start + i) ? "hecho" : ""}">${s}</b>`).join("")}</div>
  <p>Completa una actividad al día. Tienes ${r.quedan} recuperaciones para cubrir un día perdido.</p>
  ${r.recuperar ? '<button class="btn">Recuperar ayer</button>' : ""}</section>
