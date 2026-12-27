@@ -177,6 +177,28 @@ async function request(method, path, auth, body, expected) {
     respuesta: "",
   };
   await save(p);
+  const lifePath = "/progresoAula/vidas";
+  const lifeUser = token("vidas");
+  const cleared = {fields:{...fields({...p,vidas:3}),pausaDesde:{nullValue:null}}};
+  for (const vidas of [0,1,2]) {
+    for (const hours of [11,12]) {
+      const timestampValue = new Date(Date.now()-hours*3600000).toISOString();
+      await request("PATCH",lifePath,"owner",{fields:{...fields({...p,vidas}),pausaDesde:{timestampValue}}},200);
+      await request("PATCH",lifePath,lifeUser,{fields:fields({...p,vidas:3,saldo:99})},403);
+      await request("PATCH",lifePath,lifeUser,cleared,hours===12?200:403);
+    }
+  }
+  await request("PATCH",lifePath,"owner",{fields:{...fields({...p,vidas:1}),pausaDesde:{nullValue:null}}},200);
+  await request("PATCH",lifePath,lifeUser,cleared,200);
+  for (const vidas of [2,1,0]) {
+    const wrong={...p,vidas,ejercicio:subjects[0][4][0][0],respuesta:"-999"};
+    await request("PATCH",lifePath,lifeUser,{fields:fields(wrong)},403);
+    await request("POST",":commit",lifeUser,{writes:[{
+      update:{name:database+"/documents"+lifePath,fields:fields(wrong)},
+      updateTransforms:[{fieldPath:"pausaDesde",setToServerValue:"REQUEST_TIME"}],
+    }]},200);
+    await request("PATCH",lifePath,lifeUser,cleared,403);
+  }
   for (const [id, , answer] of subjects.flatMap((x) => x[4]).slice(0, 5)) {
     p = actividad(p, id, answer);
     await save(p);

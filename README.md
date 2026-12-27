@@ -48,14 +48,13 @@ El [calendario escolar](public/js/cursos-escolares.mjs) usa la hora de Ecuador c
 
 ### 🏅 Progreso en el Aula
 
-Cada acierto se acredita una vez por cuenta. Los errores consumen vidas y, al perder la tercera, comienza una pausa de 12 horas que Firestore comprueba con la hora del servidor. El navegador recuerda los ejercicios mostrados y el catálogo incluye respuestas para ofrecer retroalimentación inmediata.
+Cada acierto se acredita una vez por cuenta. Tras 12 horas desde el último error recuperas las tres vidas, incluso si aún te quedaban una o dos. Solo se pausa la práctica al llegar a cero. Firestore comprueba el plazo con la hora del servidor. El navegador recuerda los ejercicios mostrados y el catálogo incluye respuestas para ofrecer retroalimentación inmediata.
 
 ### 🌳 Jardín, rachas y ranking
 
 Ganas cinco Puntos Viva al resolver un ejercicio nuevo. El primer acierto de cada día, incluso en un repaso, mantiene la racha en horario de Ecuador continental. Si faltaste ayer y practicaste anteayer, puedes usar una de tus tres recuperaciones en el perfil. Los retos cambian cada lunes y el cálculo de las rachas usa los últimos 400 registros de actividad.
 
 - **Jardín Virtual** · Cultiva tu terreno con Multiuso. Abre la mochila para cambiar de semilla o el taller para seguir una de seis recetas. Deja los ingredientes maduros en la tierra y elabora el producto para venderlo con una bonificación. Los pedidos, el álbum, la tienda y la ayuda se abren sobre la partida. Puedes cerrarlos con el botón de cierre o con Escape.
-- **Isla** · Elige una pieza y toca una de las 19 zonas del mapa. Pulsa un reto para seleccionar la pieza y ver dónde colocarla. Completa los tres retos a la vez para que aparezca un velero. Guarda la isla con tres estrellas y recibirás 6 fichas del jardín una sola vez. El granero, el molino, el refugio y el castillo se desbloquean a las 5, 12, 24 y 36 cosechas. Pulsa «Guardar isla» para conservar el diseño en tu cuenta. La construcción es gratuita.
 - **Multiuso** · Toca una parcela para avanzar un paso. Elige una semilla y vuelve a Multiuso para cultivar esa variedad. Desbloquea zanahorias, uvas y sandías a las 24, 36 y 48 cosechas. El compost cuesta 18 fichas y las semillas reciben el primer riego al plantarse. El riego solar cuesta 26 fichas y riega al pasar a un día sin lluvia.
 - [Jardín Virtual](https://cultura-viva-ec.web.app/aula) · Compra el terreno por 15 puntos y la azada por 5. Prepara una parcela, planta una semilla y riégala dos veces. Cosecha las plantas con estrella. A las dos cosechas aparecen mariposas, a las cinco puedes regar todo y a las diez llegan las luciérnagas. Las compras son permanentes. Firestore valida las compras con Puntos Viva. Realtime Database guarda el terreno y la cesta por cuenta. Toca la fuente para regar todo. Avanza el día para cambiar el clima. La lluvia fuerte encharca los brotes húmedos. Drena con la azada o prevén daños con la cubierta permanente de 24 fichas. Cada cosecha se vende por dos fichas del jardín. Puedes pasar de 12 a 48 parcelas en nueve ampliaciones de 4. Cuestan 6, 12, 16, 20, 24, 30, 34, 38 y 42 fichas. Entrega pedidos desde las parcelas maduras para recibir 6 fichas extra. La tienda ofrece herramientas, cultivos y adornos reutilizables. Desbloqueas fresas, calabazas y lavanda a las 3, 8 y 15 cosechas. Puedes cosechar en grupo a las 12, sembrar en grupo a las 20 y preparar toda la tierra vacía a las 30. Las fichas no afectan al ranking.
 - **Ranking voluntario** · Al participar compartes el nombre y la foto de Google con otros usuarios registrados. El ranking muestra hasta 30 participantes por puntos ganados. La semana comienza el lunes y las compras no reducen la clasificación.
@@ -160,6 +159,9 @@ La web muestra los compromisos de los últimos siete días. El borrado en Firest
 
 ### Recursos de Jardín Virtual
 
-El mapa editable de [Tiled](https://www.mapeditor.org/) está en `public/assets/isla/isla.tmx`. Usa la capa CSV y la distribución hexagonal original de 19 zonas para conservar la compatibilidad con los diseños guardados. El atlas reúne las piezas 5, 10, 12, 14, 124, 126, 125, 132, 129 y 134 de Kenney Hexagon Pack (CC0, distribución npm `kenney-hexagon-pack@1.0.0`).
+Los iconos del menú y las herramientas proceden de Lucide 0.468.0. Howler Core 2.2.4 reproduce los ambientes de lluvia. Sus licencias están en [public/vendor/jardin](public/vendor/jardin).
 
-El navegador carga Phaser CE 2.20.2 con PixiJS integrado (compilación sin físicas) y Howler Core 2.2.4 solo al abrir la isla. Los iconos del menú y las herramientas proceden de Lucide 0.468.0. Las licencias se incluyen en [public/vendor/jardin](public/vendor/jardin). Los dos efectos de sonido son originales.
+Las grabaciones de lluvia se recortaron, se convirtieron a MP3 y se enlazaron los extremos para reproducirlas en bucle.
+
+- [Lluvia suave](public/assets/lluvia/suave.mp3) · Adaptación de [Garden rainfall](https://commons.wikimedia.org/wiki/File:Garden_rainfall.ogg) de Lionel Allorge, Lune Rouge. Tanto la grabación como la adaptación se distribuyen bajo la [Licencia Arte Libre](https://artlibre.org/licence/lal/en/).
+- [Lluvia fuerte](public/assets/lluvia/fuerte.mp3) · [Rain](https://commons.wikimedia.org/wiki/File:Rain.ogg) de ジダネ, dominio público.

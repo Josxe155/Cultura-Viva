@@ -49,13 +49,18 @@ function account(uid, verified = true) {
     await mine.root.child(bonus + day).set(true);
     const plot=mine.parent.child("jardin");
     await plot.set({0:"flor",1:"regado",cesta:2});
-    await plot.update({isla:"0000000005000000000"});
-    await assert.rejects(plot.child("isla").set("000xx"),/permission.denied/i);
-    await assert.rejects(other.parent.child("jardin/isla").set("0000000005000000000"),/permission.denied/i);
+    await assert.rejects(plot.update({isla:"0000000005000000000"}),/permission.denied/i);
     await assert.rejects(plot.update({premioIsla:true}),/permission.denied/i);
-    await plot.update({isla:"2231211045420100001",premioIsla:true});
-    await plot.update({isla:"0000000005000000000"});
-    await assert.rejects(plot.update({premioIsla:2}),/permission.denied/i);
+    // Partida anterior a la retirada de la isla, solo en el emulador.
+    const legacy = initializeApp({
+      projectId: "demo-cultura-viva",
+      databaseURL: "https://demo-cultura-viva-default-rtdb.firebaseio.com",
+    }, "legacy");
+    apps.push(legacy);
+    await getDatabase(legacy).ref("viva/prueba/jardin").update({isla:"2231211045420100001",premioIsla:true});
+    const preserved = await plot.transaction(old=>({...old,0:"surco"}));
+    assert.equal(preserved.snapshot.val().premioIsla,true);
+    await assert.rejects(plot.child("isla").set("0000000005000000000"),/permission.denied/i);
     const stamp = {".sv":"timestamp"};
     await assert.rejects(plot.update({dia:1}),/permission.denied/i);
     await assert.rejects(plot.update({dia:2,avanceEn:stamp}),/permission.denied/i);

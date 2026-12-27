@@ -48,8 +48,14 @@ ${lookups.map(({ body }) => body).join("\n")}
           `(data.ejercicio.matches('${prefix}-.*') && ${name}(data, correct))`).join("\n          || ")};
       }
       function pauseExpired(data) {
-        return data.get('pausaDesde', null) is timestamp
-          && request.time >= data.pausaDesde + duration.value(12, 'h');
+        return data.get('vidas', 3) < 3
+          && (data.get('pausaDesde', null) == null
+              || request.time >= data.pausaDesde + duration.value(12, 'h'));
+      }
+      function refill(before, after) {
+        return after.diff(before).affectedKeys().hasOnly(['vidas','pausaDesde'])
+          && after.get('vidas', 0) == 3 && after.get('pausaDesde', null) == null
+          && pauseExpired(before);
       }
       function remaining(data) {
         return pauseExpired(data) ? 3 : data.get('vidas', 3);
@@ -59,7 +65,7 @@ ${lookups.map(({ body }) => body).join("\n")}
           && remaining(before) > 0
           && after.respuesta.size() <= 180 && answerIs(after, false)
           && after.vidas == remaining(before) - 1
-          && (after.vidas == 0 ? after.pausaDesde == request.time : after.pausaDesde == null);
+          && after.pausaDesde == request.time;
       }
       function today() {
         return int((request.time.toMillis() - 18000000) / 86400000);
@@ -107,6 +113,7 @@ ${lookups.map(({ body }) => body).join("\n")}
         && ((request.resource.data.diff(resource.data).affectedKeys().hasOnly(['compras','saldo']) && buy(resource.data, request.resource.data))
           || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['puentes']) && restore(resource.data, request.resource.data))
           || (request.resource.data.diff(resource.data).affectedKeys().hasAny(['historial']) && earn(resource.data, request.resource.data))
+          || refill(resource.data, request.resource.data)
           || lose(resource.data, request.resource.data)
           || redeem(resource.data, request.resource.data)
           || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['titulo']));

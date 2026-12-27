@@ -491,6 +491,38 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     }
     await p.getByText("Pausa de práctica.", { exact: false }).waitFor();
     assert.equal(await p.getByRole("button", { name: "Comprobar respuesta" }).isDisabled(), true);
+    const readLives = () => p.evaluate(()=>JSON.parse(localStorage["progresoAula/test"]));
+    const exhausted = await readLives();
+    assert.equal(exhausted.vidas,0);
+    await p.evaluate(start=>{
+      window.originalClock=Date.now;
+      Date.now=()=>start + 12*3600000 - 1;
+      document.dispatchEvent(new Event("visibilitychange"));
+    },exhausted.pausaDesde);
+    assert.equal(await p.innerText(".aula-lives strong"),"0 / 3");
+    await p.evaluate(()=>{
+      const end = Date.now()+1;
+      Date.now=()=>end;
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await p.waitForFunction(()=>JSON.parse(localStorage["progresoAula/test"]).vidas===3);
+    assert.equal(await p.innerText("#aulaPause"),"");
+    assert.equal(await p.innerText(".aula-lives strong"),"3 / 3");
+    assert.equal((await readLives()).saldo,exhausted.saldo);
+    assert.ok(await p.isEnabled("#aulaAnswer button[type=submit]"));
+    await answerExercise(false);
+    await p.getByText("Vidas restantes: 2.", {exact:false}).waitFor();
+    for(const [vidas,delay] of [[2,13],[1,12],[0,13],[1,null]]) {
+      await p.evaluate(([vidas,delay])=>{
+        const key="progresoAula/test";
+        localStorage[key]=JSON.stringify({...JSON.parse(localStorage[key]),vidas,
+          pausaDesde:delay?(window.originalClock||Date.now)()-delay*3600000:null});
+      },[vidas,delay]);
+      await p.reload();
+      await p.waitForFunction(()=>JSON.parse(localStorage["progresoAula/test"]).vidas===3);
+      assert.equal((await readLives()).pausaDesde,null);
+      assert.equal(await p.innerText(".aula-lives strong"),"3 / 3");
+    }
     await p.setViewportSize({ width: 1280, height: 800 });
     for (const path of ["/", "/admin"]) {
       await p.evaluate((tipo)=>localStorage["distintivos/normal"]=JSON.stringify({tipo}),path==="/"?"creador":"administrador");
@@ -758,20 +790,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-go=".garden-market"]');
     await p.click('[data-buy="azada"]');
     await p.waitForSelector('[data-tool="surco"]:visible');
-    await p.click('[data-go=".island"]');
-    await p.waitForSelector(".land button");
-    assert.equal(await p.locator(".land button").count(),19);
-    assert.ok(await p.isDisabled('[data-piece="9"]'));
-    await p.locator(".land button").nth(1).click();
-    await p.locator(".land button").nth(4).click();
-    assert.ok((await p.innerText("[data-stars]")).includes("★"));
-    await p.click("[data-revert]");
-    assert.ok(!(await p.innerText("[data-stars]")).includes("★"));
-    await p.click("[data-keep]");
-    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"]).isla?.length===19);
-    await p.click('[data-go=".island"]');
-    await p.locator('.land button[aria-label^="Zona 2, Bosque"]').waitFor();
-    await p.keyboard.press("Escape");
+    assert.equal(await p.locator(".garden-links button").count(),5);
     await p.click('[data-tool="surco"]');
     await p.click('[data-cell="0"]');
     await p.click('[data-bag]');
@@ -869,6 +888,19 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click("[data-day]");
     assert.ok(await advanceButton.evaluate(b=>b.isConnected && b.disabled));
     assert.equal((await readGarden())[0],"regado");
+    const checkRain = name => p.waitForFunction(name=>{
+      const playing=window.Howler._howls.filter(h=>h.playing());
+      return name ? playing.length===1 && playing[0]._src.endsWith(name+".mp3") && playing[0].loop() : !playing.length;
+    },name);
+    await checkRain("suave");
+    await p.evaluate(()=>document.documentElement.classList.add("sin-jardin"));
+    await checkRain(null);
+    await p.evaluate(()=>document.documentElement.classList.remove("sin-jardin"));
+    await checkRain("suave");
+    await p.click('[data-view="materias"]');
+    await checkRain(null);
+    await p.click('[data-view="jardin"]');
+    await checkRain("suave");
     assert.ok(await p.isDisabled("[data-day]"));
     await p.reload();
     await p.click('[data-view="jardin"]');
@@ -881,11 +913,14 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     p.once("dialog", d=>d.accept());
     await p.click("[data-day]");
     assert.equal((await readGarden())[0],"barro");
+    await checkRain("fuerte");
+    await p.evaluate(()=>{window.aguacero = Howler._howls.find(h=>h.playing())});
     await p.click('[data-tool="surco"]');
     await p.click('[data-cell="0"]');
     assert.equal((await readGarden())[0],"surco");
     assert.ok(await countdown.evaluate(b=>b.isConnected && b.disabled && b.textContent.includes(" s")));
     assert.equal(await p.locator(".forecast p").count(),0);
+    assert.ok(await p.evaluate(()=>window.aguacero.playing()));
     await p.click('[data-go=".garden-market"]');
     await p.click('[data-shop-tab="upgrades"]');
     await p.click("[data-cover]");
@@ -940,26 +975,6 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-view="jardin"]');
     await p.locator('[data-cell="0"] .chorro').waitFor();
     assert.equal((await readGarden()).taller.ramo,1);
-    const coins = async () => Number((await p.innerText(".wallet span:nth-child(2)")).match(/[0-9]+/)[0]);
-    const prior = await coins();
-    await p.click('[data-go=".island"]');
-    await p.waitForSelector(".land button");
-    for(let step=0;step<9 && !(await p.isDisabled("[data-help]"));step++){
-      await p.click("[data-help]");
-      await p.click(".land button.suggested");
-    }
-    assert.equal(await p.innerText("[data-stars]"),"★ ★ ★");
-    await p.click("[data-keep]");
-    await p.waitForSelector(".farm-dialog[open]",{state:"hidden"});
-    assert.equal(await coins(),prior+6);
-    assert.ok((await readGarden()).premioIsla);
-    await p.reload();
-    await p.click('[data-view="jardin"]');
-    await p.click('[data-go=".island"]');
-    await p.waitForSelector(".sea.complete");
-    await p.click("[data-keep]");
-    await p.waitForSelector(".farm-dialog[open]",{state:"hidden"});
-    assert.equal(await coins(),prior+6);
     for(const view of ['retos','ranking'])await p.click('[data-view="'+view+'"]');
     await p.click('#hamb');await p.click('.cv-config');
     assert.equal(await p.locator(".preferencias select").count(), 0);

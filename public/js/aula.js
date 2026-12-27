@@ -1,5 +1,5 @@
 import { section } from "./medicion.js";
-import { cambiar, observar } from "./viva-db.js";
+import { cambiar, observar, horaServidor } from "./viva-db.js";
 import { actividad, precios, dia, lunes, moneda } from "./avance.mjs";
 import { score, ranking } from "./ranking.js";
 import { garden } from "./jardin.js";
@@ -61,13 +61,18 @@ function subjectIcon(index) {
 }
 function pauseEnd(progress) {
   const stamp = progress.pausaDesde;
-  return stamp
-    ? (typeof stamp === "number" ? stamp : stamp.toMillis()) + pauseMs
-    : 0;
+  if (stamp == null) return 0;
+  return (typeof stamp === "number" ? stamp : stamp.toMillis()) + pauseMs;
+}
+function due(progress) {
+  // Las partidas antiguas con una o dos vidas no guardaban la fecha del error.
+  return (progress.vidas ?? 3) < 3 && pauseEnd(progress) <= horaServidor();
 }
 function remaining(progress) {
-  const end = pauseEnd(progress);
-  return end && end <= Date.now() ? 3 : (progress.vidas ?? 3);
+  return due(progress) ? 3 : (progress.vidas ?? 3);
+}
+function refill(progress) {
+  return due(progress) ? { ...progress, vidas: 3, pausaDesde: null } : progress;
 }
 export async function renderAula(root, user, active, registeredCourse) {
   if (registeredCourse === null) {
@@ -97,6 +102,7 @@ export async function renderAula(root, user, active, registeredCourse) {
   let reviewRound = false;
   let number = 0;
   let busy = false;
+  let retryRefillAt = 0;
   let message = "";
   let available = false;
   const ref = user?.emailVerified ? doc(db, "progresoAula", user.uid) : null;
@@ -348,16 +354,30 @@ export async function renderAula(root, user, active, registeredCourse) {
   function updatePause() {
     const output = byId("aulaPause");
     if (!output) return;
+    if (due(state) && !busy && horaServidor() >= retryRefillAt) {
+      if (available) {
+        // La transacción relee la cuenta para respetar intentos en otros dispositivos.
+        void change(refill).then(saved => {
+          if (!active()) return;
+          retryRefillAt = saved ? 0 : horaServidor() + 60000;
+          updatePause();
+        });
+      } else state = refill(state);
+    }
     const left = remaining(state);
     const lives = root.querySelector(".aula-lives strong");
-    if (lives) lives.textContent = left + " / 3";
+    if (lives && lives.textContent !== left + " / 3") lives.textContent = left + " / 3";
+    const feedback = byId("aulaFeedback");
+    if (left === 3 && feedback?.classList.contains("aula-try") && feedback.textContent.includes("Vidas restantes")) {
+      feedback.textContent = "Recuperaste tus tres vidas. Ya puedes intentarlo de nuevo.";
+    }
     const minutes = Math.max(
       0,
-      Math.ceil((pauseEnd(state) - Date.now()) / 60000),
+      Math.ceil((pauseEnd(state) - horaServidor()) / 60000),
     );
-    const notice = left
-      ? ""
-      : `Pausa de práctica. Tus 3 vidas regresan en ${Math.floor(minutes / 60)} h ${minutes % 60} min.`;
+    const notice = left === 3 ? "" :
+      (left ? "" : "Pausa de práctica. ") +
+      `Recuperas las 3 vidas en ${Math.floor(minutes / 60)} h ${minutes % 60} min.`;
     if (output.textContent !== notice) output.textContent = notice;
     const submit = byId("aulaAnswer")?.querySelector("button[type=submit]");
     if (submit && !busy)
@@ -432,7 +452,7 @@ export async function renderAula(root, user, active, registeredCourse) {
           return {
             ...before,
             vidas: lives - 1,
-            pausaDesde: lives === 1 ? timestamp : null,
+            pausaDesde: timestamp,
             ejercicio: id,
             respuesta: answer,
           };
@@ -441,7 +461,7 @@ export async function renderAula(root, user, active, registeredCourse) {
         if (available)
           saved = await change((before) => miss(before, serverTimestamp()));
         else {
-          state = miss(state, Date.now());
+          state = miss(state, horaServidor());
         }
         if (!active()) return;
         feedback.className = "aula-feedback aula-try";
@@ -516,8 +536,8 @@ export async function renderAula(root, user, active, registeredCourse) {
         ).catch(() => {});
       }
       state = result;
-      if (state.vidas === 0 && state.pausaDesde && !state.pausaDesde.toMillis) {
-        state = { ...state, pausaDesde: Date.now() };
+      if (state.pausaDesde && typeof state.pausaDesde !== "number" && !state.pausaDesde.toMillis) {
+        state = { ...state, pausaDesde: horaServidor() };
       }
       root.querySelector(".aula-summary div:nth-child(2) strong").textContent =
         state.saldo;
@@ -619,6 +639,11 @@ export async function renderAula(root, user, active, registeredCourse) {
     render(true);
   };
   render();
+  const resume = () => {
+    if (active() && !document.hidden) updatePause();
+  };
+  document.addEventListener("visibilitychange", resume);
+  window.addEventListener("pageshow", resume);
   const clock = setInterval(() => {
     if (active()) {
       if (
@@ -628,6 +653,8 @@ export async function renderAula(root, user, active, registeredCourse) {
         render();
       else updatePause();
     } else {
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", resume);
       stopRanking?.();
       clearInterval(clock);
     }

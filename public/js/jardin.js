@@ -1,3 +1,4 @@
+import { ambiente } from "./lluvia.js";
 import { recipes, harvestPlan, craft, earnings, productArt } from "./taller.mjs";
 import { section as sectionMetric } from "./medicion.js";
 import { iniciarAudio, sonar } from "./efectos.js";
@@ -266,7 +267,6 @@ export async function garden(panel, state, user, buy) {
     ".seed-book": "Álbum",
     ".garden-market": "Tienda",
     ".guide": "Cómo jugar",
-    ".island": "Mi isla",
   };
   const labelFor = (key) => (key === "flor" ? "Flor" : nombres[key]);
 
@@ -345,7 +345,6 @@ export async function garden(panel, state, user, buy) {
       <button data-go=".workshop"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m15 12-8.373 8.373a1 1 0 1 1-3-3L12 9" />  <path d="m18 15 4-4" />  <path d="m21.5 11.5-1.914-1.914A2 2 0 0 1 19 8.172V7l-2.26-2.26a6 6 0 0 0-4.202-1.756L9 2.96l.92.82A6.18 6.18 0 0 1 12 8.4V10l2 2h1.172a2 2 0 0 1 1.414.586L18.5 14.5" /></svg>Taller</button>
       <button data-go=".delivery"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />  <path d="M12 22V12" />  <path d="m3.3 7 7.703 4.734a2 2 0 0 0 1.994 0L20.7 7" />  <path d="m7.5 4.27 9 5.15" /></svg>Pedidos</button>
       <button data-go=".seed-book"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7v14" />  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg>Álbum</button>
-      <button data-go=".island"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 10v.2A3 3 0 0 1 8.9 16H5a3 3 0 0 1-1-5.8V10a3 3 0 0 1 6 0Z" />  <path d="M7 16v6" />  <path d="M13 19v3" />  <path d="M12 19h8.3a1 1 0 0 0 .7-1.7L18 14h.3a1 1 0 0 0 .7-1.7L16 9h.2a1 1 0 0 0 .8-1.7L13 3l-1.4 1.5" /></svg>Isla</button>
       <button data-go=".garden-market"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />  <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />  <path d="M2 7h20" />  <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7" /></svg>Tienda</button>
     </nav>
     <div class="garden-layout">
@@ -393,7 +392,6 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
     <dialog class="farm-dialog" aria-labelledby="farm-title">
       <div class="farm-heading"><div><small>JARDÍN VIRTUAL</small><h2 id="farm-title"></h2></div><button data-close aria-label="Cerrar y volver al jardín" autofocus>×</button></div>
       <div class="farm-scroll">
-        <section class="island"></section>
         <section class="guide"><p>Con Multiuso, toca varias veces una parcela para arar, sembrar, regar y cosechar. Elige otra semilla en la mochila y vuelve a Multiuso para usarla. Deja plantas maduras en la tierra para los pedidos.</p>
       <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. En el taller, combina cultivos maduros antes de cosechar. Coloca la fuente y tócala para regar todo desde el principio. Para moverla, usa Retirar.</li><li>La lluvia suave riega una vez. La lluvia fuerte arruina los brotes ya húmedos y encharca el terreno. Recupéralo con la azada. La cubierta evita el daño. Puedes avanzar un día cada 60 segundos. La fuente y Regar todo comparten una pausa de 15 segundos. Puedes regar a mano en cualquier momento.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></section>
         <section class="pack">      <div class="shelf"><button data-shelf="semillas" aria-pressed="${drawer === "semillas"}">Semillas</button><button data-shelf="compras" aria-pressed="${drawer === "compras"}">Mis compras</button></div>
@@ -490,25 +488,13 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
     }
     const valley = panel.querySelector(".valley");
     valley.dataset.sky = sky;
+    ambiente(panel, sky);
     const modal = panel.querySelector(".farm-dialog");
     const closeButton = modal.querySelector("[data-close]");
-    let island, newerGarden;
     function closeMenu() {
       if (!modal.open || modal.inert) return;
-      if (
-        section === ".island" &&
-        modal.querySelector(".island[data-dirty]") &&
-        !confirm("Hay cambios sin guardar. ¿Salir y descartarlos?")
-      )
-        return;
       section = "";
-      island?.abort();
-      modal.querySelector(".island").removeAttribute("data-dirty");
       modal.close();
-      if (newerGarden) {
-        cells = newerGarden;
-        draw("Se cargó el jardín actualizado en la otra ventana.");
-      }
     }
     function displayMenu(key) {
       section = key;
@@ -516,61 +502,6 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       modal.querySelector("h2").textContent = menus[key];
       modal.querySelector(".farm-notice").textContent = "";
       if (!modal.open) modal.showModal();
-      if (key === ".island") {
-        const host = modal.querySelector(key);
-        island = new AbortController();
-        const { signal } = island;
-        host.textContent = "Preparando la isla…";
-        const notice = modal.querySelector(".farm-notice");
-        async function saveIsland(layout, complete) {
-          if (modal.inert || signal.aborted || newerGarden) return;
-          if (!navigator.onLine) {
-            notice.textContent = "Estás sin conexión. Vuelve a pulsar Guardar cuando recuperes internet.";
-            return;
-          }
-          modal.inert = true;
-          notice.textContent = "Guardando la isla…";
-          try {
-            const result = await cambiar(user, "jardin", (current) => {
-              const map = { ...(current ?? cells) };
-              if (map.isla !== cells.isla && map.isla !== layout) return;
-              map.isla = layout;
-              if (complete) map.premioIsla = true;
-              return map;
-            });
-            if (signal.aborted || !panel.isConnected) return;
-            if (!result.committed) {
-              newerGarden = result.snapshot.val() || {};
-              host.querySelector("[data-keep]").disabled = true;
-              notice.textContent =
-                "Tu isla cambió en otra ventana. Vuelve a abrirla para cargar el diseño más reciente.";
-              return;
-            }
-            const saved = result.snapshot.val();
-            const won = !cells.premioIsla && saved.premioIsla;
-            cells = saved;
-            host.removeAttribute("data-dirty");
-            modal.inert = false;
-            closeMenu();
-            sonar("expand");
-            draw(won ? "¡Isla completada! Ganaste 6 fichas para tu jardín." : "Tu isla está guardada.");
-          } catch {
-            notice.textContent = "No se pudo guardar. Revisa tu conexión y vuelve a pulsar Guardar.";
-          } finally {
-            modal.inert = false;
-          }
-        }
-        import("./isla.js")
-          .then(({ build }) => build(host, cells, signal, saveIsland))
-          .catch(() => {
-            if (signal.aborted) return;
-            host.innerHTML = 'No se pudo cargar la isla. <button class="btn">Reintentar</button>';
-            host.querySelector("button").onclick = () => {
-              island.abort();
-              displayMenu(key);
-            };
-          });
-      }
       modal.querySelector(".farm-scroll").scrollTop = 0;
     }
     closeButton.onclick = closeMenu;
@@ -807,7 +738,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         cells = result.snapshot.val() || {};
         if (!panel.isConnected) return;
         if (result.committed && crafted === target) target = null;
-        if (result.committed)
+        if (result.committed && fx !== "storm" && !(fx === "rain" && cells.dia !== day && cells.dia != null))
           sonar(
             ["cover", "storm", "sun", "expand", "plant", "harvest"].includes(fx)
               ? fx
