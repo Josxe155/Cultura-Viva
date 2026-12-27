@@ -2,15 +2,31 @@ import { allowedPage, allowedSection } from "./secciones.js";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import { doc, setDoc } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// One anonymous marker per browser. Discard the retry key after acknowledgement.
-async function countBrowser() {
-  const key = "cv-visita-v1";
-  const pending = localStorage.getItem(key);
-  if (pending === "ok") return;
-  const id = pending || crypto.randomUUID();
-  localStorage.setItem(key, id);
-  await setDoc(doc(db, "visitasUnicas", id), { visita: 1 });
-  localStorage.setItem(key, "ok");
+const visited = new Set();
+const pending = new Map();
+
+export function countVisitor(user) {
+  if (!user?.emailVerified || window !== top || !allowedPage(page)) return;
+  const uid = user.uid;
+  if (visited.has(uid)) return;
+  const key = "cv-visita-cuenta-v1:" + uid;
+  try {
+    if (localStorage.getItem(key) === "1") return;
+  } catch {}
+  if (pending.has(uid)) {
+    visitReady = pending.get(uid);
+    return;
+  }
+
+  // La misma cuenta escribe siempre en el mismo documento, incluso con un navegador nuevo.
+  visitReady = setDoc(doc(db, "visitasPorCuenta", uid), { visita: 1 })
+    .then(() => {
+      visited.add(uid);
+      try { localStorage.setItem(key, "1"); } catch {}
+    })
+    .catch(() => {}) // El contador se reintenta al volver a entrar.
+    .finally(() => pending.delete(uid));
+  pending.set(uid, visitReady);
 }
 
 const route = location.pathname.slice(1).replace(/\.html$/, "");
@@ -32,9 +48,6 @@ export function section(name) {
 
 export function startMetrics() {
   if (window !== top || frame || !allowedPage(page)) return;
-  visitReady = (navigator.locks
-    ? navigator.locks.request("cv-visita", countBrowser)
-    : countBrowser()).catch(() => {}); // A blocked storage provider must never prevent access.
   if (navigator.globalPrivacyControl || navigator.doNotTrack === "1") return;
   frame = document.createElement("iframe");
   frame.hidden = true;

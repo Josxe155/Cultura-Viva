@@ -1,4 +1,4 @@
-import { startMetrics, section } from "./medicion.js";
+import { startMetrics, section, countVisitor } from "./medicion.js";
 import { accountTheme, openSettings } from "./preferencias.js";
 import { observar } from "./viva-db.js";
 import { decorateNavigation } from "/js/icons.js?v=menu-editor1";
@@ -189,6 +189,7 @@ export function watchSession(reset, ready) {
         )
           ? candidate
           : null;
+      countVisitor(user);
       const admin = user
         ? await isAdmin(user).catch(() => {
             if (!active()) return false;

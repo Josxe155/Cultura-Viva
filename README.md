@@ -87,7 +87,7 @@ Para probar las reglas de preferencias en local después de instalar las depende
 
 El panel cuenta **una ficha por cuenta registrada** en `registroEscolar/{uid}` mediante consultas de agregación. Las recargas y visitas repetidas no suman cuentas. El resumen se actualiza al abrir el panel, al pulsar **Actualizar** y al revisar solicitudes.
 
-**Visitantes únicos** cuenta navegadores desde la puesta en marcha del contador. Firestore acepta una marca fija por clave aleatoria y solo el equipo administrador puede consultar la colección. El navegador conserva la confirmación local. Borrar datos, cambiar de dispositivo o navegar en modo privado puede alterar el total. Es una estimación y no protege de visitas automatizadas.
+**Visitantes únicos** cuenta una vez cada cuenta verificada que entra a Cultura Viva. El marcador está ligado a la cuenta, por lo que una recarga, otro navegador u otro dispositivo no suman otra visita. Solo el equipo administrador puede consultar el total. Las visitas sin sesión y el histórico anterior por navegador quedan fuera de esta cifra.
 
 **Medición de secciones** usa la misma propiedad GA4 en un documento separado. Se envía una vista por navegación, se omiten recargas y cada sección genera un evento por documento, por ejemplo `abrir_jardin` y `abrir_perfil`. Solo se admiten nombres predefinidos. La medición excluye referencias, parámetros, contenido y datos de la cuenta. El almacenamiento analítico y la publicidad están desactivados. Google puede procesar datos técnicos de conexión. Las señales de privacidad GPC y DNT desactivan la etiqueta. Los informes de Analytics pueden diferir del contador local.
 
