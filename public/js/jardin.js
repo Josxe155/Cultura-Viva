@@ -20,7 +20,7 @@ function cuentaAtras(button, map, key, title) {
     if (!button.isConnected) return;
     const seconds = espera(map, key);
     const text = seconds ? title + " · " + seconds + " s" : reloj.label;
-    if (button.disabled !== (seconds > 0)) button.disabled = seconds > 0;
+    if (button.disabled !== seconds > 0) button.disabled = seconds > 0;
     if (button.textContent !== text) button.textContent = text;
     if (seconds) reloj.timer = setTimeout(tick, 1000);
   }
@@ -214,10 +214,13 @@ export async function garden(panel, state, user, buy) {
   // Iconos Lucide 0.468.0. Licencia en public/vendor/jardin.
   const symbols = {
     auto: '<svg viewBox="0 0 24 24"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72" />  <path d="m14 7 3 3" />  <path d="M5 6v4" />  <path d="M19 14v4" />  <path d="M10 2v2" />  <path d="M7 8H3" />  <path d="M21 16h-4" />  <path d="M11 3H9" /></svg>',
-    surco: '<svg viewBox="0 0 24 24"><path d="M14.531 12.469 6.619 20.38a1 1 0 1 1-3-3l7.912-7.912" />  <path d="M15.686 4.314A12.5 12.5 0 0 0 5.461 2.958 1 1 0 0 0 5.58 4.71a22 22 0 0 1 6.318 3.393" />  <path d="M17.7 3.7a1 1 0 0 0-1.4 0l-4.6 4.6a1 1 0 0 0 0 1.4l2.6 2.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z" />  <path d="M19.686 8.314a12.501 12.501 0 0 1 1.356 10.225 1 1 0 0 1-1.751-.119 22 22 0 0 0-3.393-6.319" /></svg>',
+    surco:
+      '<svg viewBox="0 0 24 24"><path d="M14.531 12.469 6.619 20.38a1 1 0 1 1-3-3l7.912-7.912" />  <path d="M15.686 4.314A12.5 12.5 0 0 0 5.461 2.958 1 1 0 0 0 5.58 4.71a22 22 0 0 1 6.318 3.393" />  <path d="M17.7 3.7a1 1 0 0 0-1.4 0l-4.6 4.6a1 1 0 0 0 0 1.4l2.6 2.6a1 1 0 0 0 1.4 0l4.6-4.6a1 1 0 0 0 0-1.4z" />  <path d="M19.686 8.314a12.501 12.501 0 0 1 1.356 10.225 1 1 0 0 1-1.751-.119 22 22 0 0 0-3.393-6.319" /></svg>',
     agua: '<svg viewBox="0 0 24 24"><path d="M7 16.3c2.2 0 4-1.83 4-4.05 0-1.16-.57-2.26-1.71-3.19S7.29 6.75 7 5.3c-.29 1.45-1.14 2.84-2.29 3.76S3 11.1 3 12.25c0 2.22 1.8 4.05 4 4.05z" />  <path d="M12.56 6.6A10.97 10.97 0 0 0 14 3.02c.5 2.5 2 4.9 4 6.5s3 3.5 3 5.5a6.98 6.98 0 0 1-11.91 4.97" /></svg>',
-    cosecha: '<svg viewBox="0 0 24 24"><path d="m15 11-1 9" />  <path d="m19 11-4-7" />  <path d="M2 11h20" />  <path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" />  <path d="M4.5 15.5h15" />  <path d="m5 11 4-7" />  <path d="m9 11 1 9" /></svg>',
-    quitar: '<svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />  <path d="M22 21H7" />  <path d="m5 11 9 9" /></svg>',
+    cosecha:
+      '<svg viewBox="0 0 24 24"><path d="m15 11-1 9" />  <path d="m19 11-4-7" />  <path d="M2 11h20" />  <path d="m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4" />  <path d="M4.5 15.5h15" />  <path d="m5 11 4-7" />  <path d="m9 11 1 9" /></svg>',
+    quitar:
+      '<svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21" />  <path d="M22 21H7" />  <path d="m5 11 9 9" /></svg>',
   };
   const tools = {
     surco: "Azada",
@@ -272,6 +275,7 @@ export async function garden(panel, state, user, buy) {
     (map.pedidos || 0) * 6 +
     (map.vendidas || 0) * 2 +
     earnings(map) +
+    (map.premioIsla ? 6 : 0) +
     6 * (map.rutas || 0) - // Conservar las fichas de partidas antiguas.
     upgrades.reduce((sum, [key, , , fee]) => sum + (map[key] ? fee : 0), 0) -
     costs[map.ampliacion || 0] -
@@ -488,12 +492,23 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
     valley.dataset.sky = sky;
     const modal = panel.querySelector(".farm-dialog");
     const closeButton = modal.querySelector("[data-close]");
-    let island;
+    let island, newerGarden;
     function closeMenu() {
-      if (!modal.open) return;
+      if (!modal.open || modal.inert) return;
+      if (
+        section === ".island" &&
+        modal.querySelector(".island[data-dirty]") &&
+        !confirm("Hay cambios sin guardar. ¿Salir y descartarlos?")
+      )
+        return;
       section = "";
       island?.abort();
+      modal.querySelector(".island").removeAttribute("data-dirty");
       modal.close();
+      if (newerGarden) {
+        cells = newerGarden;
+        draw("Se cargó el jardín actualizado en la otra ventana.");
+      }
     }
     function displayMenu(key) {
       section = key;
@@ -504,18 +519,57 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       if (key === ".island") {
         const host = modal.querySelector(key);
         island = new AbortController();
-        const {signal} = island;
+        const { signal } = island;
         host.textContent = "Preparando la isla…";
-        import("./isla.js").then(({build}) => build(host, cells, signal, layout => {
-          closeMenu();
-          apply(map => {
-            if (map.isla !== cells.isla) return;
-            map.isla = layout;
-            return map;
-          }, -1, "expand", "Tu isla está guardada.");
-        })).catch(() => {
-          if (!signal.aborted) host.textContent = "No se pudo cargar la isla. Cierra esta ventana y vuelve a intentarlo.";
-        });
+        const notice = modal.querySelector(".farm-notice");
+        async function saveIsland(layout, complete) {
+          if (modal.inert || signal.aborted || newerGarden) return;
+          if (!navigator.onLine) {
+            notice.textContent = "Estás sin conexión. Vuelve a pulsar Guardar cuando recuperes internet.";
+            return;
+          }
+          modal.inert = true;
+          notice.textContent = "Guardando la isla…";
+          try {
+            const result = await cambiar(user, "jardin", (current) => {
+              const map = { ...(current ?? cells) };
+              if (map.isla !== cells.isla && map.isla !== layout) return;
+              map.isla = layout;
+              if (complete) map.premioIsla = true;
+              return map;
+            });
+            if (signal.aborted || !panel.isConnected) return;
+            if (!result.committed) {
+              newerGarden = result.snapshot.val() || {};
+              host.querySelector("[data-keep]").disabled = true;
+              notice.textContent =
+                "Tu isla cambió en otra ventana. Vuelve a abrirla para cargar el diseño más reciente.";
+              return;
+            }
+            const saved = result.snapshot.val();
+            const won = !cells.premioIsla && saved.premioIsla;
+            cells = saved;
+            host.removeAttribute("data-dirty");
+            modal.inert = false;
+            closeMenu();
+            sonar("expand");
+            draw(won ? "¡Isla completada! Ganaste 6 fichas para tu jardín." : "Tu isla está guardada.");
+          } catch {
+            notice.textContent = "No se pudo guardar. Revisa tu conexión y vuelve a pulsar Guardar.";
+          } finally {
+            modal.inert = false;
+          }
+        }
+        import("./isla.js")
+          .then(({ build }) => build(host, cells, signal, saveIsland))
+          .catch(() => {
+            if (signal.aborted) return;
+            host.innerHTML = 'No se pudo cargar la isla. <button class="btn">Reintentar</button>';
+            host.querySelector("button").onclick = () => {
+              island.abort();
+              displayMenu(key);
+            };
+          });
       }
       modal.querySelector(".farm-scroll").scrollTop = 0;
     }
@@ -924,7 +978,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         }
         apply(
           (map) => {
-            if (espera(map, "riegoEn") || !Object.values(map).some(c => water[c])) return;
+            if (espera(map, "riegoEn") || !Object.values(map).some((c) => water[c])) return;
             for (const key of Object.keys(map)) if (water[map[key]]) map[key] = water[map[key]];
             map.riegoEn = serverTimestamp();
             return map;

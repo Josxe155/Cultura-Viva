@@ -43,15 +43,28 @@ function mapFromTiled(xml) {
     return id ? [{ kind: id - 1, x: 360 + (x - 2 + (y % 2) / 2) * w, y: 300 + (y - 2) * step }] : [];
   });
 }
+const goals = [
+  [2, 2, "Junta tres bosques"],
+  [5, 4, "Casa junto a dos campos de trigo"],
+  [3, 1, "Rocas junto a dos zonas de pinos"],
+];
+
+// Cada reto exige dos vecinos del mismo hexágono central.
+function combinations(points) {
+  return points.flatMap((p, i) => {
+    const near = points
+      .map((q, j) => j)
+      .filter((j) => j !== i && Math.hypot(points[j].x - p.x, points[j].y - p.y) < 130);
+    return near.flatMap((j, k) => near.slice(k + 1).map((l) => [i, j, l]));
+  });
+}
 export async function build(host, cells, signal, save) {
-  window.PhaserGlobal = { ...window.PhaserGlobal, disableAudio: true, hideBanner: true, stopFocus: true };
-  const [xml] = await Promise.all([
-    fetch(assets + "isla.tmx").then((r) => r.text()),
-    load("phaser-pixi"),
-    load("howler.core"),
-  ]);
+  const response = await fetch(assets + "isla.tmx", { signal });
+  if (!response.ok) throw Error("Mapa no disponible");
+  const points = mapFromTiled(await response.text());
+  if (points.length !== 19) throw Error("Mapa incompleto");
   if (signal.aborted || !host.isConnected) return;
-  const points = mapFromTiled(xml);
+  const paths = combinations(points);
   const total = cells.cesta || 0;
   const layout = cells.isla ? Array.from(cells.isla, Number) : points.map((p) => p.kind);
   let tool = 2;
@@ -59,77 +72,145 @@ export async function build(host, cells, signal, save) {
   const root = document.documentElement;
   const reduce =
     matchMedia("(prefers-reduced-motion: reduce)").matches || root.classList.contains("menos-movimiento");
-  const clips = ["tierra", "gota"].map((name) => new window.Howl({ src: [assets + name + ".mp3"] }));
+  let clips;
+  load("howler.core")
+    .then(() => {
+      if (!signal.aborted)
+        clips = ["tierra", "gota"].map((name) => new window.Howl({ src: [assets + name + ".mp3"] }));
+    })
+    .catch(() => {}); // Sin sonido se puede seguir jugando.
   function play(idx) {
-    if (document.hidden || root.classList.contains("sin-jardin")) return;
+    if (!clips || document.hidden || root.classList.contains("sin-jardin")) return;
     clips[idx].volume((Number(root.dataset.volumen ?? 100) / 100) * 0.6);
     clips[idx].play();
   }
+  const original = layout.join("");
   host.innerHTML = `
-    <div class="island-info"><strong>Tu paisaje · ${total} cosechas</strong><span data-stars></span></div>
-    <p class="island-intro">Elige una pieza y toca el mapa. Construir es gratis.</p>
+    <div class="island-info"><strong>${cells.premioIsla ? "✓ Premio recibido · 6 fichas" : "Gana 6 fichas para el jardín"}</strong><span data-stars></span></div>
+    <p class="island-intro">Completa los tres retos a la vez y guarda la isla. El premio se entrega una sola vez. Construir es gratis.</p>
+    <div class="island-goals">${goals.map(([, , name], i) => `<button data-clue="${i}">${name}</button>`).join("")}</div>
+    <p class="island-hint" role="status"></p>
     <div class="island-body"><div class="sea"><div class="ocean"></div><div class="land"></div></div>
     <div class="pieces">${pieces.map(([name, min], id) => `<button data-piece="${id}" ${total < min ? "disabled" : ""}><i style="background-position:${(id % 5) * 25}% ${id >= 5 ? 100 : 0}%"></i>${name}${min > total ? `<small>${min} cosechas</small>` : ""}</button>`).join("")}</div></div>
-    <p class="island-hint" role="status"></p>
-    <div class="island-bar"><button data-revert>Deshacer</button><button data-keep>Guardar isla</button></div>`;
+    <div class="island-bar"><button data-revert>Deshacer</button><button data-help>Pista</button><button data-keep>Guardar isla</button></div>`;
   const find = (s) => host.querySelector(s);
   const land = find(".land"),
     ocean = find(".ocean"),
     hint = find(".island-hint");
-  const tiles = [],
-    waves = [];
-  const goals = [
-    "Junta tres bosques",
-    "Rodea una casa con dos campos de trigo",
-    "Pon rocas junto a dos pinos",
-  ];
-  function refresh() {
-    const achieved = goals.map((_, goal) =>
-      layout.some((type, i) => {
-        if (type !== [2, 5, 3][goal]) return false;
-        return (
-          points.filter(
-            (p, j) =>
-              layout[j] === [2, 4, 1][goal] &&
-              j !== i &&
-              Math.hypot(p.x - points[i].x, p.y - points[i].y) < 130,
-          ).length >= 2
-        );
-      }),
+
+  const matches = (board, g) =>
+    paths.some(
+      ([i, j, k]) => board[i] === goals[g][0] && board[j] === goals[g][1] && board[k] === goals[g][1],
     );
-    const left = achieved.indexOf(false);
+  let achieved,
+    marked = -1;
+  function refresh(message = "") {
+    achieved = goals.map((_, g) => matches(layout, g));
+    const complete = achieved.every(Boolean);
     find("[data-stars]").textContent = achieved.map((b) => (b ? "★" : "☆")).join(" ");
-    land.parentElement.classList.toggle("complete", left < 0);
-    hint.textContent =
-      left < 0 ? "¡Isla en equilibrio! Cumpliste los tres retos." : "Reto · " + goals[left] + ".";
+    land.parentElement.classList.toggle("complete", complete);
+    for (const b of host.querySelectorAll("[data-clue]")) {
+      const g = Number(b.dataset.clue);
+      b.classList.toggle("solved", achieved[g]);
+      b.textContent = (achieved[g] ? "✓ " : "") + goals[g][2];
+    }
+    host.toggleAttribute("data-dirty", layout.join("") !== original);
     find("[data-revert]").disabled = !undo.length;
+    find("[data-help]").disabled = complete;
+    find("[data-keep]").textContent =
+      complete && !cells.premioIsla ? "Guardar y ganar 6 fichas" : "Guardar isla";
+    hint.textContent =
+      message ||
+      (complete
+        ? "¡Tres estrellas! Guarda para conservar tu diseño."
+        : "Pieza activa · " + pieces[tool][0] + ". Toca una zona o pide una pista.");
     for (const b of host.querySelectorAll("[data-piece]"))
       b.setAttribute("aria-pressed", Number(b.dataset.piece) === tool);
-    for (const [i, b] of [...land.children].entries())
-      b.setAttribute("aria-label", `Zona ${i + 1}, ${pieces[layout[i]][0]}. Colocar ${pieces[tool][0]}`);
-  }
-  const { Phaser, PIXI } = window;
-  function change(i, next) {
-    layout[i] = next;
-    const tile = tiles[i];
-    tile.frame = next;
-    if (!reduce) {
-      game.tweens.removeFrom(tile.scale);
-      tile.scale.set(0.78);
-      game.add.tween(tile.scale).to({ x: 1, y: 1 }, 320, Phaser.Easing.Back.Out, true);
+    for (const [i, b] of [...land.children].entries()) {
+      const id = layout[i];
+      b.firstChild.style.backgroundPosition = (id % 5) * 25 + "% " + (id >= 5 ? 100 : 0) + "%";
+      b.classList.toggle("suggested", marked === i);
+      b.setAttribute("aria-label", `Zona ${i + 1}, ${pieces[id][0]}. Colocar ${pieces[tool][0]}`);
     }
+  }
+  function clue(g) {
+    if (achieved[g]) return refresh("✓ " + goals[g][2] + ". Este reto ya está completo.");
+    // Preferir la combinación más próxima que conserve los demás retos.
+    let best,
+      score = Infinity;
+    for (const path of paths) {
+      const changes = path.map((i, k) => [i, goals[g][k ? 1 : 0]]).filter(([i, v]) => layout[i] !== v);
+      const trial = layout.slice();
+      let weight = changes.length;
+      for (const [i, v] of changes) {
+        trial[i] = v;
+        if (achieved.some((ok, n) => ok && !matches(trial, n))) weight += 10;
+      }
+      if (weight < score) {
+        best = changes[0];
+        score = weight;
+      }
+    }
+    [marked, tool] = best;
+    refresh("Toca la zona marcada para colocar " + pieces[tool][0] + ".");
+    land.children[marked].focus({ preventScroll: true });
+  }
+  function change(i, next) {
+    marked = -1;
+    layout[i] = next;
+    if (!reduce)
+      land.children[i].firstChild.animate?.([{ transform: "scale(.8)" }, { transform: "scale(1)" }], {
+        duration: 200,
+      });
     refresh();
     play(0);
   }
+  for (const [i, { x, y }] of points.entries()) {
+    const b = document.createElement("button");
+    b.style.left = (x / 720) * 100 + "%";
+    b.style.top = (y / 600) * 100 + "%";
+    b.append(document.createElement("i"));
+    b.onclick = () => {
+      if (tool === layout[i])
+        return refresh("Aquí ya hay " + pieces[tool][0] + ". Elige otra zona o pieza.");
+      undo.push([i, layout[i]]);
+      change(i, tool);
+    };
+    land.append(b);
+  }
   for (const b of host.querySelectorAll("[data-piece]"))
     b.onclick = () => {
+      marked = -1;
       tool = Number(b.dataset.piece);
-      refresh();
+      refresh("Pieza activa · " + pieces[tool][0] + ". Toca una zona del mapa.");
       play(1);
     };
+  for (const b of host.querySelectorAll("[data-clue]")) b.onclick = () => clue(Number(b.dataset.clue));
+  find("[data-help]").onclick = () => clue(achieved.indexOf(false));
   find("[data-revert]").onclick = () => change(...undo.pop());
-  find("[data-keep]").onclick = () => save(layout.join(""));
-  refresh();
+  find("[data-keep]").onclick = () => save(layout.join(""), achieved.every(Boolean));
+  refresh("Elige una pieza y toca el mapa. Pulsa un reto para recibir una pista.");
+  signal.addEventListener(
+    "abort",
+    () => {
+      for (const clip of clips || []) clip.unload();
+      host.replaceChildren();
+    },
+    { once: true },
+  );
+  // El tablero ya es interactivo, incluso si falla la carga de la animación del mar.
+  if (!reduce)
+    animateSea(ocean, points, signal).catch(() => {
+      ocean.replaceChildren();
+    });
+}
+
+async function animateSea(ocean, points, signal) {
+  window.PhaserGlobal = { ...window.PhaserGlobal, disableAudio: true, hideBanner: true, stopFocus: true };
+  await load("phaser-pixi");
+  if (signal.aborted || !ocean.isConnected) return;
+  const { Phaser, PIXI } = window;
+  const waves = [];
   const game = new Phaser.Game({
     width: 720,
     height: 600,
@@ -138,14 +219,8 @@ export async function build(host, cells, signal, save) {
     transparent: true,
     enableDebug: false,
     state: {
-      preload() {
-        this.load.spritesheet("hex", assets + "terreno.png", 120, 142);
-        this.load.onFileError.add(() => {
-          hint.textContent = "No se pudo cargar el mapa. Vuelve a abrir la isla.";
-        });
-      },
       create() {
-        if (signal.aborted || !this.cache.checkImageKey("hex")) return;
+        if (signal.aborted) return;
         this.input.enabled = false;
         this.stage.disableVisibilityChange = false;
         this.time.desiredFps = 30;
@@ -200,24 +275,8 @@ export async function build(host, cells, signal, save) {
           ]);
           coast.endFill();
         }
-        for (const [i, { x, y }] of points.entries()) {
-          const sprite = this.add.sprite(x, y, "hex", layout[i]);
-          sprite.anchor.set(0.5);
-          tiles.push(sprite);
-          const b = document.createElement("button");
-          b.style.left = (x / 720) * 100 + "%";
-          b.style.top = (y / 600) * 100 + "%";
-          b.onclick = () => {
-            if (tool === layout[i]) return;
-            undo.push([i, layout[i]]);
-            change(i, tool);
-          };
-          land.append(b);
-        }
-        refresh();
       },
       update() {
-        if (reduce) return;
         const t = this.time.now / 1000;
         waves.forEach((wave, i) => {
           wave.x = ((i * 163 + t * 9) % 780) - 45;
@@ -231,8 +290,6 @@ export async function build(host, cells, signal, save) {
     () => {
       if (game.isBooted) game.destroy();
       else setTimeout(() => game.destroy(), 100);
-      for (const clip of clips) clip.unload();
-      host.replaceChildren();
     },
     { once: true },
   );

@@ -829,3 +829,69 @@ html:has(.farm-dialog[open]) {
     transform: translateY(-4px) rotate(5deg);
   }
 }
+
+.island .land i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url("/assets/isla/terreno.png") 0 0/500% 200%;
+}
+#aulaView .sea .land button:is(:hover, :focus-visible) i {
+  filter: brightness(1.18);
+}
+.sea .land button:is(.suggested, :focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  background: #ffcb41aa;
+  border: 3px solid white;
+  box-shadow: 0 0 0 3px #925d12;
+}
+.island-goals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+#aulaView .island-goals button {
+  background: var(--card) !important;
+  border: 1px solid var(--stroke);
+  color: var(--fern);
+  padding: 7px 5px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  line-height: 1.22;
+}
+#aulaView .island-goals .solved {
+  background: #136a4d !important;
+  color: white !important;
+}
+.island .island-hint {
+  margin: 8px 0;
+  font-size: 0.86rem;
+}
+.island-bar {
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.island .island-bar button {
+  padding: 10px 13px;
+}
+@media (max-width: 680px) {
+  .island .island-bar button {
+    padding: 10px;
+    font-size: 0.75rem;
+  }
+  .island-bar {
+    gap: 4px;
+  }
+  #aulaView .island-goals button {
+    font-size: 0.73rem;
+  }
+  .island .island-intro {
+    font-size: 0.8rem;
+  }
+  .island .pieces {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}

@@ -32,6 +32,7 @@
         },
         "jardin": {
           ".validate": "((newData.child('dia').val() === data.child('dia').val() && newData.child('avanceEn').val() === data.child('avanceEn').val()) || (((!data.child('dia').exists() && newData.child('dia').val() === 1) || (data.child('dia').exists() && newData.child('dia').val() === data.child('dia').val() + 1)) && newData.child('avanceEn').val() === now && (!data.child('avanceEn').exists() || now >= data.child('avanceEn').val() + 60000))) && (newData.child('riegoEn').val() === data.child('riegoEn').val() || (newData.child('riegoEn').val() === now && (!data.child('riegoEn').exists() || now >= data.child('riegoEn').val() + 15000)))",
+          "premioIsla": { ".validate": "newData.val() === true && (data.val() === true || (newData.parent().child('isla').val().matches(/.*2.*2.*2.*/) && newData.parent().child('isla').val().matches(/.*1.*1.*/) && newData.parent().child('isla').val().matches(/.*4.*4.*/) && newData.parent().child('isla').val().contains('3') && newData.parent().child('isla').val().contains('5')))" },
           "isla": { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{19}$/)" },
           "avanceEn": { ".validate": "newData.isNumber()" },
           "riegoEn": { ".validate": "newData.isNumber()" },

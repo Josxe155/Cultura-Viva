@@ -52,6 +52,10 @@ function account(uid, verified = true) {
     await plot.update({isla:"0000000005000000000"});
     await assert.rejects(plot.child("isla").set("000xx"),/permission.denied/i);
     await assert.rejects(other.parent.child("jardin/isla").set("0000000005000000000"),/permission.denied/i);
+    await assert.rejects(plot.update({premioIsla:true}),/permission.denied/i);
+    await plot.update({isla:"2231211045420100001",premioIsla:true});
+    await plot.update({isla:"0000000005000000000"});
+    await assert.rejects(plot.update({premioIsla:2}),/permission.denied/i);
     const stamp = {".sv":"timestamp"};
     await assert.rejects(plot.update({dia:1}),/permission.denied/i);
     await assert.rejects(plot.update({dia:2,avanceEn:stamp}),/permission.denied/i);

@@ -940,6 +940,26 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-view="jardin"]');
     await p.locator('[data-cell="0"] .chorro').waitFor();
     assert.equal((await readGarden()).taller.ramo,1);
+    const coins = async () => Number((await p.innerText(".wallet span:nth-child(2)")).match(/[0-9]+/)[0]);
+    const prior = await coins();
+    await p.click('[data-go=".island"]');
+    await p.waitForSelector(".land button");
+    for(let step=0;step<9 && !(await p.isDisabled("[data-help]"));step++){
+      await p.click("[data-help]");
+      await p.click(".land button.suggested");
+    }
+    assert.equal(await p.innerText("[data-stars]"),"★ ★ ★");
+    await p.click("[data-keep]");
+    await p.waitForSelector(".farm-dialog[open]",{state:"hidden"});
+    assert.equal(await coins(),prior+6);
+    assert.ok((await readGarden()).premioIsla);
+    await p.reload();
+    await p.click('[data-view="jardin"]');
+    await p.click('[data-go=".island"]');
+    await p.waitForSelector(".sea.complete");
+    await p.click("[data-keep]");
+    await p.waitForSelector(".farm-dialog[open]",{state:"hidden"});
+    assert.equal(await coins(),prior+6);
     for(const view of ['retos','ranking'])await p.click('[data-view="'+view+'"]');
     await p.click('#hamb');await p.click('.cv-config');
     assert.equal(await p.locator(".preferencias select").count(), 0);
