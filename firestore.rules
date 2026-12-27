@@ -339,6 +339,16 @@ service cloud.firestore {
       allow read: if isAdmin();
       allow create, update, delete: if false;
     }
+    match /fondosPerfil/{uid} {
+      allow get: if googleVerified() && (isOwner(uid) ||
+        exists(/databases/$(database)/documents/rankingViva/$(uid)));
+      allow create, update: if googleVerified() && isOwner(uid)
+        && request.resource.data.keys().hasOnly(['imagen'])
+        && request.resource.data.imagen is string
+        && request.resource.data.imagen.size() <= 110000
+        && request.resource.data.imagen.matches('data:image/jpeg;base64,/9j/[A-Za-z0-9+/]+=*');
+      allow delete: if googleVerified() && isOwner(uid);
+    }
     match /rankingViva/{uid} {
       function validScore(data) {
         let progress = getAfter(/databases/$(database)/documents/progresoAula/$(uid)).data;
@@ -370,7 +380,7 @@ service cloud.firestore {
         let value = vote.valor;
         let counts = exists(totalsPath()) ? get(totalsPath()).data : {'likes':0,'dislikes':0};
         let next = getAfter(totalsPath()).data;
-        return vote.keys().hasOnly(['valor']) && value is int && value in [-1,0,1] && value != old
+        return vote.keys().hasOnly(['valor']) && value is int && value in [-1,1] && value != old
           && next.keys().hasOnly(['likes','dislikes'])
           && next.likes is int && next.dislikes is int && next.likes >= 0 && next.dislikes >= 0
           && next.likes == counts.likes + (value == 1 ? 1 : 0) - (old == 1 ? 1 : 0)

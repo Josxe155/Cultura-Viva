@@ -208,6 +208,23 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
 
     await p.getByRole("button", { name: "Abrir mi perfil" }).click();
     await p.locator(".profile-stats").waitFor();
+    await p.click(".cover-edit");
+    await p.setInputFiles(".cover-tools input[type=file]",{name:"banner.png",mimeType:"image/png",buffer:await p.screenshot()});
+    await p.waitForSelector("[data-save]");
+    await p.locator(".cover-tools input[type=range]").press("ArrowRight");
+    await p.click("[data-save]");
+    await p.waitForSelector(".cv-profile > .rank-cover[style]");
+    const banner=await p.evaluate(()=>localStorage["fondosPerfil/test"]);
+    assert.match(banner,/data:image.jpeg;base64/);
+    await p.evaluate(b=>localStorage["fondosPerfil/vecino"]=b,banner);
+    await p.click(".cover-edit");
+    await p.click("[data-view-cover]");
+    await p.waitForSelector(".cover-view img");
+    await p.keyboard.press("Escape");
+    await p.click("[data-remove]");
+    await p.click("[data-save]");
+    await p.waitForSelector(".cover-tools",{state:"detached"});
+    assert.equal(await p.evaluate(()=>localStorage["fondosPerfil/test"]),undefined);
     await p.getByLabel("Curso y paralelo").selectOption("B");
     await p.locator(".profile-role").getByText("Octavo B",{exact:true}).waitFor();
     assert.equal(await p.innerText(".profile-role"), "Octavo B");
@@ -982,6 +999,9 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     for(const view of ['retos','ranking'])await p.click('[data-view="'+view+'"]');
     await p.click(".rank-face img");
     await p.waitForSelector(".rank-card[open]");
+    await p.waitForSelector(".rank-card .rank-cover[style]");
+    const bounds=await p.locator(".rank-card").boundingBox();
+    assert.ok(bounds.x>=16 && bounds.y>=24);
     assert.ok((await p.innerText(".rank-card")).includes("Andrea Méndez"));
     assert.ok(!(await p.innerText(".rank-card")).includes("@"));
     assert.equal(await p.locator(".rank-collection li").count(),7);
@@ -994,8 +1014,9 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click(".rank-tabs button:last-child");
     await p.click(".rank-face");
     await p.waitForSelector('[data-vote="-1"][aria-pressed=true]');
-    await p.click('[data-vote="-1"]');
-    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage["rankingViva/vecino/social/total"])),{likes:0,dislikes:0});
+    assert.ok(await p.isDisabled('[data-vote="-1"]'));
+    await p.click('[data-vote="1"]');
+    assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage["rankingViva/vecino/social/total"])),{likes:1,dislikes:0});
     await p.click('.rank-cover button');
     await p.click('#hamb');await p.click('.cv-config');
     assert.equal(await p.locator(".preferencias select").count(), 0);

@@ -1,3 +1,4 @@
+import { editCover } from "./fondo.js";
 import { paintBadge, watchBadge } from "./distintivos.js";
 import { resumen } from "./comunidad.js";
 import {
@@ -393,6 +394,7 @@ export function profileSession(user, active, logout, admin) {
   function details() {
     if (!role || !active()) return;
     dialog.innerHTML = `<button class="cv-dismiss" type="button" aria-label="Cerrar perfil">×</button>
+      <div class="rank-cover"><button type="button" class="cover-edit" disabled aria-label="Gestionar fondo de perfil"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4v14H3Z"/><circle cx="12" cy="13" r="4"/></svg>Fondo</button></div>
       <div class="cv-identity">
         <h2 id="profile-title"></h2>
         <p class="cv-email"></p>
@@ -403,6 +405,7 @@ export function profileSession(user, active, logout, admin) {
 
       </div>`;
     const identity = dialog.querySelector(".cv-identity");
+    editCover(dialog, user.uid);
     identity.prepend(avatar(user));
     identity.querySelector("h2").textContent = user.displayName || "Mi cuenta";
     identity.querySelector(".cv-email").textContent = user.email || "";

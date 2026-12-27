@@ -1,3 +1,4 @@
+import { loadCover } from "./fondo.js";
 import { guardar, leer, bonus } from "./viva-db.js";
 import { db } from "/js/firebase-client.js?v=menu-editor1";
 import {
@@ -58,7 +59,7 @@ export async function ranking(panel, user, course, weekly = true, refresh = true
   }
   panel.insertAdjacentHTML(
     "beforeend",
-    `<div class="utensilios rank-tabs"><button aria-pressed="${weekly}">Esta semana</button><button aria-pressed="${!weekly}">Histórico</button></div><p>Toca una foto para ver el perfil y sus logros.</p><ol class="podio"></ol><p role="status">Consultando posiciones…</p><p>Al participar compartes tu nombre, foto, título, puntos, racha e insignias con otras cuentas. Puedes retirarte cuando quieras.</p><button class="btn" hidden></button>`,
+    `<div class="utensilios rank-tabs"><button aria-pressed="${weekly}">Esta semana</button><button aria-pressed="${!weekly}">Histórico</button></div><p>Toca una foto para ver el perfil y sus logros.</p><ol class="podio"></ol><p role="status">Consultando posiciones…</p><p>Al participar compartes tu nombre, foto, fondo, título, puntos, racha e insignias con otras cuentas. Puedes retirarte cuando quieras.</p><button class="btn" hidden></button>`,
   );
   const [week, total, toggle] = panel.querySelectorAll("button");
   week.onclick = () => ranking(panel, user, course, true, false);
@@ -173,6 +174,7 @@ async function profile(panel, user, uid, data) {
       dialog.close();
   };
   dialog.showModal();
+  void loadCover(dialog.querySelector(".rank-cover"), uid).catch(() => {});
   const totals = doc(db, "rankingViva", uid, "social", "total");
   const voter = doc(db, "rankingViva", uid, "votos", user.uid);
   const status = dialog.querySelector("[role=status]");
@@ -181,12 +183,12 @@ async function profile(panel, user, uid, data) {
     for (const b of buttons) {
       b.querySelector("b").textContent = counts?.[b.dataset.vote === "1" ? "likes" : "dislikes"] || 0;
       b.setAttribute("aria-pressed", Number(b.dataset.vote) === value);
-      b.disabled = mine;
+      b.disabled = mine || Number(b.dataset.vote) === value;
     }
     status.textContent = mine
       ? "Estas son las reacciones que recibiste."
       : value
-        ? "Vuelve a pulsar para retirar tu reacción."
+        ? "Puedes cambiar tu reacción."
         : "";
   }
   try {
@@ -204,8 +206,8 @@ async function profile(panel, user, uid, data) {
         const result = await runTransaction(db, async (tx) => {
           const old = (await tx.get(voter)).data()?.valor || 0;
           const prior = (await tx.get(totals)).data() || { likes: 0, dislikes: 0 };
-          const choice = Number(b.dataset.vote);
-          const value = choice === old ? 0 : choice;
+          const value = Number(b.dataset.vote);
+          if (value === old) return { value: old, counts: prior };
           const counts = {
             likes: prior.likes + Number(value === 1) - Number(old === 1),
             dislikes: prior.dislikes + Number(value === -1) - Number(old === -1),
@@ -217,7 +219,7 @@ async function profile(panel, user, uid, data) {
         paint(result);
       } catch {
         status.textContent = "No se guardó tu reacción. Inténtalo de nuevo.";
-        buttons.forEach((btn) => (btn.disabled = false));
+        buttons.forEach((btn) => (btn.disabled = btn.matches('[aria-pressed="true"]')));
       }
     };
 }

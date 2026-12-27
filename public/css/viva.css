@@ -1566,3 +1566,58 @@ dialog.rank-card {
     transform: translateY(10px);
   }
 }
+
+/* Portadas del perfil personal y del ranking */
+dialog.rank-card, dialog.cv-profile:has(.cv-identity) {
+  width:min(444px,calc(100vw - 40px));
+  max-height:84dvh;
+  scrollbar-width:thin;
+}
+dialog.rank-card::backdrop,dialog.cv-profile:has(.cv-identity)::backdrop {
+  background:#03262085;backdrop-filter:blur(2px)
+}
+.rank-cover {height:auto;aspect-ratio:3/1;background-size:cover;background-position:center;position:relative}
+.cv-profile > .rank-cover + .cv-identity {padding-top:0;background:none}
+.cv-profile .cv-identity > .cv-avatar {position:relative;margin-top:-44px;vertical-align:top}
+.rank-identity .cv-avatar{position:relative}
+.cv-profile .cover-edit {
+  display:flex;align-items:center;gap:7px;position:absolute;left:14px;top:15px;
+  border:1px solid #ffffff70;border-radius:30px;background:#082c29cf;color:white;
+  font:800 .9rem Nunito,sans-serif;padding:0 13px;height:38px;cursor:pointer;
+}
+.cover-edit svg {width:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+dialog.cover-tools, dialog.cover-view{
+  position:fixed;inset:0;margin:auto;padding:20px;box-sizing:border-box;border:0;
+  width:min(412px,calc(100vw - 40px));max-height:80dvh;border-radius:24px;
+  color:#103e37;background:white;box-shadow:0 16px 50px #001c2050;
+}
+.cover-tools::backdrop,.cover-view::backdrop{background:#001d23a6;backdrop-filter:blur(3px)}
+.cover-tools #cover-title{font-size:1.35rem;text-align:left;padding-right:40px;margin:3px 0 18px}
+.cover-tools .rank-cover{border-radius:14px}
+.cover-tools label{display:block;font-size:.85rem;margin-top:12px}
+.cover-tools input[type=range]{display:block;width:100%;accent-color:#088459}
+.cover-tools p{font-size:.88rem;margin:16px auto}
+.cover-tools small{display:block;margin-top:12px}
+.cover-tools [hidden]{display:none!important}
+.cover-actions{display:grid;gap:8px}
+.cover-actions button{background:#e3f4eb;color:#145944;font:800 .95rem Nunito,sans-serif;min-height:42px;border:0;border-radius:30px;cursor:pointer}
+.cover-actions button:is([data-pick],[data-save]){background:#087655;color:white}
+.cover-actions button[data-remove]{background:transparent;color:#a33842}
+.cover-actions button:disabled{opacity:.6}
+.noche dialog.cover-tools{background:#102c26;color:#e4f9ef}
+.noche .cover-tools :is(p,h2){color:#d1ecdf}
+.noche .cover-actions button:not([data-pick],[data-save]){background:#1a4238;color:#cef3e0}
+.noche .cover-actions button[data-remove]{color:#ffb5b2}
+dialog.cover-view {padding:0;width:min(1080px,90vw,210dvh);background:#0f332b}
+.cover-view img{width:100%;height:auto;display:block}
+.cover-view .cv-dismiss{background:#062a26d9;color:white}
+@media(max-width:375px){
+.rank-card .rank-collection,.rank-card .rank-identity{padding-inline:10px}
+.rank-card .rank-identity .cv-avatar{width:80px;height:80px}
+.rank-card .rank-identity{margin-top:-40px}
+.cv-profile .cover-edit{top:10px;left:9px;padding-inline:9px}
+}
+.noche .cover-tools .cover-actions button:is([data-pick],[data-save]) {
+  background:#137754!important;color:#fff!important;
+}
+.noche .cover-tools .cover-actions button[data-remove] {color:#ffb5b2!important}
