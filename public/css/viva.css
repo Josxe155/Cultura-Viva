@@ -1617,6 +1617,17 @@ dialog.cv-profile:has(.cv-identity) {
 .profile-received strong { margin-inline-start: 2px; color: var(--profile-accent); }
 .profile-activity { border-radius: 20px; padding: clamp(14px, 4vw, 22px); background: var(--profile-surface); }
 .profile-activity-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.profile-activity-head .aula-badge {
+  gap: 5px;
+  padding: 3px 8px;
+  font-size: .8rem;
+  line-height: 1.25;
+}
+.profile-activity-head .aula-badge svg {
+  flex-basis: 1.1em;
+  width: 1.1em;
+  height: 1.1em;
+}
 .profile-activity h3 { margin: 0; font-size: 1.12rem; color: var(--ink); }
 .profile-activity h4 { margin: 0; font-size: .96rem; color: var(--ink); }
 .profile-activity .profile-stats { gap: 10px; margin: 14px 0 16px; color: inherit; }
