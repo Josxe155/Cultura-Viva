@@ -865,12 +865,15 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.reload();
     await p.click('[data-view="jardin"]');
     const readGarden = () => p.evaluate(()=>JSON.parse(localStorage["viva/test/jardin"]));
+    const advanceButton = await p.waitForSelector("[data-day]");
     await p.click("[data-day]");
+    assert.ok(await advanceButton.evaluate(b=>b.isConnected && b.disabled));
     assert.equal((await readGarden())[0],"regado");
     assert.ok(await p.isDisabled("[data-day]"));
     await p.reload();
     await p.click('[data-view="jardin"]');
     assert.ok(await p.isDisabled("[data-day]"));
+    const countdown = await p.waitForSelector("[data-day]");
     await adelantarReloj(60000);
     p.once("dialog", d=>d.dismiss());
     await p.click("[data-day]");
@@ -881,6 +884,8 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-tool="surco"]');
     await p.click('[data-cell="0"]');
     assert.equal((await readGarden())[0],"surco");
+    assert.ok(await countdown.evaluate(b=>b.isConnected && b.disabled && b.textContent.includes(" s")));
+    assert.equal(await p.locator(".forecast p").count(),0);
     await p.click('[data-go=".garden-market"]');
     await p.click('[data-shop-tab="upgrades"]');
     await p.click("[data-cover]");

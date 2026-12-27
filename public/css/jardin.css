@@ -348,10 +348,16 @@
   flex-basis: 100%;
 }
 #aulaView.juego-jardin .forecast .btn {
-  width: auto;
+  width: 9.6em;
+  font-variant-numeric: tabular-nums;
   min-height: 38px;
   font-size: 0.8rem;
   padding: 8px 12px;
+}
+#aulaView.juego-jardin .forecast [data-day]:disabled {
+  pointer-events: none;
+  transform: none;
+  transition: none;
 }
 .juego-jardin .garden-actions {
   display: grid;

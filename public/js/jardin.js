@@ -9,14 +9,20 @@ function espera(map, key) {
 }
 
 // Solo actualiza el botón visible. El reloj no consulta la base de datos cada segundo.
+const relojes = new WeakMap();
 function cuentaAtras(button, map, key, title) {
-  const label = button.textContent;
+  const anterior = relojes.get(button);
+  if (anterior && anterior.inicio === map[key]) return;
+  if (anterior) clearTimeout(anterior.timer);
+  const reloj = { inicio: map[key], label: anterior?.label ?? button.textContent };
+  relojes.set(button, reloj);
   function tick() {
     if (!button.isConnected) return;
     const seconds = espera(map, key);
-    button.disabled = seconds > 0;
-    button.textContent = seconds ? title + " · " + seconds + " s" : label;
-    if (seconds) setTimeout(tick, 1000);
+    const text = seconds ? title + " · " + seconds + " s" : reloj.label;
+    if (button.disabled !== (seconds > 0)) button.disabled = seconds > 0;
+    if (button.textContent !== text) button.textContent = text;
+    if (seconds) reloj.timer = setTimeout(tick, 1000);
   }
   tick();
 }
@@ -435,7 +441,22 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       panel.replaceChildren(next);
     } else {
       // Conserva el paisaje, el vuelo y los cultivos que no cambiaron.
-      for (const selector of [".garden-head", ".tools-panel", ".farm-scroll"]) {
+      // El pronóstico permanece montado para no reiniciar el botón ni su cuenta atrás.
+      const weather = panel.querySelector(".forecast");
+      const incoming = next.querySelector(".forecast");
+      if (weather.className !== incoming.className) {
+        weather.className = incoming.className;
+        weather.firstElementChild.replaceWith(incoming.firstElementChild);
+      }
+      const warning = weather.querySelector("p");
+      const updated = incoming.querySelector("p");
+      if (warning?.textContent !== updated?.textContent) {
+        warning?.remove();
+        if (updated) weather.append(updated);
+      }
+      while (weather.nextSibling) weather.nextSibling.remove();
+      weather.after(...Array.from(incoming.parentElement.children).slice(1));
+      for (const selector of [".garden-head", ".farm-scroll"]) {
         panel.querySelector(selector).replaceWith(next.querySelector(selector));
       }
       for (const selector of [".butterfly", ".fireflies"]) {
