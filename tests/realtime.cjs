@@ -49,6 +49,14 @@ function account(uid, verified = true) {
     await mine.root.child(bonus + day).set(true);
     const plot=mine.parent.child("jardin");
     await plot.set({0:"flor",1:"regado",cesta:2});
+    const stamp = {".sv":"timestamp"};
+    await assert.rejects(plot.update({dia:1}),/permission.denied/i);
+    await assert.rejects(plot.update({dia:2,avanceEn:stamp}),/permission.denied/i);
+    await plot.update({dia:1,avanceEn:stamp});
+    await plot.update({riegoEn:stamp});
+    await assert.rejects(plot.update({dia:2,avanceEn:stamp}),/permission.denied/i);
+    await assert.rejects(plot.update({riegoEn:stamp}),/permission.denied/i);
+    await assert.rejects(plot.update({avanceEn:null,riegoEn:null}),/permission.denied/i);
     await plot.update({vendidas:2,ampliacion:1,15:"fuente"});
     await assert.rejects(plot.child("vendidas").set(3),/permission.denied/i);
     await plot.update({ampliacion:6,20:"fresa1",25:"calabaza2",35:"lavanda"});

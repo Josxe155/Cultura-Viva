@@ -2,7 +2,24 @@ import { recipes, harvestPlan, craft, earnings, productArt } from "./taller.mjs"
 import { section as sectionMetric } from "./medicion.js";
 import { iniciarAudio, sonar } from "./efectos.js";
 import { precios, moneda } from "./avance.mjs";
-import { leer, cambiar } from "./viva-db.js";
+import { leer, cambiar, horaServidor, serverTimestamp } from "./viva-db.js";
+const pausas = { avanceEn: 60000, riegoEn: 15000 };
+function espera(map, key) {
+  return Math.max(0, Math.ceil(((map[key] || 0) + pausas[key] - horaServidor()) / 1000));
+}
+
+// Solo actualiza el botón visible. El reloj no consulta la base de datos cada segundo.
+function cuentaAtras(button, map, key, title) {
+  const label = button.textContent;
+  function tick() {
+    if (!button.isConnected) return;
+    const seconds = espera(map, key);
+    button.disabled = seconds > 0;
+    button.textContent = seconds ? title + " · " + seconds + " s" : label;
+    if (seconds) setTimeout(tick, 1000);
+  }
+  tick();
+}
 const upgrades = [
   ["compost", "🌱", "Compost", 18, "Las semillas nacen con su primer riego."],
   ["bomba", "💧", "Riego solar", 26, "Riega un nivel al pasar a un día sin lluvia."],
@@ -381,7 +398,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       <div class="farm-heading"><div><small>VALLE MIEL</small><h2 id="farm-title"></h2></div><button data-close aria-label="Cerrar y volver al jardín" autofocus>×</button></div>
       <div class="farm-scroll">
         <section class="guide"><p>Con Multiuso, toca varias veces una parcela para arar, sembrar, regar y cosechar. Elige otra semilla en la mochila y vuelve a Multiuso para usarla. Deja plantas maduras en la tierra para los pedidos.</p>
-      <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. En el taller, combina cultivos maduros antes de cosechar. Coloca la fuente y tócala para regar todo desde el principio. Para moverla, usa Retirar.</li><li>La lluvia suave riega una vez. La lluvia fuerte arruina los brotes ya húmedos y encharca el terreno. Recupéralo con la azada. La cubierta evita el daño. El clima solo avanza cuando tú lo eliges.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></section>
+      <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. En el taller, combina cultivos maduros antes de cosechar. Coloca la fuente y tócala para regar todo desde el principio. Para moverla, usa Retirar.</li><li>La lluvia suave riega una vez. La lluvia fuerte arruina los brotes ya húmedos y encharca el terreno. Recupéralo con la azada. La cubierta evita el daño. Puedes avanzar un día cada 60 segundos. La fuente y Regar todo comparten una pausa de 15 segundos. Puedes regar a mano en cualquier momento.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></section>
         <section class="pack">      <div class="shelf"><button data-shelf="semillas" aria-pressed="${drawer === "semillas"}">Semillas</button><button data-shelf="compras" aria-pressed="${drawer === "compras"}">Mis compras</button></div>
       <div class="utensilios seeds">${list.map(toolButton).join("")}</div><p class="no-items">La tienda tiene árboles, flores y adornos para tu jardín.</p><p>Selecciona un objeto para usarlo en tu terreno. Cada compra es permanente.</p></section>
         <section class="workshop">
@@ -827,12 +844,15 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         -1,
         "cover",
       );
-    panel.querySelector("[data-day]").onclick = () => {
+    const advance = panel.querySelector("[data-day]");
+    cuentaAtras(advance, cells, "avanceEn", "Avanzar");
+    advance.onclick = () => {
+      if (espera(cells, "avanceEn")) return;
       if (danger && risk && !confirm("Se perderán " + risk + " brotes húmedos. ¿Avanzar de todos modos?"))
         return;
       apply(
         (map) => {
-          if ((map.dia || 0) !== day) return;
+          if ((map.dia || 0) !== day || espera(map, "avanceEn")) return;
           if (map.bomba || tomorrow === 1 || tomorrow === 2) {
             for (let i = 0; i < space; i++) {
               const crop = map[i];
@@ -844,6 +864,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
             }
           }
           map.dia = day + 1;
+          map.avanceEn = serverTimestamp();
           return map;
         },
         -1,
@@ -868,6 +889,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         "Pedido entregado · +6 fichas",
       );
     const rain = panel.querySelector("[data-rain]");
+    if (rain) cuentaAtras(rain, cells, "riegoEn", "Regar todo");
     if (rain)
       rain.onclick = () => {
         if (!Object.values(cells).some((c) => water[c])) {
@@ -876,7 +898,9 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         }
         apply(
           (map) => {
+            if (espera(map, "riegoEn") || !Object.values(map).some(c => water[c])) return;
             for (const key of Object.keys(map)) if (water[map[key]]) map[key] = water[map[key]];
+            map.riegoEn = serverTimestamp();
             return map;
           },
           -1,
@@ -897,7 +921,8 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
           const i = b.dataset.cell,
             old = cells[i] || null;
           if (old === "fuente" && tool !== "quitar") {
-            rain?.click();
+            if (rain?.disabled) status.textContent = "La fuente se está recargando. Puedes regar a mano.";
+            else rain?.click();
             return;
           }
           let next;

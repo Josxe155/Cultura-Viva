@@ -819,6 +819,14 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-tool="lavanda1"]');
     await p.click('[data-batch="plant"]');
     await p.click('[data-cell="0"]');
+    const adelantarReloj = ms => p.evaluate(ms => {
+      const now = Date.now;
+      Date.now = () => now() + ms;
+    },ms);
+    assert.ok(await p.isDisabled("[data-rain]"));
+    await p.click('[data-cell="0"]');
+    assert.equal((await p.evaluate(()=>JSON.parse(localStorage["viva/test/jardin"])))[1],"lavanda2");
+    await adelantarReloj(15000);
     await p.click("[data-rain]");
     assert.equal(await p.locator('[data-cell][aria-label*="Lavanda"]').count(),35);
     await p.click('[data-batch="pick"]');
@@ -845,6 +853,11 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     const readGarden = () => p.evaluate(()=>JSON.parse(localStorage["viva/test/jardin"]));
     await p.click("[data-day]");
     assert.equal((await readGarden())[0],"regado");
+    assert.ok(await p.isDisabled("[data-day]"));
+    await p.reload();
+    await p.click('[data-view="jardin"]');
+    assert.ok(await p.isDisabled("[data-day]"));
+    await adelantarReloj(60000);
     p.once("dialog", d=>d.dismiss());
     await p.click("[data-day]");
     assert.equal((await readGarden()).dia,1);
@@ -864,7 +877,12 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-bag]');
     await p.click('[data-tool="brote"]');
     await p.click('[data-cell="0"]');
-    for(let n=0;n<4;n++) await p.click("[data-day]");
+    // La recarga restablece el reloj simulado, pero conserva la marca del día anterior.
+    await adelantarReloj(60000);
+    for(let n=0;n<4;n++) {
+      await adelantarReloj(60000);
+      await p.click("[data-day]");
+    }
     assert.equal((await readGarden())[0],"flor");
     // El modo multiuso no requiere cambiar de herramienta entre acciones.
     await p.evaluate(()=>localStorage["viva/test/jardin"]=JSON.stringify({cesta:60,pedidos:5,vendidas:60,0:"fuente"}));

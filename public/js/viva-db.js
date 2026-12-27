@@ -6,6 +6,7 @@ import {
   get,
   set,
   runTransaction,
+  serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
 const db = getDatabase(
   app,
@@ -20,3 +21,13 @@ export const cambiar = (u, key, fn) =>
   runTransaction(path(u, key), fn, { applyLocally: false });
 export const bonus = async (u) =>
   (await get(ref(db, "bonusVivi/" + u.uid))).val();
+
+export { serverTimestamp };
+let offset;
+export function horaServidor() {
+  if (offset === undefined) {
+    offset = 0;
+    onValue(ref(db, ".info/serverTimeOffset"), snap => { offset = snap.val() || 0; });
+  }
+  return Date.now() + offset;
+}
