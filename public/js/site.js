@@ -4,6 +4,27 @@ import { participacion } from "./comunidad.js";
 import { makeIcon } from "/js/icons.js?v=menu-editor1";
 import { watchSession } from "/js/session.js?v=cursos1";
 
+const immediatePages = new Set(["/admin", "/buzon", "/compromiso", "/contacto", "/edicion", "/vivi"]);
+
+function syncPageTransition(event) {
+  if (!event.viewTransition) return;
+  let reduce = document.documentElement.classList.contains("menos-movimiento");
+  try {
+    reduce ||= localStorage.getItem("cv-menos-movimiento") === "1";
+  } catch {}
+  const destination = event.type === "pageswap" && event.activation?.entry?.url;
+  const immediate = destination && immediatePages.has(new URL(destination).pathname.replace(/(?:\.html|\/)$/, ""));
+  if (reduce || immediate) {
+    event.viewTransition.skipTransition();
+    return;
+  }
+  if (event.type === "pagereveal")
+    document.documentElement.classList.add("cv-page-transition");
+}
+
+window.addEventListener("pageswap", syncPageTransition);
+window.addEventListener("pagereveal", syncPageTransition);
+
 const nav = document.querySelector("#siteNav");
 const hamburger = document.querySelector("#hamb");
 const academicLinks = [

@@ -326,8 +326,8 @@ export async function renderAula(root, user, active, registeredCourse) {
     } else renderQuestion(panel);
     updatePause();
     const heading = panel.querySelector("h2");
-    if (previousView !== view && ["materias", "titulos", "ranking", "retos"].includes(view)) {
-      heading?.classList.add("aula-view-enter");
+    if (previousView && previousView !== view && ["materias", "titulos", "ranking", "retos"].includes(view)) {
+      panel.classList.add("aula-view-enter");
     }
     previousView = view;
     if (focus) heading?.focus();

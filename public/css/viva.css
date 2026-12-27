@@ -1545,7 +1545,7 @@ dialog.cover-view {padding:0;width:min(1080px,90vw,210dvh);background:#0f332b}
     --cv-enter-ease: cubic-bezier(.2, .75, .25, 1);
   }
 
-  html:not(.menos-movimiento) :is(.hero-copy, .cv-section-hero > .wrap, .aula-hero > .wrap) > :is(.eyebrow, h1) {
+  html:not(.menos-movimiento, .cv-page-transition) :is(.hero-copy, .cv-section-hero > .wrap, .aula-hero > .wrap) > :is(.eyebrow, h1) {
     animation: cv-section-in 280ms var(--cv-enter-ease);
   }
 
@@ -1561,7 +1561,11 @@ dialog.cover-view {padding:0;width:min(1080px,90vw,210dvh);background:#0f332b}
     animation: cv-backdrop-in 180ms ease-out;
   }
 
-  html:not(.menos-movimiento) :is(.aula-view-enter, #adminPanel .admin-tray:not([hidden])),
+  html:not(.menos-movimiento) .aula-view-enter {
+    animation: cv-panel-in 210ms var(--cv-enter-ease);
+  }
+
+  html:not(.menos-movimiento) #adminPanel .admin-tray:not([hidden]),
   html:not(.menos-movimiento) .cv-practice details[open] > :not(summary) {
     animation: cv-section-in 200ms var(--cv-enter-ease);
   }
@@ -1569,6 +1573,10 @@ dialog.cover-view {padding:0;width:min(1080px,90vw,210dvh);background:#0f332b}
   html:not(.menos-movimiento) :is(.aula-controls button, .rank-tabs button, #siteNav a) {
     transition: background-color 160ms ease-out, color 160ms ease-out, border-color 160ms ease-out;
   }
+}
+
+@keyframes cv-panel-in {
+  from { opacity: .65; translate: 0 5px; }
 }
 
 @keyframes cv-section-in {

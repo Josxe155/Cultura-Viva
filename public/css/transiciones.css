@@ -1,0 +1,21 @@
+/* Solo se carga en páginas de lectura, la portada y el Aula. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 220ms;
+  animation-timing-function: ease-in-out;
+}
+
+html.menos-movimiento::view-transition-group(root),
+html.menos-movimiento::view-transition-old(root),
+html.menos-movimiento::view-transition-new(root) {
+  animation: none;
+}
