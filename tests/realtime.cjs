@@ -53,6 +53,10 @@ function account(uid, verified = true) {
     await assert.rejects(plot.child("vendidas").set(3),/permission.denied/i);
     await plot.update({ampliacion:6,20:"fresa1",25:"calabaza2",35:"lavanda"});
     await plot.update({ampliacion:9,47:"colmena",36:"tulipan",pedidos:1});
+    await plot.update({rutas:1,compost:true,bomba:true,2:"uva1",3:"zanahoria2",4:"sandia"});
+    await assert.rejects(plot.child("rutas").set(7),/permission.denied/i);
+    await assert.rejects(plot.child("compost").set("sí"),/permission.denied/i);
+    await assert.rejects(other.parent.child("jardin").get(),/permission.denied/i);
     await assert.rejects(plot.child("ampliacion").set(10),/permission.denied/i);
     await assert.rejects(plot.child("21").set("fresa3"),/permission.denied/i);
     await assert.rejects(plot.child("48").set("flor"),/permission.denied/i);

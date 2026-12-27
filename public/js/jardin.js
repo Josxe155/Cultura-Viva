@@ -1,25 +1,47 @@
+import { routes, unlocked, finish, mountFlight, emblem } from "./panal.mjs";
 import { section as sectionMetric } from "./medicion.js";
 import { iniciarAudio, sonar } from "./efectos.js";
 import { precios, moneda } from "./avance.mjs";
 import { leer, cambiar } from "./viva-db.js";
+const upgrades = [
+  ["compost", "🌱", "Compost", 18, "Las semillas nacen con su primer riego."],
+  ["bomba", "💧", "Riego solar", 26, "Riega un nivel al pasar a un día sin lluvia."],
+];
 const varieties = [
+  { key: "zanahoria", label: "Zanahoria", icon: "🥕", goal: 24, color: "#ff8737" },
+  { key: "uva", label: "Uvas", icon: "🍇", goal: 36, color: "#a285ff" },
+  { key: "sandia", label: "Sandía", icon: "🍉", goal: 48, color: "#99da50" },
   { key: "fresa", label: "Fresa", icon: "🍓", goal: 3 },
   { key: "calabaza", label: "Calabaza", icon: "🎃", goal: 8 },
   { key: "lavanda", label: "Lavanda", icon: "🪻", goal: 15 },
 ];
-const trees = {limonero:"#fff061",cerezo:"#e91c47",ciruelo:"#8832ba",peral:"#cfee61"};
-const flowers = {tulipan:"#ed5ea0",margarita:"#fffdeb",amapola:"#ff5047",hortensia:"#94b5ff"};
+varieties.sort((a, b) => a.goal - b.goal);
+const trees = { limonero: "#fff061", cerezo: "#e91c47", ciruelo: "#8832ba", peral: "#cfee61" };
+const flowers = { tulipan: "#ed5ea0", margarita: "#fffdeb", amapola: "#ff5047", hortensia: "#94b5ff" };
 const decor = {
- farol:'<path stroke="#363a54" stroke-width="7" d="M50 78V31M33 78H67"/><path d="M27 25L50 7 73 25 64 55H36Z" fill="#ffe079" stroke="#613d36" stroke-width="5"/><circle class="lamp" cx="50" cy="35" r="12" fill="#fffeda"/>',
- estanque:'<ellipse cx="50" cy="58" rx="46" ry="27" fill="#75e2f8" stroke="#60858c" stroke-width="7"/><ellipse class="ondas" cx="50" cy="59" rx="32" ry="14" fill="none" stroke="#cfffff" stroke-width="3"/><ellipse cx="32" cy="48" rx="14" ry="8" fill="#4da658"/><path fill="#fd86ad" d="M31 50Q12 45 20 31L29 37 33 23 38 38 46 31Q51 45 31 50"/>',
- refugio:'<path fill="#ffd086" stroke="#98502d" stroke-width="5" d="M15 35L50 10 85 35V80H15Z"/><path d="M4 42L50 7 96 42" fill="none" stroke="#bb4c32" stroke-width="12"/><path fill="#5c3c36" d="M35 80V58A15 15 0 0 1 65 58V80"/><circle cx="50" cy="29" r="7" fill="#77d9e0"/>',
- colmena:'<path d="M10 77H90M18 63H82M21 49H79M26 35H74M36 21H64" stroke="#ed952a" stroke-width="15" stroke-linecap="round"/><path d="M14 73H86M20 59H80M24 45H76M29 31H71M38 17H62" stroke="#ffdb59" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="63" r="12" fill="#62321d"/><g class="bee"><circle cx="76" cy="16" r="6" fill="white"/><ellipse cx="80" cy="23" rx="9" ry="5" fill="#ffda45" stroke="#342520" stroke-width="3"/></g>'
+  farol:
+    '<path stroke="#363a54" stroke-width="7" d="M50 78V31M33 78H67"/><path d="M27 25L50 7 73 25 64 55H36Z" fill="#ffe079" stroke="#613d36" stroke-width="5"/><circle class="lamp" cx="50" cy="35" r="12" fill="#fffeda"/>',
+  estanque:
+    '<ellipse cx="50" cy="58" rx="46" ry="27" fill="#75e2f8" stroke="#60858c" stroke-width="7"/><ellipse class="ondas" cx="50" cy="59" rx="32" ry="14" fill="none" stroke="#cfffff" stroke-width="3"/><ellipse cx="32" cy="48" rx="14" ry="8" fill="#4da658"/><path fill="#fd86ad" d="M31 50Q12 45 20 31L29 37 33 23 38 38 46 31Q51 45 31 50"/>',
+  refugio:
+    '<path fill="#ffd086" stroke="#98502d" stroke-width="5" d="M15 35L50 10 85 35V80H15Z"/><path d="M4 42L50 7 96 42" fill="none" stroke="#bb4c32" stroke-width="12"/><path fill="#5c3c36" d="M35 80V58A15 15 0 0 1 65 58V80"/><circle cx="50" cy="29" r="7" fill="#77d9e0"/>',
+  colmena:
+    '<path d="M10 77H90M18 63H82M21 49H79M26 35H74M36 21H64" stroke="#ed952a" stroke-width="15" stroke-linecap="round"/><path d="M14 73H86M20 59H80M24 45H76M29 31H71M38 17H62" stroke="#ffdb59" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="63" r="12" fill="#62321d"/><g class="bee"><circle cx="76" cy="16" r="6" fill="white"/><ellipse cx="80" cy="23" rx="9" ry="5" fill="#ffda45" stroke="#342520" stroke-width="3"/></g>',
 };
 const nombres = {
   barro: "Tierra encharcada · usa la azada",
-  limonero:"Limonero", cerezo:"Cerezo", ciruelo:"Ciruelo", peral:"Peral",
-  tulipan:"Tulipán", margarita:"Margarita", amapola:"Amapola", hortensia:"Hortensia",
-  farol:"Farol", estanque:"Estanque", refugio:"Refugio", colmena:"Colmena",
+  limonero: "Limonero",
+  cerezo: "Cerezo",
+  ciruelo: "Ciruelo",
+  peral: "Peral",
+  tulipan: "Tulipán",
+  margarita: "Margarita",
+  amapola: "Amapola",
+  hortensia: "Hortensia",
+  farol: "Farol",
+  estanque: "Estanque",
+  refugio: "Refugio",
+  colmena: "Colmena",
   terreno: "Terreno",
   azada: "Azada",
   girasol: "Girasol",
@@ -32,46 +54,79 @@ const nombres = {
   quitar: "Retirar",
 };
 const stages = { brote: "regado", regado: "flor" };
-for (const {key,label} of varieties) {
-  stages[key+"1"] = key+"2";
-  stages[key+"2"] = key;
-  nombres[key+"1"] = "Brote de " + label.toLowerCase();
-  nombres[key+"2"] = label + " regada";
+for (const { key, label } of varieties) {
+  stages[key + "1"] = key + "2";
+  stages[key + "2"] = key;
+  nombres[key + "1"] = "Brote de " + label.toLowerCase();
+  nombres[key + "2"] = label + " regada";
   nombres[key] = label;
 }
 function harvestArt(item) {
+  if (item === "zanahoria")
+    return '<g transform="rotate(28 50 50)"><path d="M50 39L30 17M50 36L50 8M50 39L70 14" stroke="#399538" stroke-width="12" stroke-linecap="round"/><path d="M26 38Q48 19 74 38Q55 118 41 76Z" fill="#ff842a" stroke="#b94f1c" stroke-width="3"/><path d="M32 45h17M48 59h17M40 70h9" stroke="#ffd17c" stroke-width="5"/></g>';
+  if (item === "uva")
+    return (
+      '<path d="M46 34Q44 2 14 11Q21 35 46 34M48 30Q60 4 88 9Q76 38 48 30" fill="#62ac3f"/>' +
+      [3, 2, 1]
+        .map((count, row) =>
+          Array.from(
+            { length: count },
+            (_, i) =>
+              `<circle cx="${50 + (i - (count - 1) / 2) * 24}" cy="${33 + row * 19}" r="14" fill="#9764ce" stroke="#532976" stroke-width="3"/><circle cx="${46 + (i - (count - 1) / 2) * 24}" cy="${29 + row * 19}" r="4" fill="#f0c3ff"/>`,
+          ).join(""),
+        )
+        .join("")
+    );
+  if (item === "sandia")
+    return '<ellipse cx="50" cy="51" rx="42" ry="33" fill="#87d44b" stroke="#29783c" stroke-width="4"/><path d="M48 20Q23 50 48 82M56 20Q81 50 56 82M34 22Q-3 54 34 80M70 24Q103 50 70 78" fill="none" stroke="#318647" stroke-width="7"/>';
   if (item === "calabaza")
     return `<path d="M47 41Q55 22 67 20" stroke="#476126" stroke-width="8" fill="none"/>
       <path fill="#7ccc45" d="M52 33Q35 5 18 22Q30 41 52 33"/>
-      ${[22,36,64,78,50].map(x=>`<ellipse cx="${x}" cy="56" rx="15" ry="${27-Math.abs(x-50)/3}" fill="#ff942b" stroke="#d7631b" stroke-width="3"/>`).join("")}
+      ${[22, 36, 64, 78, 50].map((x) => `<ellipse cx="${x}" cy="56" rx="15" ry="${27 - Math.abs(x - 50) / 3}" fill="#ff942b" stroke="#d7631b" stroke-width="3"/>`).join("")}
       <ellipse cx="45" cy="42" rx="4" ry="7" fill="#ffdc73"/>`;
   if (item === "lavanda")
-    return [-32,-16,0,16,32].map(a=>`<g transform="rotate(${a} 50 80)">
+    return [-32, -16, 0, 16, 32]
+      .map(
+        (a) => `<g transform="rotate(${a} 50 80)">
       <path stroke="#508b48" stroke-width="4" d="M50 80V23"/><path fill="#83bb57" d="M50 80Q26 58 34 51Z"/>
-      ${[0,1,2,3,4].map(j=>`<ellipse cx="${j%2?47:53}" cy="${40-7*j}" rx="6" ry="8" fill="${["#53359e","#7046bd","#9659d8","#b880fa","#e6bfff"][j]}"/>`).join("")}</g>`).join("");
+      ${[0, 1, 2, 3, 4].map((j) => `<ellipse cx="${j % 2 ? 47 : 53}" cy="${40 - 7 * j}" rx="6" ry="8" fill="${["#53359e", "#7046bd", "#9659d8", "#b880fa", "#e6bfff"][j]}"/>`).join("")}</g>`,
+      )
+      .join("");
   return `<g fill="#66b64a" stroke="#2f723c" stroke-width="2"><path d="M49 76Q-20 39 15 23Q41 16 49 76M48 70Q64-4 91 28Q106 53 48 70M49 64Q8-8 60 8Q88 23 49 64"/></g>
-    ${[[30,44],[69,40],[50,57]].map(([x,y])=>`<g transform="translate(${x} ${y})"><path fill="#f54248" stroke="#b82436" stroke-width="2" d="M0 22Q-33-7 0-9Q33-7 0 22"/><path d="M-13-10L0-7L12-12L6-4L12 0L1-3L-6 2L-5-5Z" fill="#b3d746"/><path d="M-6 3h2m8-1h2m-7 8h2" stroke="#fff1a2" stroke-width="3"/></g>`).join("")}`;
+    ${[
+      [30, 44],
+      [69, 40],
+      [50, 57],
+    ]
+      .map(
+        ([x, y]) =>
+          `<g transform="translate(${x} ${y})"><path fill="#f54248" stroke="#b82436" stroke-width="2" d="M0 22Q-33-7 0-9Q33-7 0 22"/><path d="M-13-10L0-7L12-12L6-4L12 0L1-3L-6 2L-5-5Z" fill="#b3d746"/><path d="M-6 3h2m8-1h2m-7 8h2" stroke="#fff1a2" stroke-width="3"/></g>`,
+      )
+      .join("")}`;
 }
 const fruit = (x, y, color) =>
   `<circle cx="${x}" cy="${y}" r="6" fill="${color}" stroke="#713c2538" stroke-width="2"/><circle cx="${x - 2}" cy="${y - 2}" r="1.8" fill="#fff8"/>`;
 function art(item) {
-  if (item === "barro") return '<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#613f38" d="M4 60Q8 28 37 40T90 47Q98 72 65 78T4 60"/><ellipse cx="47" cy="57" rx="35" ry="13" fill="#6dbcdc"/><path stroke="#d2f9ff" stroke-width="5" d="M24 54h22m4 7h18"/></svg>';
+  if (item === "barro")
+    return '<svg viewBox="0 0 100 100" aria-hidden="true"><path fill="#613f38" d="M4 60Q8 28 37 40T90 47Q98 72 65 78T4 60"/><ellipse cx="47" cy="57" rx="35" ry="13" fill="#6dbcdc"/><path stroke="#d2f9ff" stroke-width="5" d="M24 54h22m4 7h18"/></svg>';
   const tree = trees[item] || ["manzano", "naranjo", "huerto"].includes(item);
   const flower = flowers[item] || ["girasol", "flor"].includes(item);
   const color = trees[item] || (item === "manzano" ? "#fd5244" : "#ffad25");
   let shape = "";
-  const variety = varieties.find(v=>item?.startsWith(v.key));
+  const variety = varieties.find((v) => item?.startsWith(v.key));
   if (variety && item !== variety.key) {
     const grown = item.endsWith("2");
-    return art(grown ? "regado" : "brote").replace("</svg>",
-      `<circle cx="50" cy="${grown ? 46 : 58}" r="6" fill="${{fresa:"#ff5865",lavanda:"#bda2ff",calabaza:"#ffac37"}[variety.key]}"/></svg>`);
+    return art(grown ? "regado" : "brote").replace(
+      "</svg>",
+      `<circle cx="50" cy="${grown ? 46 : 58}" r="6" fill="${{ fresa: "#ff5865", lavanda: "#bda2ff", calabaza: "#ffac37" }[variety.key] || variety.color}"/></svg>`,
+    );
   }
   if (decor[item]) shape = decor[item];
   else if (variety) shape = harvestArt(item);
   else if (tree)
     shape = `<path d="M44 80L48 37H55L59 80Z" fill="#7a412b"/><path d="M51 63L32 45M52 57L66 38" stroke="#89452e" stroke-width="6"/>
  <g fill="#236647"><circle cx="33" cy="42" r="24"/><circle cx="68" cy="42" r="23"/><circle cx="51" cy="27" r="27"/></g>
- <g fill="${item==="cerezo"?"#ef8fa6":item==="ciruelo"?"#609878":"#66ab45"}"><circle cx="31" cy="34" r="20"/><circle cx="65" cy="34" r="21"/><circle cx="48" cy="23" r="22"/></g>
+ <g fill="${item === "cerezo" ? "#ef8fa6" : item === "ciruelo" ? "#609878" : "#66ab45"}"><circle cx="31" cy="34" r="20"/><circle cx="65" cy="34" r="21"/><circle cx="48" cy="23" r="22"/></g>
  <ellipse cx="41" cy="15" rx="14" ry="8" fill="#a7d45b"/>${[
    [27, 31],
    [53, 42],
@@ -93,15 +148,33 @@ function art(item) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="79" rx="30" ry="8" fill="#48200630"/>${shape}</svg>`;
 }
 export async function garden(panel, state, user, buy) {
+  panel.classList.add("miel");
+  const sound = (key) => {
+    iniciarAudio();
+    sonar(key);
+  };
   const owns = state.compras || [];
   const cost = (key) => moneda + " " + precios[key];
   if (!owns.includes("terreno")) {
-    panel.innerHTML = `<section class="campo cerrado"><div class="finca"><span aria-hidden="true">🔒</span><h2 tabindex="-1">Desbloquea tu jardín virtual</h2><p>Tu primera parcela cuesta lo que ganas con tres ejercicios nuevos.</p><button class="btn" ${!user || state.saldo < 15 ? "disabled" : ""}>Desbloquear por ${cost("terreno")}</button><p>${user ? (state.saldo < 15 ? "Te faltan " + (15 - state.saldo) + " Puntos Viva." : "") : "Inicia sesión para comprar y guardar tu jardín."}</p></div></section>`;
-    panel.querySelector("button").onclick = () => { iniciarAudio(); sonar("expand"); return buy("terreno"); };
+    panel.innerHTML = `<section class="campo cerrado"><div class="finca"><small>JARDÍN VIRTUAL</small><h2 tabindex="-1">Valle Miel</h2><p>Cultiva tu huerto, reparte pedidos y guía a las abejas por seis rutas hasta su santuario.</p><progress aria-label="Puntos para el terreno" value="${Math.min(15, state.saldo)}" max="15"></progress><button class="btn" ${!user || state.saldo < 15 ? "disabled" : ""}>Desbloquear por ${cost("terreno")}</button><p>${user ? (state.saldo < 15 ? "Te faltan " + (15 - state.saldo) + " Puntos Viva." : "") : "Inicia sesión para comprar y guardar tu jardín."}</p></div></section>`;
+    panel.querySelector("button").onclick = () => {
+      sound("expand");
+      return buy("terreno");
+    };
+    const practice = document.createElement("details");
+    practice.className = "flight-demo";
+    practice.innerHTML = `<summary>${emblem("Abeja")} Practicar gratis · El primer vuelo</summary>
+      <p>Prueba el Panal sin gastar puntos. Para ganar fichas y guardar tus rutas, desbloquea el terreno.</p>
+      <div class="flight-game"></div>`;
+    panel.append(practice);
+    practice.ontoggle = () => {
+      const game = practice.querySelector(".flight-game");
+      if (practice.open && !game.firstChild) mountFlight(game, 0, true, sound, null, true);
+    };
     return;
   }
-  if (!panel.querySelector(".valley")) panel.innerHTML =
-    '<h2 tabindex="-1">Mi jardín</h2><p role="status">Abriendo tu terreno…</p>';
+  if (!panel.querySelector(".valley"))
+    panel.innerHTML = '<h2 tabindex="-1">Mi jardín</h2><p role="status">Abriendo tu terreno…</p>';
   let cells;
   try {
     cells = (await leer(user, "jardin")) || {};
@@ -110,12 +183,34 @@ export async function garden(panel, state, user, buy) {
       "No se pudo leer tu jardín. Vuelve a abrir la pestaña para reintentar.";
     return;
   }
-  let tool = owns.includes("azada") ? "surco" : "";
-  const ready = ["flor", "girasol", "manzano", "naranjo", "huerto", ...varieties.map(v=>v.key), ...Object.keys(trees), ...Object.keys(flowers)];
+  let tool = owns.includes("azada") ? "auto" : "";
+  let chosen = "brote";
+  let flight = -1;
+  let drawer = "semillas";
+  const ready = [
+    "flor",
+    "girasol",
+    "manzano",
+    "naranjo",
+    "huerto",
+    ...varieties.map((v) => v.key),
+    ...Object.keys(trees),
+    ...Object.keys(flowers),
+  ];
   const water = stages;
   const symbols = {
-    limonero:"🍋",cerezo:"🍒",ciruelo:"🟣",peral:"🍐",tulipan:"🌷",margarita:"🌼",amapola:"🌺",hortensia:"🪻",
-    farol:"🏮",estanque:"🪷",refugio:"🏡",colmena:"🐝",
+    limonero: "🍋",
+    cerezo: "🍒",
+    ciruelo: "🟣",
+    peral: "🍐",
+    tulipan: "🌷",
+    margarita: "🌼",
+    amapola: "🌺",
+    hortensia: "🪻",
+    farol: "🏮",
+    estanque: "🪷",
+    refugio: "🏡",
+    colmena: "🐝",
     surco: "⛏️",
     brote: "🌱",
     agua: "💧",
@@ -133,30 +228,65 @@ export async function garden(panel, state, user, buy) {
     cosecha: "Cosechar",
     quitar: "Retirar",
   };
-  for (const {key,icon} of varieties) symbols[key+"1"] = icon;
+  for (const { key, icon } of varieties) symbols[key + "1"] = icon;
   const costs = [0, 6, 18, 34, 54, 78, 108, 142, 180, 222];
   const milestones = [
-    [2, "atraer mariposas"], [3, "sembrar fresas"], [5, "regar todo el jardín"],
-    [8, "cultivar calabazas"], [10, "atraer luciérnagas"], [12, "cosechar en grupo"],
-    [15, "cultivar lavanda"], [20, "sembrar varios surcos a la vez"],
+    [2, "atraer mariposas"],
+    [3, "sembrar fresas"],
+    [5, "regar todo el jardín"],
+    [8, "cultivar calabazas"],
+    [10, "atraer luciérnagas"],
+    [12, "cosechar en grupo"],
+    [15, "cultivar lavanda"],
+    [20, "sembrar varios surcos a la vez"],
+    [24, "sembrar zanahorias"],
     [30, "preparar todas las parcelas vacías"],
+    [36, "cultivar uvas"],
+    [48, "cultivar sandías"],
   ];
   const orders = [
-    ["Ramo para la biblioteca", "flor", 2], ["Merienda de fresas","fresa",3],
-    ["Mercado de otoño","calabaza",4], ["Jardín aromático","lavanda",5],
-    ["Fiesta de la primavera","flor",6]
+    ["Ramo para la biblioteca", "flor", 2],
+    ["Merienda de fresas", "fresa", 3],
+    ["Mercado de otoño", "calabaza", 4],
+    ["Jardín aromático", "lavanda", 5],
+    ["Fiesta de la primavera", "flor", 6],
+    ["Sopa de la huerta", "zanahoria", 4],
+    ["Vendimia escolar", "uva", 5],
+    ["Picnic del valle", "sandia", 6],
   ];
   const price = 24;
   const forecast = ["☀️ Soleado", "🌦️ Lluvia suave", "⛈️ Lluvia fuerte", "🌤️ Despejado"];
-  const wet = c => c === "regado" || varieties.some(v => c === v.key+"2");
-  const sound = key => { iniciarAudio(); sonar(key); };
+  const wet = (c) => c === "regado" || varieties.some((v) => c === v.key + "2");
   let section = ".garden-layout";
-  const balance = (map) => (map.pedidos || 0) * 6 + (map.vendidas || 0) * 2 - costs[map.ampliacion || 0] - (map.cubierta ? price : 0);
+  const balance = (map) =>
+    (map.pedidos || 0) * 6 +
+    (map.vendidas || 0) * 2 +
+    6 * (map.rutas || 0) -
+    upgrades.reduce((sum, [key, , , fee]) => sum + (map[key] ? fee : 0), 0) -
+    costs[map.ampliacion || 0] -
+    (map.cubierta ? price : 0);
   function draw(note = "", changed = -1, effect = "") {
     const total = cells.cesta || 0;
-    const delivered=cells.pedidos || 0;
-    const [order,product,needed]=orders[delivered % orders.length];
-    const available=Object.values(cells).filter(c=>c===product).length;
+    const delivered = cells.pedidos || 0;
+    const [order, product, needed] = orders[delivered % orders.length];
+    const required = varieties.find((v) => v.key === product)?.goal || 0;
+    const wins = cells.rutas || 0;
+    const mission = routes[wins];
+    const canFly = unlocked(cells, wins);
+    const routeInfo = mission
+      ? canFly
+        ? "¡Ruta disponible!"
+        : Math.min(total, mission[1]) +
+          "/" +
+          mission[1] +
+          " cosechas · " +
+          Math.min(delivered, mission[2]) +
+          "/" +
+          mission[2] +
+          " pedidos"
+      : "¡Has restaurado el santuario!";
+
+    const available = Object.values(cells).filter((c) => c === product).length;
     const day = cells.dia || 0;
     const sky = day % forecast.length;
     const tomorrow = (sky + 1) % forecast.length;
@@ -166,37 +296,45 @@ export async function garden(panel, state, user, buy) {
     const stock = total - (cells.vendidas || 0);
     const size = cells.ampliacion || 0;
     const fee = costs[size + 1] - costs[size];
-    const keepOpen = panel.querySelector("details")?.open;
+    const keepOpen = panel.querySelector(".guide")?.open;
     const position = panel.scrollTop;
-    const wasFull =
-      document.fullscreenElement === panel ||
-      panel.classList.contains("garden-wide");
+    const wasFull = document.fullscreenElement === panel || panel.classList.contains("garden-wide");
     const level =
-      total >= 30 ? "Valle maestro" : total >= 20 ? "Reserva botánica" :
-      total >= 15 ? "Campos de lavanda" : total >= 10
-        ? "Valle en flor"
-        : total >= 5
-          ? "Bosque vivo"
-          : total >= 2
-            ? "Huerto joven"
-            : "Primera siembra";
-    const [goal, reward] = milestones.find(([n])=>total<n) || [];
-    const hint = !owns.includes("azada") ? "Consigue la azada en la tienda para comenzar."
-      : goal ? `Llega a ${goal} cosechas para ${reward}.` : "¡Has desbloqueado todos los cultivos y herramientas!";
+      wins === 6
+        ? "Santuario de la miel"
+        : total >= 30
+          ? "Valle maestro"
+          : total >= 20
+            ? "Reserva botánica"
+            : total >= 15
+              ? "Campos de lavanda"
+              : total >= 10
+                ? "Valle en flor"
+                : total >= 5
+                  ? "Bosque vivo"
+                  : total >= 2
+                    ? "Huerto joven"
+                    : "Primera siembra";
+    const [goal, reward] = milestones.find(([n]) => total < n) || [];
+    const hint = !owns.includes("azada")
+      ? "Consigue la azada en la tienda para comenzar."
+      : goal
+        ? `Llega a ${goal} cosechas para ${reward}.`
+        : "¡Has desbloqueado todos los cultivos y herramientas!";
     const seeds = ["brote"];
-    for (const v of varieties) if (total >= v.goal) {
-      seeds.push(v.key+"1");
-      tools[v.key+"1"] = v.label;
-    }
-    const ripe = Object.values(cells).filter(c=>ready.includes(c)).length;
+    for (const v of varieties)
+      if (total >= v.goal) {
+        seeds.push(v.key + "1");
+        tools[v.key + "1"] = v.label;
+      }
+    const ripe = Object.values(cells).filter((c) => ready.includes(c)).length;
     const space = 12 + size * 4;
-    const list = [
-      ...Object.keys(tools),
-      ...owns.filter((k) => k !== "terreno" && k !== "azada"),
-    ];
+    const list = [...seeds, ...owns.filter((k) => k !== "terreno" && k !== "azada")];
+    const toolButton = (k) =>
+      `<button data-tool="${k}" aria-pressed="${tool === k}"><span aria-hidden="true">${k === "auto" ? "🪄" : symbols[k]}</span>${k === "auto" ? "Multiuso" : tools[k] || nombres[k]}</button>`;
     const filter = panel.querySelector(".garden-market select")?.value || "todo";
     const preview = document.createElement("template");
-    preview.innerHTML = `<div class="garden-head"><div><h2 tabindex="-1">${level}</h2><p>${hint}</p></div>
+    preview.innerHTML = `<div class="garden-head"><div><small>VALLE MIEL · DÍA ${day + 1}</small><h2 tabindex="-1">${level}</h2><p>${hint}</p></div>
       <strong>🧺 ${total} ${total === 1 ? "cosecha" : "cosechas"}${goal ? `<progress aria-label="Progreso de cosechas" value="${total}" max="${goal}"></progress>` : ""}</strong></div>
     <div class="garden-bar">
       <div class="garden-balance"><span>🧺 ${stock} en cesta</span><span>🪙 ${balance(cells)} fichas</span></div>
@@ -209,44 +347,60 @@ export async function garden(panel, state, user, buy) {
       <button data-go=".delivery"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7ZM3 7l9 5 9-5m-9 5v10M7.5 4.5l9 5V13"/></svg>Pedidos</button>
       <button data-go=".seed-book"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15M6 9l2 .5M16 9.5l2-.5"/></svg>Álbum</button>
       <button data-go=".garden-market"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10v11h16V10M2 9l2-6h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM10 21v-6h4v6"/></svg>Tienda</button>
+      <button data-go=".flights"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Z"/><path d="m12 8 4 2v4l-4 2-4-2v-4Z"/></svg>Panal</button>
     </nav>
+    <section class="flights">
+      <div class="flight-top"><div><small>CAMPAÑA · ${wins}/6 RUTAS</small><h3>${mission?.[0] || "Santuario restaurado"}</h3><p>${routeInfo}</p></div><strong>🍯 +6 fichas por ruta nueva</strong></div>
+      <div class="route-list">${routes.map(([name, h, d], i) => `<button data-route="${i}" ${i > wins || !unlocked(cells, i) ? "disabled" : ""} aria-pressed="${flight === i}"><b>${i < wins ? "🏅" : i === wins && canFly ? "🐝" : "🔒"} ${i + 1}. ${name}</b><small>${i < wins ? "Volver a jugar" : h + " cosechas · " + d + " pedidos"}</small></button>`).join("")}</div>
+      <div class="flight-game"></div><p class="flight-note" aria-live="polite"></p>
+    </section>
     <div class="garden-layout">
       <div class="forecast sky-${sky}">
-        <div><small>DÍA ${day+1} · CLIMA DEL VALLE</small><strong>${forecast[sky]}</strong>
+        <div><small>DÍA ${day + 1} · CLIMA DEL VALLE</small><strong>${forecast[sky]}</strong>
         <span>Mañana · ${forecast[tomorrow]}</span></div>
-        <p>${danger ? "La tormenta estropeará los brotes ya regados ("+risk+"). Hazlos madurar o compra la cubierta." : cells.cubierta ? "🛡️ Cubierta activa · Tus plantas están protegidas." : "La lluvia riega los brotes. Avanza el día cuando quieras."}</p>
+        <p>${danger ? "La tormenta estropeará los brotes ya regados (" + risk + "). Hazlos madurar o compra la cubierta." : cells.cubierta ? "🛡️ Cubierta activa · Tus plantas están protegidas." : "La lluvia riega los brotes. Avanza el día cuando quieras."}</p>
         <button class="btn" data-day>Pasar al día siguiente →</button>
       </div><div class="campo valley ${effect}">
-      <div class="brisa" aria-hidden="true"><svg viewBox="-94 -94 188 188">${[0,90,180,270].map(angle=>`<g transform="rotate(${angle})"><path fill="#fff8df" stroke="#8c5334" stroke-width="4" d="M0 0V-87h24l-6 56H0"/><path stroke="#cc9057" stroke-width="3" d="M0-70h22M0-51h20"/></g>`).join("")}<circle r="12" fill="#e7a753" stroke="#78472c" stroke-width="5"/></svg></div>
+      <div class="meadow" aria-hidden="true"></div><div class="skybees" aria-hidden="true"></div>
+      <div class="brisa" aria-hidden="true"><svg viewBox="-94 -94 188 188">${[0, 90, 180, 270].map((angle) => `<g transform="rotate(${angle})"><path fill="#fff8df" stroke="#8c5334" stroke-width="4" d="M0 0V-87h24l-6 56H0"/><path stroke="#cc9057" stroke-width="3" d="M0-70h22M0-51h20"/></g>`).join("")}<circle r="12" fill="#e7a753" stroke="#78472c" stroke-width="5"/></svg></div>
       ${total >= 2 ? '<div class="butterfly" aria-hidden="true"><i></i></div>' : ""}
       ${total >= 10 ? '<div class="fireflies" aria-hidden="true"></div>' : ""}
       <div class="parcelas" data-fields="${space}">${Array.from({ length: 12 + size * 4 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""} ${i === changed ? "bloom" : ""}" aria-label="Parcela ${i + 1}, ${nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}${ready.includes(cells[i]) ? '<span aria-hidden="true">✦</span>' : ""}</button>`).join("")}</div></div>
-    <div class="tools-panel"><h3>Herramientas</h3>
-      <div class="utensilios">${owns.includes("azada") ? list.map((k) => `<button data-tool="${k}" aria-pressed="${tool === k}"><span aria-hidden="true">${symbols[k]}</span>${tools[k] || nombres[k]}</button>`).join("") : ""}</div>
+    <div class="tools-panel">
+      <button class="next-flight" data-flight><span aria-hidden="true">${wins === 6 ? "🏆" : emblem("Abeja")}</span><div><small>PANAL · ${wins}/6</small><b>${mission?.[0] || "Valle Miel"}</b>${routeInfo}</div><span>›</span></button>
+      <h3>Herramientas</h3>
+      ${
+        owns.includes("azada")
+          ? `<div class="utensilios basic">${["auto", "surco", "agua", "cosecha", "quitar"].map(toolButton).join("")}</div>
+      <div class="shelf"><button data-shelf="semillas" aria-pressed="${drawer === "semillas"}">Semillas</button><button data-shelf="compras" aria-pressed="${drawer === "compras"}">Mis compras</button></div>
+      <div class="utensilios seeds">${list.map(toolButton).join("")}</div><p class="no-items">La tienda tiene árboles, flores y adornos para tu jardín.</p>`
+          : `<button class="btn" data-shop>Conseguir azada · ${cost("azada")}</button>`
+      }
+      <p role="status"></p>
       <div class="garden-batch">
       ${fountain || total >= 5 ? `<button class="btn" data-rain>${fountain ? "⛲ Fuente · " : "💧 "}Regar todo</button>` : ""}
       ${total >= 12 ? `<button class="btn" data-batch="pick" ${ripe ? "" : "disabled"}>Cosechar todo (${ripe})</button>` : ""}
       ${total >= 20 ? '<button class="btn" data-batch="plant">Sembrar surcos</button>' : ""}
       ${total >= 30 ? '<button class="btn" data-batch="till">Preparar tierra vacía</button>' : ""}
       </div>
-      <p role="status"></p>
-      <details class="guide" ${keepOpen ? "open" : ""}><summary>📖 Cómo jugar</summary>
+      <details class="guide" ${keepOpen ? "open" : ""}><summary>Cómo jugar</summary><p>Con Multiuso, toca varias veces una parcela para arar, sembrar, regar y cosechar. Elige una semilla y vuelve a Multiuso para cambiar de cultivo. Deja plantas maduras en la tierra para los pedidos.</p>
       <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. Coloca la fuente y tócala para regar todo desde el principio. Para moverla, usa Retirar.</li><li>La lluvia suave riega una vez. La lluvia fuerte arruina los brotes ya húmedos y encharca el terreno. Recupéralo con la azada. La cubierta evita el daño. El clima solo avanza cuando tú lo eliges.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></details>
     </div></div>
     <section class="delivery cv-note">
-      ${art(product)}<div><p class="eyebrow">PEDIDO ${delivered+1} · BONO DE 6 FICHAS</p><h3>${order}</h3>
-      <p>Entrega directamente desde la tierra antes de cosechar. Tus plantas también sumarán a la cesta.</p>
-      <strong>${nombres[product] || "Flor"} · ${Math.min(needed,available)} de ${needed} listas</strong></div>
-      <button class="btn" data-deliver ${available<needed?"disabled":""}>Entregar pedido</button>
+      ${art(product)}<div><p class="eyebrow">PEDIDO ${delivered + 1} · BONO DE 6 FICHAS</p><h3>${order}</h3>
+      <p>${total < required ? "Desbloquea este cultivo al llegar a " + required + " cosechas." : "Deja las plantas maduras en la tierra y entrégalas aquí. Se sumarán a tu cesta."}</p><progress value="${Math.min(available, needed)}" max="${needed}" aria-label="Avance del pedido"></progress>
+      <strong>${nombres[product] || "Flor"} · ${Math.min(needed, available)} de ${needed} listas</strong></div>
+      <button class="btn" data-deliver ${available < needed ? "disabled" : ""}>Entregar pedido</button>
     </section>
-    <section class="seed-book"><h3>Álbum de cultivos</h3>
-      <div>${varieties.map(v=>`<article>${art(v.key)}<strong>${v.label}</strong><small>${total<v.goal ? "A las "+v.goal+" cosechas" : "En tu semillero"}</small></article>`).join("")}</div>
-      <p>${space} parcelas · ${ripe} para cosechar · ${Object.values(cells).filter(c=>water[c]).length} por regar</p>
+    <section class="seed-book"><h3>Álbum de cultivos</h3><p>${total} cosechas · ${delivered} pedidos · ${wins} rutas de polinización</p>
+      <div>${varieties.map((v) => `<article>${art(v.key)}<strong>${v.label}</strong><small>${total < v.goal ? "A las " + v.goal + " cosechas" : "En tu semillero"}</small></article>`).join("")}</div>
+      <p>${space} parcelas · ${ripe} para cosechar · ${Object.values(cells).filter((c) => water[c]).length} por regar</p>
     </section>
     <section class="garden-market"><p class="eyebrow">MERCADO DEL VALLE</p><h3>Tienda del jardín</h3>
     <p>${moneda} ${state.saldo} Puntos Viva disponibles. Cada compra se puede usar tantas veces como quieras.</p>
     <div class="canopy"><span aria-hidden="true">🛡️</span><div><strong>Cubierta de lluvia</strong><p>Protección permanente para todas las parcelas, incluso las futuras.</p></div>
-    <button class="btn" data-cover ${cells.cubierta || balance(cells)<price?"disabled":""}>${cells.cubierta?"Instalada":"Comprar · "+price+" fichas"}</button></div>
+    <button class="btn" data-cover ${cells.cubierta || balance(cells) < price ? "disabled" : ""}>${cells.cubierta ? "Instalada" : "Comprar · " + price + " fichas"}</button></div>
+    <div class="upgrades">${upgrades.map(([key, icon, title, fee, desc]) => `<article><b>${icon} ${title}</b><p>${desc}</p><button class="btn" data-upgrade="${key}" ${cells[key] || balance(cells) < fee ? "disabled" : ""}>${cells[key] ? "En uso" : fee + " fichas"}</button></article>`).join("")}</div>
     <label>Mostrar <select><option value="todo">Todo</option><option value="frutas">Frutales</option><option value="flores">Flores</option><option value="adornos">Decoración</option><option value="disponibles">A mi alcance</option></select></label>
    <div class="tienda">${Object.keys(precios)
      .slice(1)
@@ -254,14 +408,25 @@ export async function garden(panel, state, user, buy) {
        (k) =>
          `<button data-buy="${k}" ${owns.includes(k) || state.saldo < precios[k] || (!owns.includes("azada") && k !== "azada") ? "disabled" : ""}>${art(k)}<b>${nombres[k]}</b><span>${owns.includes(k) ? "En tu jardín" : cost(k)}</span></button>`,
      )
-     .join("")}</div><p class="empty-market" hidden>No hay compras disponibles con este filtro.</p></section>`;
+     .join(
+       "",
+     )}</div><p class="empty-market" hidden>No hay compras disponibles con este filtro.</p></section>`;
     const stage = panel.querySelector(".valley");
     const next = preview.content;
     if (!stage) {
       panel.replaceChildren(next);
     } else {
       // Conserva el paisaje, el vuelo y los cultivos que no cambiaron.
-      for (const selector of [".forecast", ".garden-head", ".garden-bar", ".tools-panel", ".garden-market", ".seed-book", ".delivery"]) {
+      for (const selector of [
+        ".flights",
+        ".forecast",
+        ".garden-head",
+        ".garden-bar",
+        ".tools-panel",
+        ".garden-market",
+        ".seed-book",
+        ".delivery",
+      ]) {
         panel.querySelector(selector).replaceWith(next.querySelector(selector));
       }
       for (const selector of [".butterfly", ".fireflies"]) {
@@ -275,7 +440,10 @@ export async function garden(panel, state, user, buy) {
       for (const tile of tiles) {
         const old = plot.children[Number(tile.dataset.cell)];
         if (!old) plot.append(tile);
-        else if (old.getAttribute("aria-label") !== tile.getAttribute("aria-label") || tile.classList.contains("bloom"))
+        else if (
+          old.getAttribute("aria-label") !== tile.getAttribute("aria-label") ||
+          tile.classList.contains("bloom")
+        )
           old.replaceWith(tile);
         else old.classList.remove("bloom");
       }
@@ -288,13 +456,83 @@ export async function garden(panel, state, user, buy) {
     }
     const valley = panel.querySelector(".valley");
     valley.dataset.sky = sky;
+    const bees = valley.querySelector(".skybees");
+    if (bees.childElementCount !== wins)
+      bees.innerHTML = Array.from(
+        { length: wins },
+        (_, i) => `<i style="--i:${i}">${emblem("Abeja")}</i>`,
+      ).join("");
+    const flights = panel.querySelector(".flights");
+    function play(index) {
+      flight = index;
+      for (const b of flights.querySelectorAll("[data-route]"))
+        b.setAttribute("aria-pressed", +b.dataset.route === index);
+      if (index < 0) return;
+      mountFlight(flights.querySelector(".flight-game"), index, index < wins, sound, async () => {
+        flight = -1;
+        await apply((map) => finish(map, index), -1, "honey");
+      });
+    }
+    flights.querySelectorAll("[data-route]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          sound("tap");
+          play(+b.dataset.route);
+        }),
+    );
+    function showGame() {
+      if (!flights.querySelector(".honey-grid") && (flight >= 0 || canFly))
+        play(flight >= 0 ? flight : wins);
+    }
+    if (effect === "honey") {
+      const prize = flights.querySelector(".flight-note");
+      prize.innerHTML = `${emblem("Abeja")} <strong>${wins === 6 ? "¡Santuario restaurado!" : "¡Ruta completada!"}</strong> +6 fichas · Una nueva abeja vive en tu jardín.`;
+      flights.querySelector(".flight-top").after(prize);
+      prize.tabIndex = -1;
+    }
+    for (const [key, , , fee] of upgrades) {
+      panel.querySelector('[data-upgrade="' + key + '"]').onclick = () =>
+        apply(
+          (map) => {
+            if (map[key] || balance(map) < fee) return;
+            map[key] = true;
+            return map;
+          },
+          -1,
+          "cover",
+        );
+    }
+    function shelf(value) {
+      drawer = value;
+      panel
+        .querySelectorAll("[data-shelf]")
+        .forEach((b) => b.setAttribute("aria-pressed", b.dataset.shelf === drawer));
+      panel
+        .querySelectorAll(".seeds button")
+        .forEach((b) => (b.hidden = seeds.includes(b.dataset.tool) !== (drawer === "semillas")));
+      const empty = panel.querySelector(".no-items");
+      if (empty) empty.hidden = !!panel.querySelector(".seeds button:not([hidden])");
+    }
+    shelf(drawer);
+    panel.querySelectorAll("[data-shelf]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          sound("tap");
+          shelf(b.dataset.shelf);
+        }),
+    );
+    panel.querySelector("[data-flight]").onclick = () =>
+      panel.querySelector('[data-go=".flights"]').click();
+    const shop = panel.querySelector("[data-shop]");
+    if (shop) shop.onclick = () => panel.querySelector('[data-go=".garden-market"]').click();
     for (const tile of valley.querySelectorAll("[data-cell]")) {
       const item = cells[tile.dataset.cell];
       tile.classList.toggle("at-risk", danger && wet(item));
-      if (item === "fuente") tile.setAttribute("aria-label","Fuente · Regar todo");
+      if (item === "fuente") tile.setAttribute("aria-label", "Fuente · Regar todo");
     }
     function showSection(key) {
       section = key;
+      if (key === ".flights") showGame();
       for (const b of panel.querySelectorAll("[data-go]")) {
         const active = b.dataset.go === key;
         b.setAttribute("aria-pressed", String(active));
@@ -307,12 +545,8 @@ export async function garden(panel, state, user, buy) {
     const screenLabel = () => {
       const button = panel.querySelector("[data-screen]");
       if (!button) return;
-      const full =
-        document.fullscreenElement === panel ||
-        panel.classList.contains("garden-wide");
-      button.textContent = full
-        ? "Salir de pantalla completa"
-        : "⛶ Pantalla completa";
+      const full = document.fullscreenElement === panel || panel.classList.contains("garden-wide");
+      button.textContent = full ? "Salir de pantalla completa" : "⛶ Pantalla completa";
       button.setAttribute("aria-pressed", String(full));
     };
     panel.onfullscreenchange = screenLabel;
@@ -325,8 +559,7 @@ export async function garden(panel, state, user, buy) {
     screen.onclick = async () => {
       sound("tap");
       if (document.fullscreenElement === panel) await document.exitFullscreen();
-      else if (panel.classList.contains("garden-wide"))
-        panel.classList.remove("garden-wide");
+      else if (panel.classList.contains("garden-wide")) panel.classList.remove("garden-wide");
       else {
         try {
           await panel.requestFullscreen();
@@ -358,31 +591,47 @@ export async function garden(panel, state, user, buy) {
           -1,
           "expand",
         );
-    const status = panel.querySelector("[role=status]");
+    const status = panel.querySelector(".tools-panel [role=status]");
 
     const tips = {
+      auto:
+        "Toca una parcela para avanzar un paso. Semilla activa: " +
+        (chosen === "brote" ? "flor" : tools[chosen]) +
+        ".",
       surco: "Toca una parcela vacía para preparar la tierra.",
       brote: "Elige un surco para sembrar.",
       agua: "Riega un brote dos veces hasta que florezca.",
-      cosecha:
-        "Recoge una planta con estrella. El surco quedará listo para sembrar.",
+      cosecha: "Recoge una planta con estrella. El surco quedará listo para sembrar.",
       quitar: "Retira una planta o un surco sin cosechar.",
     };
-    for (const v of varieties) tips[v.key+"1"] = "Elige un surco para sembrar " + v.label.toLowerCase() + ". Riega dos veces.";
+    for (const v of varieties)
+      tips[v.key + "1"] = "Elige un surco para sembrar " + v.label.toLowerCase() + ". Riega dos veces.";
     const tip = () =>
-      tips[tool] ||
-      (tool
-        ? "Elige un surco para colocar tu compra."
-        : "Primero necesitas una azada.");
-    const flooded = Object.values(cells).filter(c => c === "barro").length;
-    status.textContent = note || (flooded ? "Parcelas encharcadas: "+flooded+". Usa la azada para drenarlas." : tip());
-    if (note && section !== ".garden-layout") panel.querySelector(".garden-bar").append(note);
+      tips[tool] || (tool ? "Elige un surco para colocar tu compra." : "Primero necesitas una azada.");
+    const flooded = Object.values(cells).filter((c) => c === "barro").length;
+    status.textContent =
+      note || (flooded ? "Parcelas encharcadas: " + flooded + ". Usa la azada para drenarlas." : tip());
+    if (note && section !== ".garden-layout") {
+      const notice = document.createElement("p");
+      notice.setAttribute("role", "status");
+      notice.textContent = note;
+      panel.querySelector(section).append(notice);
+    }
     function highlight() {
       for (const tile of panel.querySelectorAll("[data-cell]")) {
         const crop = cells[tile.dataset.cell];
-        const eligible = tool === "surco" ? !crop || crop === "barro" : tool === "agua" ? !!water[crop]
-          : tool === "cosecha" ? ready.includes(crop) : tool === "quitar" ? !!crop
-          : !!tool && crop === "surco";
+        const eligible =
+          tool === "auto"
+            ? ready.includes(crop)
+            : tool === "surco"
+              ? !crop || crop === "barro"
+              : tool === "agua"
+                ? !!water[crop]
+                : tool === "cosecha"
+                  ? ready.includes(crop)
+                  : tool === "quitar"
+                    ? !!crop
+                    : !!tool && crop === "surco";
         tile.classList.toggle("eligible", eligible);
       }
     }
@@ -392,44 +641,61 @@ export async function garden(panel, state, user, buy) {
         (b.onclick = () => {
           sound("tap");
           tool = b.dataset.tool;
+          if (seeds.includes(tool)) chosen = tool;
           highlight();
           for (const btn of panel.querySelectorAll("[data-tool]"))
             btn.setAttribute("aria-pressed", btn === b);
           status.textContent = tip();
         }),
     );
+    const sow = (map, seed) => (map.compost && water[seed] ? water[seed] : seed);
     async function apply(update, i, fx) {
       iniciarAudio();
       const focused = document.activeElement;
-      const action = ["sell", "expand", "rain", "day", "cover"].find(k => focused?.hasAttribute("data-" + k));
+      const action = ["sell", "expand", "rain", "day", "cover"].find((k) =>
+        focused?.hasAttribute("data-" + k),
+      );
+      const oldTotal = cells.cesta || 0;
       panel.inert = true;
       try {
-        const result = await cambiar(user, "jardin", (current) =>
-          update({ ...(current ?? cells) }),
-        );
+        const result = await cambiar(user, "jardin", (current) => update({ ...(current ?? cells) }));
         cells = result.snapshot.val() || {};
         if (!panel.isConnected) return;
         if (result.committed)
           sonar(
-            ["cover","storm","sun","expand","plant","harvest"].includes(fx) ? fx : fx === "sold"
-              ? "vender"
-              : fx === "rain"
-                ? "agua"
-                : fx === "picked"
-                  ? "cosecha"
-                  : tool,
+            ["honey", "cover", "storm", "sun", "expand", "plant", "harvest"].includes(fx)
+              ? fx
+              : fx === "sold"
+                ? "vender"
+                : fx === "rain"
+                  ? "agua"
+                  : fx === "picked"
+                    ? "cosecha"
+                    : tool,
           );
+        const unlocks = milestones.filter(([n]) => n > oldTotal && n <= cells.cesta);
+        const news = unlocks.length
+          ? "¡Ya puedes " + unlocks.map(([, name]) => name).join(", ") + "!"
+          : "";
         draw(
-          result.committed ? "" : "La parcela cambió. Comprueba tu jardín.",
+          result.committed ? news : "La parcela cambió. Comprueba tu jardín.",
           result.committed ? i : -1,
           result.committed ? fx : "",
         );
       } catch {
+        if (fx === "honey") play(wins);
         panel.querySelector(".garden-bar").append("No se guardó el cambio. Revisa tu conexión.");
       } finally {
         panel.inert = false;
-        const target = i >= 0 ? panel.querySelector('[data-cell="' + i + '"]')
-          : action && panel.querySelector("[data-" + action + "]");
+        if (fx === "honey" && panel.isConnected) {
+          const prize = panel.querySelector(".flight-note:not(:empty)");
+          prize?.focus({ preventScroll: true });
+          prize?.scrollIntoView({ block: "nearest" });
+        }
+        const target =
+          i >= 0
+            ? panel.querySelector('[data-cell="' + i + '"]')
+            : action && panel.querySelector("[data-" + action + "]");
         if (target && !target.disabled && document.activeElement === document.body)
           target.focus({ preventScroll: true });
       }
@@ -437,75 +703,122 @@ export async function garden(panel, state, user, buy) {
     for (const button of panel.querySelectorAll("[data-batch]")) {
       button.onclick = () => {
         const action = button.dataset.batch;
-        if (action === "plant" && !seeds.includes(tool)) {
-          status.textContent = "Elige primero una semilla, fresa, calabaza o lavanda.";
+        if (action === "plant" && !seeds.includes(tool) && tool !== "auto") {
+          status.textContent = "Elige primero un cultivo de la pestaña Semillas.";
           return;
         }
-        const targets = Array.from({length: space}, (_,i)=>i).filter(i=>
-          action === "pick" ? ready.includes(cells[i]) : action === "plant" ? cells[i] === "surco" : !cells[i]);
+        const targets = Array.from({ length: space }, (_, i) => i).filter((i) =>
+          action === "pick"
+            ? ready.includes(cells[i])
+            : action === "plant"
+              ? cells[i] === "surco"
+              : !cells[i],
+        );
         if (!targets.length) {
-          status.textContent = action === "plant" ? "Prepara surcos con la azada." : "No hay parcelas disponibles.";
+          status.textContent =
+            action === "plant" ? "Prepara surcos con la azada." : "No hay parcelas disponibles.";
           return;
         }
-        apply(map=>{
-          if (targets.some(i=>map[i] !== cells[i])) return;
-          for (const i of targets) map[i] = action === "plant" ? tool : "surco";
-          if (action === "pick") map.cesta = (map.cesta || 0) + targets.length;
-          return map;
-        }, -1, action === "pick" ? "harvest" : "plant");
+        apply(
+          (map) => {
+            if (targets.some((i) => map[i] !== cells[i])) return;
+            for (const i of targets)
+              map[i] = action === "plant" ? sow(map, tool === "auto" ? chosen : tool) : "surco";
+            if (action === "pick") map.cesta = (map.cesta || 0) + targets.length;
+            return map;
+          },
+          -1,
+          action === "pick" ? "harvest" : "plant",
+        );
       };
     }
-    const market=panel.querySelector(".garden-market select");
+    const market = panel.querySelector(".garden-market select");
     market.addEventListener("change", () => sound("tap"));
     panel.querySelector(".guide summary").onclick = () => sound("tap");
-    market.value=filter;
-    market.onchange=()=>{
-      for (const b of panel.querySelectorAll("[data-buy]")){
-        const key=b.dataset.buy;
-        const category=trees[key]||["manzano","naranjo"].includes(key)?"frutas":
-          flowers[key]||key==="girasol"?"flores":key==="azada"?"equipo":"adornos";
-        b.hidden=market.value==="disponibles"?b.disabled:market.value!=="todo"&&market.value!==category;
+    market.value = filter;
+    market.onchange = () => {
+      for (const b of panel.querySelectorAll("[data-buy]")) {
+        const key = b.dataset.buy;
+        const category =
+          trees[key] || ["manzano", "naranjo"].includes(key)
+            ? "frutas"
+            : flowers[key] || key === "girasol"
+              ? "flores"
+              : key === "azada"
+                ? "equipo"
+                : "adornos";
+        b.hidden =
+          market.value === "disponibles"
+            ? b.disabled
+            : market.value !== "todo" && market.value !== category;
       }
-      panel.querySelector(".empty-market").hidden=!!panel.querySelector("[data-buy]:not([hidden])");
+      panel.querySelector(".empty-market").hidden = !!panel.querySelector("[data-buy]:not([hidden])");
     };
     market.onchange();
-    for(const b of panel.querySelectorAll("[data-go]")) b.onclick=()=>{
-      sound("tap");
-      sectionMetric({".garden-layout":"cultivar", ".delivery":"pedidos", ".seed-book":"album", ".garden-market":"tienda"}[b.dataset.go]);
-      showSection(b.dataset.go);
-    };
-    panel.querySelector("[data-cover]").onclick = () => apply(map => {
-      if (map.cubierta || balance(map) < price) return;
-      map.cubierta = true;
-      return map;
-    }, -1, "cover");
+    for (const b of panel.querySelectorAll("[data-go]"))
+      b.onclick = () => {
+        sound("tap");
+        if (b.dataset.go !== ".flights")
+          sectionMetric(
+            {
+              ".garden-layout": "cultivar",
+              ".delivery": "pedidos",
+              ".seed-book": "album",
+              ".garden-market": "tienda",
+            }[b.dataset.go],
+          );
+        showSection(b.dataset.go);
+        if (b.getBoundingClientRect().top < 85) b.scrollIntoView({ block: "center" });
+      };
+    panel.querySelector("[data-cover]").onclick = () =>
+      apply(
+        (map) => {
+          if (map.cubierta || balance(map) < price) return;
+          map.cubierta = true;
+          return map;
+        },
+        -1,
+        "cover",
+      );
     panel.querySelector("[data-day]").onclick = () => {
-      if (danger && risk && !confirm("Se perderán "+risk+" brotes húmedos. ¿Avanzar de todos modos?")) return;
-      apply(map => {
-        if ((map.dia || 0) !== day) return;
-        if (tomorrow === 1 || tomorrow === 2) {
-          for (let i=0; i<space; i++) {
-            const crop = map[i];
-            if (!water[crop]) continue;
-            if (tomorrow === 2 && !map.cubierta && wet(crop)) {
-              if (!danger || cells[i] !== crop) return;
-              map[i] = "barro";
-            } else map[i] = water[crop];
+      if (danger && risk && !confirm("Se perderán " + risk + " brotes húmedos. ¿Avanzar de todos modos?"))
+        return;
+      apply(
+        (map) => {
+          if ((map.dia || 0) !== day) return;
+          if (map.bomba || tomorrow === 1 || tomorrow === 2) {
+            for (let i = 0; i < space; i++) {
+              const crop = map[i];
+              if (!water[crop]) continue;
+              if (tomorrow === 2 && !map.cubierta && wet(crop)) {
+                if (!danger || cells[i] !== crop) return;
+                map[i] = "barro";
+              } else map[i] = water[crop];
+            }
           }
-        }
-        map.dia = day + 1;
-        return map;
-      }, -1, ["sun","rain","storm","sun"][tomorrow]);
+          map.dia = day + 1;
+          return map;
+        },
+        -1,
+        ["sun", "rain", "storm", "sun"][tomorrow],
+      );
     };
-    panel.querySelector("[data-deliver]").onclick=()=>apply(map=>{
-      if ((map.pedidos||0)!==delivered) return;
-      const found=Object.keys(map).filter(k=>map[k]===product).slice(0,needed);
-      if(found.length<needed)return;
-      found.forEach(k=>map[k]="surco");
-      map.cesta=(map.cesta||0)+needed;
-      map.pedidos=delivered+1;
-      return map;
-    },-1,"harvest");
+    panel.querySelector("[data-deliver]").onclick = () =>
+      apply(
+        (map) => {
+          if ((map.pedidos || 0) !== delivered) return;
+          const found = Object.keys(map)
+            .filter((k) => map[k] === product)
+            .slice(0, needed);
+          if (found.length < needed) return;
+          found.forEach((k) => (map[k] = "surco"));
+          map.cesta = (map.cesta || 0) + needed;
+          map.pedidos = delivered + 1;
+          return map;
+        },
+        -1,
+        "harvest",
+      );
     const rain = panel.querySelector("[data-rain]");
     if (rain)
       rain.onclick = () => {
@@ -515,17 +828,20 @@ export async function garden(panel, state, user, buy) {
         }
         apply(
           (map) => {
-            for (const key of Object.keys(map))
-              if (water[map[key]]) map[key] = water[map[key]];
+            for (const key of Object.keys(map)) if (water[map[key]]) map[key] = water[map[key]];
             return map;
           },
           -1,
           "rain",
         );
       };
-    panel
-      .querySelectorAll("[data-buy]")
-      .forEach((b) => (b.onclick = () => { sound("vender"); return buy(b.dataset.buy); }));
+    panel.querySelectorAll("[data-buy]").forEach(
+      (b) =>
+        (b.onclick = () => {
+          sound("vender");
+          return buy(b.dataset.buy);
+        }),
+    );
     panel.querySelectorAll("[data-cell]").forEach(
       (b) =>
         (b.onclick = async () => {
@@ -536,37 +852,53 @@ export async function garden(panel, state, user, buy) {
             return;
           }
           let next;
-          if (old === "barro" && tool !== "surco") {
+          const action =
+            tool === "auto"
+              ? !old || old === "barro"
+                ? "surco"
+                : old === "surco"
+                  ? chosen
+                  : water[old]
+                    ? "agua"
+                    : ready.includes(old)
+                      ? "cosecha"
+                      : ""
+              : tool;
+          if (old === "barro" && action !== "surco") {
             sound("quitar");
             status.textContent = "Usa la azada para drenar esta parcela.";
             return;
           }
-          if (tool === "cosecha" && ready.includes(old)) next = "surco";
-          else if (tool === "quitar" && old) next = null;
-          else if (tool === "surco" && (!old || old === "barro")) next = "surco";
-          else if (tool === "agua") next = water[old];
-          else if (old === "surco" && (seeds.includes(tool) || owns.includes(tool)))
-            next = tool;
+          if (action === "cosecha" && ready.includes(old)) next = "surco";
+          else if (action === "quitar" && old) next = null;
+          else if (action === "surco" && (!old || old === "barro")) next = "surco";
+          else if (action === "agua") next = water[old];
+          else if (old === "surco" && (seeds.includes(action) || owns.includes(action))) next = action;
           if (next === undefined) {
-            status.textContent = !old ? "Prepara esta parcela con la azada."
-              : old === "surco" ? "La tierra está lista. Elige una semilla o una planta."
-              : ready.includes(old) ? "¡Ya maduró! Selecciona Cosechar."
-              : old === "fuente" || decor[old] ? "Usa Retirar si quieres mover el adorno."
-              : ready.includes(water[old]) ? "Riega una vez más para que florezca."
-              : "Elige Agua para regar el brote.";
+            status.textContent = !old
+              ? "Prepara esta parcela con la azada."
+              : old === "surco"
+                ? "La tierra está lista. Elige una semilla o una planta."
+                : ready.includes(old)
+                  ? "¡Ya maduró! Selecciona Cosechar."
+                  : old === "fuente" || decor[old]
+                    ? "Usa Retirar si quieres mover el adorno."
+                    : ready.includes(water[old])
+                      ? "Riega una vez más para que florezca."
+                      : "Elige Agua para regar el brote.";
             return;
           }
-          const harvest = tool === "cosecha";
+          const harvest = action === "cosecha";
           await apply(
             (map) => {
               if ((map[i] || null) !== old) return undefined;
               if (next === null) delete map[i];
-              else map[i] = next;
+              else map[i] = old === "surco" ? sow(map, next) : next;
               if (harvest) map.cesta = (map.cesta || 0) + 1;
               return map;
             },
             Number(i),
-            harvest ? "picked" : tool === "agua" ? "rain" : "",
+            harvest ? "picked" : action === "agua" ? "rain" : action === "surco" ? "plant" : "tap",
           );
         }),
     );

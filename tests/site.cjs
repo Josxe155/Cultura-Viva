@@ -752,6 +752,11 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.reload();
     await p.click('[data-view="jardin"]');
     await recorded("abrir_jardin");
+    await p.click(".flight-demo summary");
+    for (const i of [13,9,10,14,15,11]) await p.locator(".flight-demo .honey-grid button").nth(i).click();
+    await p.getByText(/Práctica completada/).waitFor();
+    assert.equal(await p.evaluate(()=>localStorage.getItem("viva/test/jardin")),null);
+    assert.equal(await p.locator('.aula-summary strong').first().innerText(),"30");
     await p.locator('.finca button').click();
     await p.click('[data-go=".garden-market"]');
     await p.click('[data-buy="azada"]');
@@ -770,7 +775,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-buy="manzano"]');
     await p.waitForSelector('[data-tool="surco"]:visible');
     await p.click('[data-tool="surco"]');await p.click('[data-cell="1"]');
-    await p.click('[data-tool="manzano"]');await p.click('[data-cell="1"]');
+    await p.click('[data-shelf="compras"]');await p.click('[data-tool="manzano"]');await p.click('[data-cell="1"]');
     assert.equal(await p.locator('.aula-summary strong').first().innerText(),'0');
     assert.equal(await p.locator('[data-view="dia"],[data-view="historia"]').count(),0);
     await p.click('[data-tool="cosecha"]');
@@ -790,7 +795,7 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click("[data-sell]");
     await p.getByText("🪙 4 fichas").waitFor();
     assert.equal(await p.locator("[data-cell]").count(),12);
-    await p.click('[data-tool="manzano"]');await p.click('[data-cell="1"]');
+    await p.click('[data-shelf="compras"]');await p.click('[data-tool="manzano"]');await p.click('[data-cell="1"]');
     await p.click('[data-tool="cosecha"]');await p.click('[data-cell="1"]');
     await p.click("[data-sell]");
     await p.click("[data-expand]");
@@ -855,6 +860,46 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-cell="0"]');
     for(let n=0;n<4;n++) await p.click("[data-day]");
     assert.equal((await readGarden())[0],"flor");
+    // El modo multiuso no requiere cambiar de herramienta entre acciones.
+    await p.evaluate(()=>localStorage["viva/test/jardin"]=JSON.stringify({cesta:60,pedidos:5,vendidas:60,0:"fuente"}));
+    await p.reload();
+    await p.click('[data-view="jardin"]');
+    for (let step=0;step<5;step++) await p.click('[data-cell="1"]');
+    assert.equal((await readGarden()).cesta,61);
+    const {puzzle} = await import("../public/js/panal.mjs");
+    await p.click('[data-go=".flights"]');
+    for(let index=0;index<6;index++){
+      const path=puzzle(index).path;
+      if(index===0) {
+        await p.click("[data-hint]");
+        assert.equal(await p.locator(".honey-grid .hint").count(),1);
+        await p.locator(".honey-grid button").nth(path[0]).press("ArrowRight");
+        await p.click("[data-undo]");
+      }
+      for(const cell of path.slice(1)) await p.locator(".honey-grid button").nth(cell).click();
+      await p.waitForFunction(n=>JSON.parse(localStorage["viva/test/jardin"]).rutas===n,index+1);
+    }
+    assert.equal(await p.locator(".skybees i").count(),6);
+    await p.click('[data-route="0"]');
+    for(const cell of puzzle(0).path.slice(1)) await p.locator(".honey-grid button").nth(cell).click();
+    assert.equal((await readGarden()).rutas,6);
+    await p.click('[data-go=".garden-market"]');
+    await p.click('[data-upgrade="compost"]');
+    await p.click('[data-upgrade="bomba"]');
+    await p.click('[data-go=".garden-layout"]');
+    for(const [i,name] of ["uva","zanahoria","sandia"].entries()){
+      await p.click('[data-tool="surco"]');
+      await p.click('[data-cell="'+(i+2)+'"]');
+      await p.click('[data-tool="'+name+'1"]');
+      await p.click('[data-cell="'+(i+2)+'"]');
+      assert.equal((await readGarden())[i+2],name+'2');
+    }
+    await p.click("[data-day]");
+    assert.equal((await readGarden())[2],"uva");
+    await p.reload();
+    await p.click('[data-view="jardin"]');
+    await p.locator('[data-cell="0"] .chorro').waitFor();
+    assert.equal(await p.locator(".skybees i").count(),6);
     for(const view of ['retos','ranking'])await p.click('[data-view="'+view+'"]');
     await p.click('#hamb');await p.click('.cv-config');
     assert.equal(await p.locator(".preferencias select").count(), 0);

@@ -1,0 +1,566 @@
+/* Valle Miel */
+#aulaView.miel {
+  --card: #fffef7;
+  --fern: #17543e;
+  --stroke: #c8dfc8;
+  --pale: #edf6e5;
+  --gold: #ffca55;
+  color: var(--fern);
+  font:
+    650 1rem/1.4 Nunito,
+    sans-serif;
+}
+.noche #aulaView.miel {
+  --card: #142f2c;
+  --fern: #e1f9e9;
+  --stroke: #396353;
+  --pale: #203e36;
+}
+.miel button {
+  cursor: pointer;
+  touch-action: manipulation;
+  font: inherit;
+}
+.miel button:disabled {
+  cursor: default;
+}
+.miel .campo.cerrado {
+  background: #60b957 url("/assets/valle-miel.svg") center top/cover no-repeat;
+  min-height: clamp(435px, 44vw, 600px);
+  padding: 24px;
+  border-radius: 32px;
+  place-items: center end;
+}
+.miel .finca {
+  padding: clamp(18px, 3vw, 38px);
+  background: #fffdf1fa;
+  border-radius: 28px;
+  box-shadow: 0 9px 0 #215d4533;
+}
+.miel .finca h2,
+.miel .garden-head h2,
+.miel .flights h3 {
+  font: 730 clamp(1.55rem, 3vw, 2.3rem) / 1.12 var(--display);
+  letter-spacing: -0.04em;
+  margin: 4px 0;
+}
+.miel .finca progress {
+  width: 100%;
+  display: block;
+  accent-color: #159265;
+  height: 12px;
+  margin-bottom: 20px;
+}
+.miel .garden-head small,
+.miel .finca small,
+.miel .flight-top small,
+.next-flight small {
+  font:
+    950 0.69rem Nunito,
+    sans-serif;
+  letter-spacing: 0.13em;
+}
+.miel .garden-head {
+  margin-bottom: 0;
+}
+.miel .garden-head p {
+  font-size: 0.9rem;
+}
+.miel .garden-head strong {
+  border-radius: 16px;
+  padding: 12px 18px;
+}
+.miel .garden-bar {
+  margin: 14px 0;
+}
+#aulaView.miel .garden-links {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border-radius: 21px;
+  background: #123f36;
+  gap: 4px;
+  padding: 6px;
+  box-shadow: 0 4px 0 #07382b24;
+}
+#aulaView.miel .garden-links button {
+  background: transparent !important;
+  color: #eaffe9 !important;
+}
+#aulaView.miel .garden-links button:is(:hover, :focus-visible) {
+  background: #246451 !important;
+}
+#aulaView.miel .garden-links button[aria-pressed="true"] {
+  color: #173d2a !important;
+  background: #daf796 !important;
+  border-radius: 15px;
+}
+#aulaView.miel .garden-links [data-go=".flights"]:not([aria-pressed="true"]) {
+  color: #ffdb7b !important;
+}
+.miel .campo.valley {
+  background: #60b957 url("/assets/valle-miel.svg") center top/100% auto no-repeat;
+  isolation: isolate;
+  border-radius: 26px;
+  padding: 32% 0 36px;
+  overflow: hidden;
+  box-shadow:
+    inset 0 -9px #36784665,
+    0 8px 26px #173a3412;
+}
+.miel .meadow {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 3px 5px at 8px 15px, #fff5bf 90%, transparent) 0 0/53px 78px,
+    radial-gradient(ellipse 4px 2px at 18px 20px, #f9c937 90%, transparent) 0 0/57px 51px,
+    radial-gradient(ellipse 8px 5px at 20px 5px, #418e423b 90%, transparent) 0 0/41px 68px;
+  mask-image: linear-gradient(transparent 0, transparent 185px, #000 310px);
+}
+.miel .valley .parcelas {
+  background: #693822;
+  border: 3px solid #ac5e28;
+  border-radius: 20px;
+  gap: 6px;
+  box-shadow:
+    0 0 0 4px #ffdf93,
+    0 6px 0 4px #c47a40,
+    0 10px 0 4px #774225,
+    0 20px 14px #225c3980;
+}
+.miel .valley .parcelas button:not(.arada) {
+  background:
+    radial-gradient(ellipse at 19% 73%, #ae5931 0 3%, transparent 4%),
+    radial-gradient(ellipse at 25% 68%, #ffe4b8 0 2%, transparent 3%),
+    radial-gradient(ellipse at 78% 22%, #bc6835 0 3%, transparent 4%),
+    linear-gradient(150deg, #f2ba73, #ce7642);
+  box-shadow:
+    inset 0 3px #ffda9188,
+    inset 0 -5px #8c452958;
+}
+.miel .valley .parcelas button.eligible {
+  outline: 2px solid #fff192;
+  outline-offset: -2px;
+}
+.miel .valley .parcelas .arada {
+  background: repeating-linear-gradient(163deg, #9a502e, #ad6137 5px, #7a4127 10px, #582d1b 14px);
+}
+.miel .valley .parcelas button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.skybees {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+.skybees i {
+  position: absolute;
+  top: calc(5% + var(--i) * 1.4%);
+  left: calc(8% + var(--i) * 14%);
+  font-style: normal;
+  font-size: clamp(15px, 2vw, 24px);
+  animation: nectar 4.5s ease-in-out infinite alternate;
+  animation-delay: calc(-1s * var(--i));
+}
+@keyframes nectar {
+  0% {
+    transform: translate(0, 0) rotate(-15deg);
+  }
+  42% {
+    transform: translate(17px, 16px) rotate(10deg);
+  }
+  100% {
+    transform: translate(-12px, 30px) rotate(-20deg);
+  }
+}
+.miel .tools-panel,
+.miel .flights,
+.miel .garden-market,
+.miel .seed-book {
+  background: var(--card);
+  border: 1px solid var(--stroke);
+  border-radius: 24px;
+  padding: clamp(12px, 1.6vw, 22px);
+}
+.miel .tools-panel h3 {
+  font-size: 1.1rem;
+  margin: 14px 0 10px;
+}
+#aulaView.miel .next-flight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border: 1px solid #ecbc51;
+  padding: 12px 15px;
+  background: linear-gradient(115deg, #fff3b9, #ffdd83) !important;
+  color: #623716 !important;
+  font:
+    750 0.83rem/1.4 Nunito,
+    sans-serif;
+  border-radius: 18px;
+  width: 100%;
+}
+.next-flight span {
+  font-size: 1.65rem;
+}
+.next-flight span:last-child {
+  margin-left: auto;
+}
+.next-flight b {
+  display: block;
+  font-size: 1.05rem;
+}
+#aulaView.miel .basic {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+#aulaView.miel .basic button:not([data-tool="auto"]) {
+  flex-direction: column;
+  font-size: clamp(0.72rem, 1vw, 0.85rem);
+  padding: 7px 1px;
+  gap: 2px;
+}
+#aulaView.miel .basic button {
+  grid-column: auto;
+}
+#aulaView.miel .basic [data-tool="auto"] {
+  grid-column: 1/-1;
+  min-height: 42px;
+}
+#aulaView.miel .seeds {
+  grid-template-columns: repeat(auto-fit, minmax(min(96px, 100%), 1fr));
+  gap: 6px;
+  max-height: 206px;
+  overflow: auto;
+  padding: 2px;
+}
+#aulaView.miel .seeds button {
+  grid-column: auto;
+  font-size: 0.83rem;
+  min-height: 42px;
+  gap: 4px;
+  line-height: 1.15;
+}
+.miel .shelf,
+.flight-buttons {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.miel .shelf button,
+.flight-buttons button,
+.route-list button {
+  border-radius: 13px;
+  padding: 9px 10px;
+  flex: 1;
+  border: 1px solid var(--stroke);
+  font:
+    850 0.86rem Nunito,
+    sans-serif;
+  background: var(--pale);
+  color: var(--fern);
+  min-height: 42px;
+}
+#aulaView.miel :is(.shelf, .route-list, .utensilios) button[aria-pressed="true"] {
+  background: #12664d !important;
+  color: white !important;
+  border-color: #65c892;
+}
+.miel .tools-panel [role="status"],
+.miel .no-items,
+.miel .guide p {
+  font-size: 0.9rem;
+}
+.miel .guide p {
+  padding: 0 16px;
+}
+.miel .garden-batch {
+  margin: 12px 0;
+}
+.upgrades,
+.route-list,
+.flight-game {
+  display: grid;
+  gap: 12px;
+}
+.upgrades {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 16px 0;
+}
+.upgrades article {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  background: var(--pale);
+  padding: 16px;
+  border-radius: 18px;
+}
+.upgrades p {
+  font-size: 0.88rem;
+}
+.upgrades button {
+  margin-top: auto;
+}
+.miel .seed-book > div {
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+}
+.miel .seed-book article {
+  border: 1px solid var(--stroke);
+  padding: 14px 6px;
+}
+.flight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.flight-top p,
+.flight-info p {
+  margin: 8px 0;
+}
+.flight-top strong,
+.miel .fuel {
+  display: inline-block;
+  background: #ffedb5;
+  color: #613d12;
+  padding: 9px 12px;
+  border-radius: 14px;
+  font-size: 0.92rem;
+}
+.route-list {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 14px 0;
+  gap: 7px;
+}
+.route-list button {
+  text-align: left;
+}
+.route-list small {
+  display: block;
+  margin-top: 4px;
+}
+.route-list button:disabled {
+  opacity: 0.7;
+}
+.flight-game:not(:empty) {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 4vw, 48px);
+  margin: 24px auto 0;
+  max-width: 900px;
+}
+.flight-game h3 {
+  font-size: 1.65rem;
+}
+.flight-note:not(:empty) {
+  text-align: center;
+  padding: 20px;
+  border-radius: 16px;
+  background: var(--pale);
+}
+.honey-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--side), minmax(0, 1fr));
+  background: #235b46;
+  gap: 5px;
+  padding: 10px;
+  border-radius: 20px;
+  box-shadow: 0 5px #12382a;
+}
+#aulaView.miel .honey-grid button {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  line-height: 1;
+  padding: 0;
+  background: #96cf75 !important;
+  color: #654215 !important;
+  border: 0;
+  border-radius: 20%;
+  font-size: clamp(1rem, 5.5vw, 2rem);
+  box-shadow: inset 0 -4px #183b2924;
+}
+#aulaView.miel .honey-grid .neighbor {
+  background: #dcf5a6 !important;
+}
+#aulaView.miel .honey-grid .trail {
+  background: #ffd35c !important;
+}
+#aulaView.miel .honey-grid .hint {
+  background: #fff1ba !important;
+  outline: 4px solid #ffae22;
+  outline-offset: -4px;
+}
+.honey-grid button:hover {
+  transform: translateY(-2px);
+}
+.honey-grid button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: -3px;
+}
+@media (max-width: 800px) {
+  .miel .campo.cerrado {
+    place-items: end center;
+    padding: 37% 12px 16px;
+    background-size: 100% auto;
+  }
+  .miel .forecast p {
+    flex-basis: 150px;
+  }
+  .miel .tools-panel {
+    display: flex;
+    flex-direction: column;
+  }
+  .miel .next-flight {
+    order: 3;
+    margin-top: 12px;
+  }
+  .miel .tools-panel h3 {
+    margin-top: 0;
+  }
+  .miel .flight-game:not(:empty) {
+    grid-template-columns: 1fr;
+    max-width: 450px;
+  }
+  .route-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .miel .garden-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .miel .garden-head strong {
+    padding: 7px 12px;
+    font-size: 0.87rem;
+  }
+  .miel .garden-bar {
+    gap: 6px;
+    margin: 10px 0;
+  }
+}
+@media (max-width: 560px) {
+  #aulaView.miel .garden-links {
+    padding: 4px;
+    gap: 1px;
+  }
+  #aulaView.miel .garden-links button {
+    font-size: clamp(0.65rem, 2.85vw, 0.8rem);
+    padding: 3px 0;
+  }
+  .miel .honey-grid {
+    padding: 6px;
+    gap: 4px;
+  }
+  .miel .upgrades {
+    grid-template-columns: 1fr;
+  }
+  .miel .seed-book > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .miel .forecast {
+    gap: 8px;
+  }
+  .miel .forecast p {
+    font-size: 0.8rem;
+  }
+  .miel .garden-actions [data-screen] {
+    min-height: 36px;
+  }
+  .miel .campo.valley {
+    padding-bottom: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skybees i {
+    animation: none;
+  }
+}
+.menos-movimiento .skybees i {
+  animation: none;
+}
+.honey-grid svg {
+  width: 79%;
+  height: 79%;
+  pointer-events: none;
+}
+.honey-grid [data-kind="Abeja"] svg {
+  width: 94%;
+  height: 94%;
+}
+.miel .next-flight svg,
+.miel .flight-note svg {
+  width: 40px;
+  vertical-align: middle;
+}
+.miel .skybees i svg {
+  width: 1.25em;
+}
+.noche #aulaView.miel .next-flight :is(small, b, span, div) {
+  color: #623716 !important;
+}
+#aulaView.miel .flight-note {
+  scroll-margin-top: 100px;
+}
+.miel .flight-note:empty {
+  display: none;
+}
+@media (max-width: 640px) {
+  #aulaView.miel .garden-actions button {
+    font-size: 0.8rem;
+  }
+  #aulaView.miel:is(:fullscreen, .garden-wide) .garden-bar {
+    position: static;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.menos-movimiento) .honey-grid [data-kind="Abeja"] svg {
+    animation: miel-pop 0.26s ease-out;
+  }
+  html:not(.menos-movimiento) .miel .flight-note:not(:empty) {
+    animation: miel-pop 0.45s ease-out;
+  }
+}
+@keyframes miel-pop {
+  from {
+    transform: scale(0.78) rotate(-5deg);
+  }
+  70% {
+    transform: scale(1.06);
+  }
+}
+.miel .flight-demo {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--stroke);
+  background: var(--card);
+  border-radius: 20px;
+}
+.miel .flight-demo summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  list-style: none;
+  font-weight: 900;
+  cursor: pointer;
+}
+.miel .flight-demo summary svg {
+  width: 38px;
+  flex: none;
+}
+.miel .flight-demo summary::after {
+  content: "+";
+  font-size: 1.45rem;
+}
+.miel .flight-demo[open] summary::after {
+  content: "−";
+}
+.miel .flight-demo p {
+  text-align: center;
+}

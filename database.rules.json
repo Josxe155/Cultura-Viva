@@ -31,6 +31,9 @@
           "$other": { ".validate": false }
         },
         "jardin": {
+          "rutas": { ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= 6" },
+          "compost": { ".validate": "newData.val() === true" },
+          "bomba": { ".validate": "newData.val() === true" },
           "dia": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() <= 10000000" },
           "cubierta": { ".validate": "newData.val() === true" },
           "vendidas": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= newData.parent().child('cesta').val() && newData.val() % 1 === 0" },
@@ -38,7 +41,7 @@
           "ampliacion": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 9 && newData.val() % 1 === 0" },
           "cesta": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0" },
           "$i": {
-            ".validate": "$i.matches(/^([0-9]|[123][0-9]|4[0-7])$/) && newData.isString() && newData.val().matches(/^(barro|fresa[12]?|calabaza[12]?|lavanda[12]?|surco|brote|girasol|manzano|naranjo|fuente|regado|flor|huerto|limonero|cerezo|ciruelo|peral|tulipan|margarita|amapola|hortensia|farol|estanque|refugio|colmena)$/)"
+            ".validate": "$i.matches(/^([0-9]|[123][0-9]|4[0-7])$/) && newData.isString() && newData.val().matches(/^(barro|zanahoria[12]?|uva[12]?|sandia[12]?|fresa[12]?|calabaza[12]?|lavanda[12]?|surco|brote|girasol|manzano|naranjo|fuente|regado|flor|huerto|limonero|cerezo|ciruelo|peral|tulipan|margarita|amapola|hortensia|farol|estanque|refugio|colmena)$/)"
           }
         },
         "temas": {
