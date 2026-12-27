@@ -589,9 +589,6 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
   padding: 30% 0 34px;
   box-shadow: inset 0 -7px #135f4744,0 9px 24px #1f573518;
 }
-.brisa {position:absolute;inset:0 0 auto;aspect-ratio:900/560;pointer-events:none}
-.brisa svg {position:absolute;left:28.22%;top:4.11%;width:20.89%;animation:molino 17s linear infinite}
-@keyframes molino {to{transform:rotate(360deg)}}
 .valley .parcelas {
   width:min(84%,550px);margin:0;gap:clamp(4px,.6vw,9px);padding:clamp(6px,1vw,12px);
   background:#744128;transform:perspective(1200px) rotateX(12deg);

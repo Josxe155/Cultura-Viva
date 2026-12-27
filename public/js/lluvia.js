@@ -29,11 +29,19 @@ export function ambiente(panel, sky, fountain) {
     if (!valley || !clockLabel) return;
 
     const now = horaServidor();
-    const { light, sun, x, y } = cieloGuayaquil(now);
+    const { light, daylight, twilight, dawn, sun, x, y, moon, moonX, moonY } = cieloGuayaquil(now);
     if (valley.dataset.light !== light) valley.dataset.light = light;
     valley.toggleAttribute("data-sun", sun);
-    valley.style.setProperty("--solar-x", x.toFixed(2) + "%");
-    valley.style.setProperty("--solar-y", y.toFixed(2) + "%");
+    valley.toggleAttribute("data-moon", moon);
+    valley.toggleAttribute("data-dawn", dawn);
+    const skyStyles = {
+      "--daylight": daylight.toFixed(3), "--twilight": twilight.toFixed(3),
+      "--solar-x": x.toFixed(2) + "%", "--solar-y": y.toFixed(2) + "%",
+      "--lunar-x": moonX.toFixed(2) + "%", "--lunar-y": moonY.toFixed(2) + "%",
+    };
+    for (const [property, value] of Object.entries(skyStyles)) {
+      if (valley.style.getPropertyValue(property) !== value) valley.style.setProperty(property, value);
+    }
     const label = localTime.format(now) + " · Guayaquil";
     if (clockLabel.textContent !== label) clockLabel.textContent = label;
 
@@ -77,7 +85,10 @@ export function ambiente(panel, sky, fountain) {
         });
         tracks.set(file, track);
       }
-      track.audio.volume(target);
+      if (track.level !== target) {
+        track.level = target;
+        track.audio.volume(target);
+      }
       if (track.audio.state() !== "loaded" || track.waiting) continue;
       if (track.id == null || track.paused) {
         track.paused = false;
@@ -92,7 +103,7 @@ export function ambiente(panel, sky, fountain) {
   document.addEventListener("visibilitychange", sync, options);
   window.addEventListener("pagehide", () => { hidden = true; sync(); }, options);
   window.addEventListener("pageshow", () => { hidden = false; sync(); }, options);
-  const clock = setInterval(sync, 10000);
+  const clock = setInterval(sync, 1000);
 
   function dispose() {
     events.abort();

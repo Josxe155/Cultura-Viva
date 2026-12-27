@@ -3,6 +3,10 @@
  <linearGradient id="hill" x2=".25" y2="1"><stop stop-color="#c6ea75"/><stop offset="1" stop-color="#56ab58"/></linearGradient>
  <linearGradient id="lawn" x2="0" y2="1"><stop stop-color="#aadf56"/><stop offset="1" stop-color="#60b957"/></linearGradient>
  <linearGradient id="pine" x2=".7" y2="1"><stop stop-color="#68c35d"/><stop offset="1" stop-color="#106555"/></linearGradient>
+ <linearGradient id="sierra" x2=".12" y2="1"><stop stop-color="#6297a3"/><stop offset="1" stop-color="#a9d1bd"/></linearGradient>
+ <linearGradient id="cerros" x2=".2" y2="1"><stop stop-color="#4f857b"/><stop offset="1" stop-color="#79b490"/></linearGradient>
+ <linearGradient id="muro" x2="1" y2=".9"><stop stop-color="#ffe4b4"/><stop offset="1" stop-color="#cb8e58"/></linearGradient>
+ <linearGradient id="tejas" x2=".2" y2="1"><stop stop-color="#bd5d45"/><stop offset="1" stop-color="#8b3d32"/></linearGradient>
  <g id="cloud" fill="#fffef0"><rect width="155" height="21" rx="11"/><ellipse cx="55" cy="5" rx="36" ry="23"/><circle cx="96" cy="2" r="33"/><rect x="110" y="27" width="64" height="5" rx="3"/></g>
  <g id="tree"><ellipse cy="3" rx="37" ry="8" fill="#287645" opacity=".38"/><path stroke="#874126" stroke-width="11" d="M0 0V-68"/><path d="M-41-27Q-17-94 0-138Q23-92 41-27Q2-6-41-27" fill="#155f4e"/><path id="layer" d="M-40-37Q-18-94 0-138Q18-94 40-37Q7-24-9-32L-7-39Q-27-29-40-37" fill="url(#pine)"/><use href="#layer" transform="translate(0 -38) scale(.78)"/><use href="#layer" transform="translate(0 -70) scale(.55)"/><path fill="#a7de59" d="M-20-97L0-146L-5-118L-2-115Z"/></g>
  <g id="fence"><path stroke="#965135" stroke-width="13" d="M0-13H84M0-35H84"/><path stroke="#ffca77" stroke-width="8" d="M0-16H84M0-38H84"/><path d="M-8 0V-49L0-56L8-49V0Z" fill="#ffd490" stroke="#a25c31" stroke-width="3"/><circle cy="-36" r="3" fill="#7b4534"/></g>
@@ -12,29 +16,47 @@
  <g id="bank"><use href="#tree" transform="translate(128 214) scale(.91)"/><use href="#tree" transform="translate(70 235) scale(1.42)"/><use href="#tree" transform="translate(0 257) scale(1.78)"/><use href="#bush" x="57" y="267"/><use href="#bush" x="0" y="306"/><use href="#daisy" x="42" y="307"/><use href="#daisy" transform="translate(22 329) scale(.72)"/></g>
 </defs>
 <use href="#cloud" transform="translate(20 65) scale(.72)"/><use href="#cloud" transform="translate(380 43) scale(.46)"/><use href="#cloud" transform="translate(714 57) scale(.88)"/>
-<path fill="#7bc6c4" d="M0 162L94 78L134 111L187 68L316 158L426 81L498 142L643 55L786 154L855 73L900 101V250H0Z"/>
-<path fill="#ecfcdc" d="M383 111L426 81L463 112L431 101L420 112L416 100ZM586 89L643 55L703 96L653 76L636 93L628 74Z"/>
-<path fill="#499e8a" d="M0 200Q186 82 332 149T642 130T900 160V280H0Z"/>
-<path fill="url(#hill)" d="M0 136Q187 124 411 184Q580 109 900 182V276H0Z"/>
-<path fill="#5eab52" d="M0 169Q143 115 466 194Q760 114 900 144V282H0Z"/>
-<path fill="#88ded9" d="M524 169Q356 182 523 195T355 262H540Q665 198 543 191T524 169"/>
-<path fill="#fff8cc" d="M480 185l63 8-57-3ZM526 207l-51 7h51Z"/>
-<g transform="translate(630 132)" stroke-linejoin="round">
-<ellipse cx="50" cy="81" rx="97" ry="13" fill="#306648" opacity=".45"/>
-<path d="M42-12V-42H58V-12" fill="#913930"/><path fill="#b64a32" d="M-11 13H116V80H-11Z"/>
-<path d="M-22 22L8-24H92L134 24Z" fill="#78352c"/><path d="M-23 15L5-32H90L117 15Z" fill="#e15c32"/>
-<path d="M-11 18L29-23L70 18V80H-11Z" fill="#ffe0a3"/>
-<path d="M-21 20L29-32L80 20" fill="none" stroke="#883832" stroke-width="14"/><path d="M-21 17L29-35L80 17" fill="none" stroke="#ff9551" stroke-width="8"/>
-<path fill="#85412f" d="M10 80V34H50V80"/><path d="M12 37L48 78M12 78L48 37" stroke="#f09d5b" stroke-width="5"/>
-<circle cx="29" cy="11" r="10" fill="#3e5962" stroke="#c37238" stroke-width="5"/>
-<path fill="#77d7da" stroke="#ffcb77" stroke-width="5" d="M82 36h23v24H82Z"/>
+<!-- Capas de relieve y laderas. El cielo queda transparente. -->
+<path fill="url(#sierra)" d="M0 154 74 135 126 144 207 108 264 119 325 75 349 71 397 111 435 120 508 88 541 51 558 64 570 86 604 102 662 120 718 112 786 149 846 130 900 143V242H0Z"/>
+<path fill="#4a7d87" opacity=".55" d="m349 71 48 40 38 9-41 13-19-22-31-14Zm192-20 63 51 58 18-38 14-39-14-17-29Z"/>
+<path fill="#d7e5da" d="m295 92 30-17 24-4 21 17-25-3-9 12-10-9Zm217-11 29-30 17 13 16 26-23-12-11 9-8-14Z"/>
+<path fill="#8ab9ac" opacity=".75" d="m121 142 86-34 57 11 53-8-62 38-42-14-57 27Zm293-17 65-16 33-19 21 1-20 23-49 25Z"/>
+<path fill="url(#cerros)" d="M0 178Q134 120 268 155T512 141Q574 115 630 141T900 161V260H0Z"/>
+<path fill="#549274" opacity=".55" d="M0 184Q117 141 161 159T327 187Q233 168 196 176T0 204Z"/>
+<path fill="url(#hill)" d="M0 154Q191 133 401 194Q582 122 900 177V272H0Z"/>
+<path fill="#5eab52" d="M0 179Q133 132 466 195Q764 120 900 148V280H0Z"/>
+<!-- Molino de mampostería -->
+<g stroke-linejoin="round">
+  <ellipse fill="#3d714d" opacity=".45" cx="281" cy="211" rx="63" ry="11"/>
+  <path fill="#bd9066" d="M298 99l22 13 22 99h-38l-14-72Z"/>
+  <path fill="url(#muro)" stroke="#a97451" stroke-width="3" d="M235 207l20-104h50l22 104z"/>
+  <path fill="#936149" d="M235 201h92l4 10H231Z"/>
+  <path fill="url(#tejas)" stroke="#773e35" stroke-width="4" d="M246 105l35-34 36 34-6 8h-59Z"/>
+  <path fill="none" stroke="#e29b71" stroke-width="2" d="M252 103l29-27 29 27M261 94h40m-27-10h14"/>
+  <path fill="#476567" stroke="#805d48" stroke-width="2" d="M258 168v-14a6 6 0 0 1 12 0v14zm35-2v-19h12v19z"/>
+  <path fill="#75503c" stroke="#a87753" stroke-width="3" d="M273 205v-23a10 10 0 0 1 20 0v23z"/>
+  <path fill="none" stroke="#b17d52" d="M280 178v27m6-27v27M239 184h19m30-8h26m-73 16h18m37 0h22m-66-59h18m31 3h15"/>
 </g>
-<path fill="#ffe7ad" stroke="#b87945" stroke-width="4" d="M298 203L314 110H364L381 203Z"/>
-<path fill="#cd6632" stroke="#903f2d" stroke-width="5" d="M298 119L339 73L378 119Z"/>
-<path fill="#784532" d="M329 203V181a11 11 0 0 1 22 0v22"/>
+<!-- Casa de campo con porche y tejado a dos aguas -->
+<g stroke-linejoin="round" transform="translate(-28 0)">
+  <ellipse cx="741" cy="212" rx="90" ry="12" fill="#376b4c" opacity=".42"/>
+  <path fill="#a75542" d="M750 135v-27h16v28z"/><path stroke="#743b33" stroke-width="5" d="M747 109h22"/>
+  <path fill="#c5885c" stroke="#82533e" stroke-width="2" d="M743 150h59v55h-59z"/>
+  <path fill="url(#muro)" stroke="#8f5e44" stroke-width="2" d="M675 204v-55l49-39 45 40v54z"/>
+  <path fill="#6d4541" d="m716 107 68 13 31 34h-60l-32-36-40 36h-17z"/>
+  <path fill="url(#tejas)" stroke="#783c32" stroke-width="3" d="m716 104 70 11 29 36h-56l-35-39-48 40-11-1z"/>
+  <path fill="none" stroke="#e18b67" stroke-width="2" d="m735 118 56 10m-45 1 55 9m-48 1 54 8m-127-4 37-30"/>
+  <path fill="#635b55" stroke="#865537" stroke-width="3" d="M697 164h24v25h-24zm67-1h23v25h-23z"/>
+  <path fill="#89beba" d="M700 167h18v18h-18zm67-1h17v19h-17z"/>
+  <path stroke="#f2ce99" stroke-width="2" d="M709 165v23m-11-12h22m56-12v23m-11-12h21"/>
+  <path fill="#7c573e" d="M730 204v-29h20v29z"/>
+  <circle cx="746" cy="190" r="1.5" fill="#e6b277"/>
+  <path stroke="#a97852" stroke-width="3" d="M690 201h66m-66-13v16m66-16v16"/>
+  <path stroke="#e1be8e" stroke-width="2" d="M679 158h15m30 0h35m-81 33h17"/>
+</g>
 <path fill="url(#lawn)" d="M0 217Q172 183 397 220T900 205V500H0Z"/>
-<path d="M662 212Q557 227 535 260H626Q611 243 676 212" fill="#f8d28b"/>
-<path fill="url(#rail)" d="M0 248H900V310H0Z" transform="translate(0 -44)"/>
+<path d="M697 211Q639 233 614 267H654Q673 242 720 211" fill="#f8d28b"/>
+<path fill="url(#rail)" d="M0 248H398V310H0ZM590 248H900V310H590Z" transform="translate(0 -44)"/>
 <use href="#bank"/><use href="#bank" transform="translate(900 0) scale(-1 1)"/>
 <use href="#bush" x="205" y="267"/><use href="#bush" x="783" y="274"/>
 <use href="#daisy" x="184" y="278"/><use href="#daisy" x="218" y="275"/><use href="#daisy" x="758" y="285"/>
