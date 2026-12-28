@@ -1,3 +1,4 @@
+import { climaJardin } from "./jardin-clima.mjs";
 import { ambiente } from "./lluvia.js";
 import { cieloMarkup } from "./jardin-cielo.mjs";
 import { recipes, harvestPlan, craft, earnings, productArt } from "./taller.mjs";
@@ -254,7 +255,6 @@ export async function garden(panel, state, user, buy) {
     ["Picnic del valle", "sandia", 6],
   ];
   const price = 24;
-  const forecast = ["☀️ Soleado", "🌦️ Lluvia suave", "⛈️ Lluvia fuerte", "🌤️ Despejado"];
   const wet = (c) => c === "regado" || varieties.some((v) => c === v.key + "2");
   let section = "";
   let shopTab = "goods";
@@ -281,6 +281,8 @@ export async function garden(panel, state, user, buy) {
   let dueAt = 0;
   let automaticWater;
   let automaticWeather;
+  let automaticRain;
+  let rainCheck = 0;
   let climateCheck = 0;
   const canWater = (map) => Object.values(map).includes("fuente") &&
     Object.values(map).some((crop) => Object.hasOwn(water, crop));
@@ -297,9 +299,6 @@ export async function garden(panel, state, user, buy) {
     const reserved = new Set(plan?.selected);
     const available = Object.keys(cells).filter((i) => cells[i] === product && !reserved.has(+i)).length;
     const day = cells.dia || 0;
-    const sky = day % forecast.length;
-    const tomorrow = (sky + 1) % forecast.length;
-    const danger = tomorrow === 2 && !cells.cubierta;
     const risk = Object.values(cells).filter(wet).length;
     const fountain = Object.values(cells).includes("fuente");
     const stock = total - (cells.vendidas || 0);
@@ -339,6 +338,12 @@ export async function garden(panel, state, user, buy) {
       <button data-go=".seed-book"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 7v14" />  <path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg>Álbum</button>
       <button data-go=".garden-market"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7" />  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />  <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4" />  <path d="M2 7h20" />  <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7" /></svg>Tienda</button>
     </nav>
+    <section class="garden-weather" aria-label="Clima del jardín">
+      <div class="garden-weather-icon" aria-hidden="true">☀️</div>
+      <div><small>Clima del jardín</small><strong aria-live="polite" data-weather-label>Consultando clima…</strong></div>
+      <span data-weather-time></span>
+      <p data-weather-risk data-wet="${cells.cubierta ? 0 : risk}" hidden></p>
+    </section>
     <div class="garden-layout">
 <div class="campo valley ${effect}">
 ${stage ? "" : cieloMarkup()}<div class="meadow" aria-hidden="true"></div>
@@ -346,9 +351,6 @@ ${stage ? "" : cieloMarkup()}<div class="meadow" aria-hidden="true"></div>
       ${total >= 10 ? '<div class="fireflies" aria-hidden="true"></div>' : ""}
       <div class="parcelas" data-fields="${space}">${Array.from({ length: 12 + size * 4 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""} ${i === changed ? "bloom" : ""}" aria-label="Parcela ${i + 1}, ${cells[i] === "fuente" ? "Fuente · Regar todo" : nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}${ready.includes(cells[i]) ? '<span aria-hidden="true">✦</span>' : ""}</button>`).join("")}</div></div>
     <div class="tools-panel">
-      <div class="forecast sky-${sky}"><div><strong>${forecast[sky]}</strong><span>Mañana · ${forecast[tomorrow]}</span></div>
-
-        ${danger && risk ? `<p>La próxima tormenta puede dañar ${risk} brotes húmedos. Protege el terreno con la cubierta.</p>` : ""}</div>
       <div class="field-goal">
       ${
         tracked
@@ -384,7 +386,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       <div class="farm-heading"><div><small>JARDÍN VIRTUAL</small><h2 id="farm-title"></h2></div><button data-close aria-label="Cerrar y volver al jardín" autofocus>×</button></div>
       <div class="farm-scroll">
         <section class="guide"><p>Con Multiuso, toca varias veces una parcela para arar, sembrar, regar y cosechar. Elige otra semilla en la mochila y vuelve a Multiuso para usarla. Deja plantas maduras en la tierra para los pedidos.</p>
-      <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. En el taller, combina cultivos maduros antes de cosechar. Coloca la fuente y tócala para regar todo desde el principio. Para moverla, usa Retirar.</li><li>La lluvia suave riega una vez. La lluvia fuerte arruina los brotes ya húmedos y encharca el terreno. Recupéralo con la azada. La cubierta evita el daño. El clima cambia automáticamente al empezar otro día en Guayaquil. El riego manual de toda la parcela tiene una pausa de 15 segundos. Con la fuente puesta, los brotes crecen un nivel cada minuto mientras juegas.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></section>
+      <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. En el taller, combina cultivos maduros antes de cosechar. Coloca la fuente y tócala para regar todo desde el principio. Para moverla, usa Retirar.</li><li>La lluvia suave riega una vez. La lluvia fuerte arruina los brotes ya húmedos y encharca el terreno. Recupéralo con la azada. La cubierta evita el daño. Las lluvias del jardín empiezan y terminan automáticamente según el horario de Guayaquil. El riego manual de toda la parcela tiene una pausa de 15 segundos. Con la fuente puesta, los brotes crecen un nivel cada minuto mientras juegas.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></section>
         <section class="pack">      <div class="shelf"><button data-shelf="semillas" aria-pressed="${drawer === "semillas"}">Semillas</button><button data-shelf="compras" aria-pressed="${drawer === "compras"}">Mis compras</button></div>
       <div class="utensilios seeds">${list.map(toolButton).join("")}</div><p class="no-items">La tienda tiene árboles, flores y adornos para tu jardín.</p><p>Selecciona un objeto para usarlo en tu terreno. Cada compra es permanente.</p></section>
         <section class="workshop">
@@ -433,21 +435,8 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       panel.replaceChildren(next);
     } else {
       // Conserva el paisaje, el vuelo y los cultivos que no cambiaron.
-      // Actualiza el pronóstico sin reemplazar el paisaje.
-      const weather = panel.querySelector(".forecast");
-      const incoming = next.querySelector(".forecast");
-      if (weather.className !== incoming.className) {
-        weather.className = incoming.className;
-        weather.firstElementChild.replaceWith(incoming.firstElementChild);
-      }
-      const warning = weather.querySelector("p");
-      const updated = incoming.querySelector("p");
-      if (warning?.textContent !== updated?.textContent) {
-        warning?.remove();
-        if (updated) weather.append(updated);
-      }
-      while (weather.nextSibling) weather.nextSibling.remove();
-      weather.after(...Array.from(incoming.parentElement.children).slice(1));
+      panel.querySelector("[data-weather-risk]").dataset.wet = next.querySelector("[data-weather-risk]").dataset.wet;
+      panel.querySelector(".tools-panel").replaceChildren(...next.querySelector(".tools-panel").childNodes);
       for (const selector of [".garden-head", ".farm-scroll"]) {
         panel.querySelector(selector).replaceWith(next.querySelector(selector));
       }
@@ -477,7 +466,6 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       }
     }
     const valley = panel.querySelector(".valley");
-    if (valley.dataset.sky !== String(sky)) valley.dataset.sky = sky;
     if (effect === "rain" || effect === "fountain") {
       valley.classList.remove("irrigating");
       void valley.offsetWidth;
@@ -491,7 +479,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       const watering = valley.querySelector(".watering");
       setTimeout(() => watering.remove(), 950);
     }
-    ambiente(panel, sky, fountain);
+    ambiente(panel, fountain);
     if (!canWater(cells)) dueAt = 0;
     else if (!dueAt) dueAt = horaServidor() + pausas.fuenteEn;
     const modal = panel.querySelector(".farm-dialog");
@@ -609,7 +597,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
     for (const tile of valley.querySelectorAll("[data-cell]")) {
       const item = cells[tile.dataset.cell];
       tile.classList.toggle("ingredient", plan?.selected.includes(Number(tile.dataset.cell)) || false);
-      tile.classList.toggle("at-risk", danger && wet(item));
+      tile.classList.toggle("wet-crop", wet(item));
     }
     panel.scrollTop = position;
     const screen = panel.querySelector("[data-screen]");
@@ -874,16 +862,27 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         return map;
       }
       if (fechaCosta(map.climaEn) >= fechaCosta(now) || now - map.climaEn < 60000) return;
-      const nextDay = (map.dia || 0) + 1;
-      const weather = nextDay % forecast.length;
+      if (map.bomba && !climaJardin(now).raining) {
+        for (const key of Object.keys(map)) {
+          if (Object.hasOwn(water, map[key])) map[key] = water[map[key]];
+        }
+      }
+      map.dia = (map.dia || 0) + 1;
+      map.avanceEn = map.climaEn = serverTimestamp();
+      return map;
+    }, -1, "weather");
+    automaticRain = () => apply((map) => {
+      const weather = climaJardin(horaServidor());
+      if (!weather.raining || (map.lluviaEn || 0) >= weather.start) return;
+      let watered = false;
       for (const key of Object.keys(map)) {
         const crop = map[key];
         if (!Object.hasOwn(water, crop)) continue;
-        if (weather === 2 && !map.cubierta && wet(crop)) map[key] = "barro";
-        else if (weather === 1 || weather === 2 || map.bomba) map[key] = water[crop];
+        map[key] = weather.sky === 2 && !map.cubierta && wet(crop) ? "barro" : water[crop];
+        watered = true;
       }
-      map.dia = nextDay;
-      map.avanceEn = map.climaEn = serverTimestamp();
+      if (!watered) return;
+      map.lluviaEn = serverTimestamp();
       return map;
     }, -1, "weather");
     panel.querySelector("[data-deliver]").onclick = () =>
@@ -1010,6 +1009,13 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         (fechaCosta(cells.climaEn) < fechaCosta(now) && now - cells.climaEn >= 60000))) {
       climateCheck = now + 15000;
       void automaticWeather(now);
+      return;
+    }
+    const weather = climaJardin(now);
+    if (now >= rainCheck && weather.raining && (cells.lluviaEn || 0) < weather.start &&
+        Object.values(cells).some(crop => Object.hasOwn(water, crop))) {
+      rainCheck = now + 15000;
+      void automaticRain();
       return;
     }
     if (!dueAt || now < dueAt) return;

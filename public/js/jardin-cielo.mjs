@@ -62,6 +62,7 @@ export function cieloMarkup() {
         <clipPath id="cv-river-bank"><path d="${river}"/></clipPath>
         <linearGradient id="cv-river-distance" x1="0" y1="0" x2="0" y2="1">
           <stop offset=".08" stop-color="black"/><stop offset=".31" stop-color="white"/>
+          <stop offset=".77" stop-color="white"/><stop offset="1" stop-color="black"/>
         </linearGradient>
         <mask id="cv-river-fade"><path d="${river}" fill="url(#cv-river-distance)"/></mask>
         <linearGradient id="cv-river-water" x2=".28" y2="1">
@@ -77,6 +78,11 @@ export function cieloMarkup() {
         </g>
       </g>
       <path class="garden-river-bank" fill="#70a957" d="M444 141q19-12 52-13 35-1 60 14-41-2-65 11-24-7-47-12z"/>
+      <g class="garden-river-bank">
+        <path fill="#82bf52" d="M361 319c46-10 56-34 97-37 41-4 49 20 99 27-33 9-65 6-94 10-49 6-72 10-102 0Z"/>
+        <path d="M386 314q24-8 36-18c18-12 45-16 69-5" fill="none" stroke="#add575" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M439 299l-4-6m8 5v-8m5 8 4-6m43 10 1-7m5 8 4-5" fill="none" stroke="#508c47" stroke-width="2" stroke-linecap="round"/>
+      </g>
       <g class="garden-window-glow" fill="#ffcb75">
         <path transform="translate(-28 0)" d="M698 165h22v23h-22zM765 164h21v23h-21z"/>
         <path d="M258 149h12v19h-12zM293 146h12v20h-12z"/>

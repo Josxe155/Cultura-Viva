@@ -62,7 +62,7 @@
   <path stroke="#e1be8e" stroke-width="2" d="M679 158h15m30 0h35m-81 33h17"/>
 </g>
 <path fill="url(#lawn)" d="M0 217Q172 183 397 220T900 205V500H0Z"/>
-<path d="M707 204q-12 14-48 24c-36 10-50 25-29 42l29 22h-58l-13-18c-20-23 4-42 50-53 25-6 45-10 56-17z" fill="url(#earthPath)" stroke="#a38554" stroke-width="2"/>
+<path d="M707 204q-12 14-48 24c-36 10-47 25-27 39 18 13 37 16 34 23-8 11-54 3-72-10-30-22-3-47 44-59 25-6 45-10 56-17z" fill="url(#earthPath)" stroke="#a38554" stroke-width="2"/>
 <path d="M697 209q-19 10-49 18c-41 12-54 30-30 51" fill="none" stroke="#e4c291" stroke-width="2" opacity=".72"/>
 <path d="m643 234 6-1m-39 19 5 1m31 23 7 3m-45 1 7 5" stroke="#9d7b4a" stroke-width="2" stroke-linecap="round"/>
 <g stroke-linecap="round" fill="none">
@@ -74,6 +74,6 @@
 <use href="#fence-post" x="556" y="262"/><use href="#fence-post" x="588" y="257"/>
 <use href="#fence-post" x="671" y="255"/><use href="#fence-post" x="728" y="249"/><use href="#fence-post" x="792" y="246"/>
 <use href="#bank"/><use href="#bank" transform="translate(900 0) scale(-1 1)"/>
-<use href="#bush" x="205" y="267"/><use href="#bush" x="783" y="274"/>
+<use href="#bush" x="205" y="267"/><use href="#bush" x="783" y="274"/><use href="#bush" transform="translate(670 299) scale(.49)"/>
 <use href="#daisy" x="184" y="278"/><use href="#daisy" x="218" y="275"/><use href="#daisy" x="758" y="285"/>
 </svg>

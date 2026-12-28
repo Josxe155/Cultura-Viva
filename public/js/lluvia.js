@@ -1,4 +1,6 @@
 import { cieloGuayaquil, flockMarkup } from "./jardin-cielo.mjs";
+import { climaJardin } from "./jardin-clima.mjs";
+import { dia } from "./avance.mjs";
 import { horaServidor } from "./viva-db.js";
 
 const localTime = new Intl.DateTimeFormat("es-EC", {
@@ -6,11 +8,16 @@ const localTime = new Intl.DateTimeFormat("es-EC", {
 });
 
 // Una mezcla por jardín. Cada pista conserva su instancia y su posición.
+const weatherIcons = ["☀️", "🌦️", "🌧️", "☁️"];
+const weatherNames = ["Despejado", "Lluvia suave", "Chubasco", "Nublado"];
+function changeText(node, text) {
+  if (node.textContent !== text) node.textContent = text;
+}
 let current;
-export function ambiente(panel, sky, fountain) {
+export function ambiente(panel, fountain) {
   if (!panel.isConnected) return;
   if (current?.panel === panel) {
-    current.update(sky, fountain);
+    current.update(fountain);
     return;
   }
   current?.dispose();
@@ -31,6 +38,25 @@ export function ambiente(panel, sky, fountain) {
     if (!valley || !clockLabel) return;
 
     const now = horaServidor();
+    const weather = climaJardin(now);
+    const { sky } = weather;
+    if (valley.dataset.sky !== String(sky)) valley.dataset.sky = sky;
+    const card = panel.querySelector(".garden-weather");
+    if (card) {
+      if (card.dataset.sky !== String(sky)) card.dataset.sky = sky;
+      changeText(card.querySelector(".garden-weather-icon"), weatherIcons[sky]);
+      changeText(card.querySelector("[data-weather-label]"), weatherNames[sky]);
+      const detail = weather.raining
+        ? "Termina en " + Math.ceil((weather.end - now) / 60000) + " min"
+        : "Próxima lluvia " + (dia(weather.next.start) > dia(now) ? "mañana" : "hoy") + " · " + localTime.format(weather.next.start);
+      changeText(card.querySelector("[data-weather-time]"), detail);
+      const risk = card.querySelector("[data-weather-risk]");
+      const warn = Number(risk.dataset.wet) > 0 && weather.next.sky === 2;
+      risk.hidden = !warn;
+      valley.toggleAttribute("data-rain-risk", warn);
+      if (warn) changeText(risk, "El chubasco puede encharcar los brotes húmedos. La cubierta protege el terreno.");
+    }
+
     const { light, daylight, twilight, dawn, sun, x, y, moon, moonX, moonY } = cieloGuayaquil(now);
     if (valley.dataset.light !== light) valley.dataset.light = light;
     valley.toggleAttribute("data-sun", sun);
@@ -124,8 +150,7 @@ export function ambiente(panel, sky, fountain) {
   }
   current = {
     panel, dispose,
-    update(weather, hasFountain) {
-      sky = weather;
+    update(hasFountain) {
       fountain = hasFountain;
       sync();
     },

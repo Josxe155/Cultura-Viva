@@ -416,12 +416,22 @@ html.noche {
   border: solid currentColor; border-width: 0 2px 2px 0; rotate: 45deg;
 }
 .cv-author-history[open] summary::after { rotate: 225deg; }
-.cv-author-history summary svg { width: 21px; height: 21px; flex: none; }
-.cv-author-history ul { margin: 4px 14px 8px; padding: 0; list-style: none; }
-.cv-author-history li { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; padding: 10px 3px; }
-.cv-author-history li + li { border-top: 1px solid var(--line); }
+.cv-author-history summary svg { width: 20px; height: 20px; flex: none; }
+.cv-author-count {
+  display: grid; place-items: center; flex: none; min-width: 23px; height: 23px;
+  padding-inline: 4px; border-radius: 20px; background: #cfe9d8; font-size: .77rem;
+}
+.cv-author-history ul { display: grid; gap: 6px; margin: 10px; padding: 0; list-style: none; }
+.cv-author-history li {
+  display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between;
+  gap: 6px 12px; padding: 10px 12px; border-radius: 12px; background: #f2f7f3;
+}
+.noche .cv-contributions .cv-author-history summary { background: #1d3d32; color: #d3efe0; }
+.noche .cv-author-count { background: #2c5243; }
+.noche .cv-author-history li { background: #18352e; }
 .cv-author-history li strong { min-width: 0; overflow-wrap: anywhere; }
-.cv-author-state { flex: none; border-radius: 20px; padding: 3px 9px; font-size: .78rem; font-weight: 800; background: #fff0cc; color: #70480b; }
+.cv-author-state { display: inline-flex; align-items: center; gap: 6px; flex: none; border-radius: 20px; padding: 3px 9px; font-size: .78rem; font-weight: 800; background: #fff0cc; color: #70480b; }
+.cv-author-state::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .cv-author-state[data-state="aprobado"] { background: #dcf4e5; color: #17563d; }
 .cv-author-state[data-state="rechazado"] { background: #f9e5df; color: #8a392f; }
 .noche .cv-author-history .cv-author-state { background: #544522; color: #ffdf9a; }
@@ -899,7 +909,7 @@ html.menos-movimiento .valley:after,html.menos-movimiento .valley .bloom:after{d
 .canopy{margin:14px 0}
 .canopy>span{font-size:2rem}
 #aulaView :is(.forecast,.canopy) .btn{padding:9px 13px;font-size:.85rem}
-.parcelas button.at-risk{outline:3px solid #ffbb48;outline-offset:-3px}
+.valley[data-rain-risk] .parcelas button.wet-crop{outline:3px solid #ffbb48;outline-offset:-3px}
 @media(max-width:520px){.forecast,.canopy{gap:8px;padding:13px}.forecast .btn,.canopy .btn{width:100%}}
 
 .cv-admin-badge, .noche .cv-admin-badge {

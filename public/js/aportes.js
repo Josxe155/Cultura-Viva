@@ -464,7 +464,11 @@ export async function renderAportes(root, user, active) {
       if (!active() || !own.size) return;
       const history = append(teacher, "details");
       history.className = "cv-author-history";
-      const summary = append(history, "summary", "Tus aportes y su estado");
+      const summary = append(history, "summary");
+      append(summary, "span", "Tus aportes y su estado");
+      const count = append(summary, "span", String(own.size));
+      count.className = "cv-author-count";
+      count.setAttribute("aria-label", own.size === 1 ? "1 aporte" : own.size + " aportes");
       const icon = makeIcon("book-open");
       icon.setAttribute("aria-hidden", "true");
       summary.prepend(icon);

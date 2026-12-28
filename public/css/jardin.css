@@ -79,7 +79,7 @@
   background: #60b957;
   isolation: isolate;
   border-radius: 26px;
-  padding: 32% 0 36px;
+  padding: 42% 0 36px;
   overflow: hidden;
   box-shadow:
     inset 0 -9px #36784665,
@@ -333,20 +333,46 @@
   right: 0;
   top: 0;
 }
-.juego-jardin .forecast {
-  padding: 12px;
-  gap: 8px;
-  justify-content: space-between;
-  border-radius: 16px;
+.garden-weather {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 14px;
+  padding: 10px 14px;
+  border: 1px solid #c9e4d3;
+  border-radius: 17px;
+  background: #f0f9f1;
+  color: #164938;
 }
-.juego-jardin .forecast strong {
-  font-size: 1rem;
+.garden-weather:is([data-sky="1"], [data-sky="2"], [data-sky="3"]) {
+  background: #eaf5f6;
+  border-color: #c6dfe2;
 }
-.juego-jardin .forecast span {
-  font-size: 0.79rem;
+.garden-weather-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 13px;
+  background: #fff4cf;
+  font-size: 1.15rem;
 }
-.juego-jardin .forecast p {
-  flex-basis: 100%;
+.garden-weather:is([data-sky="1"], [data-sky="2"], [data-sky="3"]) .garden-weather-icon { background: #d9edf3; }
+.garden-weather small,
+.garden-weather strong { display: block; color: inherit; line-height: 1.25; }
+.garden-weather small,
+.garden-weather [data-weather-time] { font-size: .78rem; }
+.garden-weather [data-weather-time] { font-variant-numeric: tabular-nums; }
+.garden-weather [data-weather-risk] { grid-column: 2 / -1; margin: 0; font-size: .8rem; color: inherit; }
+.noche #aulaView .garden-weather { background: #153831; border-color: #30534a; color: #e0f3e9; }
+.noche #aulaView .garden-weather:is([data-sky="1"], [data-sky="2"], [data-sky="3"]) { background: #18343d; border-color: #325460; }
+.noche #aulaView .garden-weather .garden-weather-icon { background: #344639; }
+.noche #aulaView .garden-weather:is([data-sky="1"], [data-sky="2"], [data-sky="3"]) .garden-weather-icon { background: #254a57; }
+@media (max-width: 460px) {
+  .garden-weather { grid-template-columns: auto minmax(0, 1fr); }
+  .garden-weather-icon { grid-row: span 2; }
+  .garden-weather [data-weather-time] { grid-column: 2; }
 }
 .juego-jardin .garden-actions {
   display: grid;
@@ -573,10 +599,6 @@ html:has(.farm-dialog[open]) {
   .juego-jardin .tools-panel .utensilios {
     margin-block: 8px;
   }
-  .juego-jardin .tools-panel .forecast {
-    order: 2;
-    margin-top: 12px;
-  }
   .juego-jardin .tools-panel .field-goal {
     order: 3;
     margin-bottom: 0;
@@ -708,6 +730,7 @@ html:has(.farm-dialog[open]) {
   --weather-shade: 1;
 }
 [data-sky="1"] .garden-scene { --weather-shade: .88; }
+[data-sky="3"] .garden-scene { --weather-shade: .93; }
 [data-sky="2"] .garden-scene { --weather-shade: .74; }
 .garden-land {
   background: url("/assets/jardin-paisaje.svg") center top / 100% auto no-repeat;
@@ -750,8 +773,14 @@ html:has(.farm-dialog[open]) {
 }
 [data-light="noche"] .meadow { opacity: .48; }
 [data-light="noche"] .garden-birds { visibility: hidden; }
-:is([data-sky="1"], [data-sky="2"]) .garden-sky { filter: saturate(.68); }
-:is([data-sky="1"], [data-sky="2"]) :is([data-sun] .garden-sun, [data-moon] .garden-moon) { opacity: .45; }
+.garden-sky::after {
+  content: ""; position: absolute; inset: 0; opacity: 0;
+  background: radial-gradient(ellipse at 50% 9%, #adc7d6 10%, #647e94a6 56%, transparent 75%);
+  transition: opacity 1.5s ease;
+}
+[data-sky="3"] .garden-sky::after { opacity: .44; }
+[data-sky="1"] .garden-sky::after { opacity: .58; }
+[data-sky="2"] .garden-sky::after { opacity: .82; }
 [data-sky="2"] .garden-birds { visibility: hidden; }
 .garden-details { width: 100%; height: 100%; overflow: visible; }
 .garden-river, .garden-sails { filter: brightness(calc(var(--land-light) * var(--weather-shade))); }
