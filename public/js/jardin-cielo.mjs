@@ -45,8 +45,7 @@ export function cieloMarkup() {
     const duration = .48 + wave * .48;
     return `<i style="--x:${i * 137.508 % 112}%;--length:${10 + i * 13 % 23}px;--fall:${duration}s;--delay:${-i * .137}s;--strength:${.27 + wave * .53}"></i>`;
   }).join("");
-  const birds = [0, 1, 2].map(i => `<svg viewBox="0 0 26 14" style="--bird:${i}" aria-hidden="true"><path d="M2 4Q8 2 13 9Q18 2 24 4"/></svg>`).join("");
-  const river = "M515 149C498 160 478 168 508 177C576 195 625 196 569 220C532 235 467 249 460 272H386C415 247 458 228 522 209C570 194 527 192 489 182C447 170 472 158 503 149Z";
+  const river = "M512 124C475 144 474 156 513 172C551 188 590 190 576 208C564 225 498 231 460 252C440 264 449 280 492 291L471 315C406 298 397 271 425 251C458 228 534 213 542 202C550 191 511 183 492 175C459 160 460 140 500 124Z";
   const sails = [0, 90, 180, 270].map(angle => `<g transform="rotate(${angle})">
     <path d="M0 2V-70" stroke="#684430" stroke-width="4"/>
     <path d="M2-67 23-64 14-22H2Z" fill="#fff5dc" stroke="#a67450" stroke-width="2.4"/>
@@ -61,18 +60,23 @@ export function cieloMarkup() {
     <svg class="garden-details" viewBox="0 0 900 500" aria-hidden="true">
       <defs>
         <clipPath id="cv-river-bank"><path d="${river}"/></clipPath>
+        <linearGradient id="cv-river-distance" x1="0" y1="0" x2="0" y2="1">
+          <stop offset=".08" stop-color="black"/><stop offset=".31" stop-color="white"/>
+        </linearGradient>
+        <mask id="cv-river-fade"><path d="${river}" fill="url(#cv-river-distance)"/></mask>
         <linearGradient id="cv-river-water" x2=".28" y2="1">
           <stop stop-color="#88c5b9"/><stop offset=".52" stop-color="#489faa"/><stop offset="1" stop-color="#8cdec6"/>
         </linearGradient>
       </defs>
-      <g class="garden-river">
+      <g class="garden-river" mask="url(#cv-river-fade)">
         <path d="${river}" fill="url(#cv-river-water)" stroke="#376f62" stroke-width="2.5"/>
         <g class="garden-current" clip-path="url(#cv-river-bank)">
-          <path d="M511 149C484 162 465 170 504 180S607 194 549 216S460 238 417 274"/>
-          <path d="M517 152C487 169 491 172 525 180S616 199 559 223S484 243 444 274"/>
-          <path d="M502 151C471 165 459 174 497 185S580 194 530 219S459 243 401 273"/>
+          <path d="M504 132C467 151 475 164 518 179S593 198 552 218S405 250 435 277Q448 293 479 303"/>
+          <path d="M499 143C473 157 498 169 529 181S574 203 544 215S439 245 444 269Q444 283 484 299"/>
+          <path d="M498 152C477 170 515 180 540 190S563 205 522 218S411 257 426 277Q432 294 471 308"/>
         </g>
       </g>
+      <path class="garden-river-bank" fill="#70a957" d="M444 141q19-12 52-13 35-1 60 14-41-2-65 11-24-7-47-12z"/>
       <g class="garden-window-glow" fill="#ffcb75">
         <path transform="translate(-28 0)" d="M698 165h22v23h-22zM765 164h21v23h-21z"/>
         <path d="M258 149h12v19h-12zM293 146h12v20h-12z"/>
@@ -81,6 +85,16 @@ export function cieloMarkup() {
         <g class="garden-sails">${sails}<circle r="9" fill="#bd854e" stroke="#67402d" stroke-width="3"/><circle r="3.7" fill="#f4d69d"/></g>
       </g>
     </svg>
-    <div class="garden-birds">${birds}</div>
+    <div class="garden-birds"></div>
   </div><div class="garden-rain" aria-hidden="true">${drops}</div>`;
+}
+
+export function flockMarkup(count, duration, reverse, height) {
+  const birds = Array.from({length: count}, (_, index) => {
+    const slot = index % 2 ? -(index + 1) / 2 : index / 2;
+    return `<svg viewBox="0 0 28 16" style="--bird-x:${-index * 3.5}%;--bird-y:${slot * 2.8}%;--wing-delay:${-.13 * index}s">
+      <path d="M2 6q6-5 12 4 6-9 12-4M14 10l1.5 3"/>
+    </svg>`;
+  }).join("");
+  return `<div class="garden-flock${reverse ? " returning" : ""}" style="--flight:${duration}s;--flight-top:${height}%">${birds}</div>`;
 }

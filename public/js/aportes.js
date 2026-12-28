@@ -464,10 +464,18 @@ export async function renderAportes(root, user, active) {
       if (!active() || !own.size) return;
       const history = append(teacher, "details");
       history.className = "cv-author-history";
-      append(history, "summary", "Tus aportes y su estado");
+      const summary = append(history, "summary", "Tus aportes y su estado");
+      const icon = makeIcon("book-open");
+      icon.setAttribute("aria-hidden", "true");
+      summary.prepend(icon);
+      const list = append(history, "ul");
       own.forEach((item) => {
         const { titulo, estado } = item.data();
-        append(history, "p", titulo + " · " + states[estado]);
+        const entry = append(list, "li");
+        append(entry, "strong", titulo);
+        const badge = append(entry, "span", states[estado] || "Estado pendiente");
+        badge.className = "cv-author-state";
+        badge.dataset.state = estado;
       });
     } catch {
       if (active())

@@ -1,4 +1,4 @@
-import { cieloGuayaquil } from "./jardin-cielo.mjs";
+import { cieloGuayaquil, flockMarkup } from "./jardin-cielo.mjs";
 import { horaServidor } from "./viva-db.js";
 
 const localTime = new Intl.DateTimeFormat("es-EC", {
@@ -20,6 +20,8 @@ export function ambiente(panel, sky, fountain) {
   const events = new AbortController();
   const options = { signal: events.signal };
   let hidden = false;
+  let nextFlock = 0;
+  const quietMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
   function sync() {
     if (events.signal.aborted) return;
@@ -41,6 +43,14 @@ export function ambiente(panel, sky, fountain) {
     };
     for (const [property, value] of Object.entries(skyStyles)) {
       if (valley.style.getPropertyValue(property) !== value) valley.style.setProperty(property, value);
+    }
+    const skyBirds = valley.querySelector(".garden-birds");
+    if (!hidden && !document.hidden && !quietMotion.matches && !html.classList.contains("menos-movimiento") &&
+        light !== "noche" && sky !== 2 && now >= nextFlock && skyBirds) {
+      const count = 1 + Math.floor(Math.random() * 5);
+      const flight = 13 + Math.random() * 8;
+      skyBirds.innerHTML = flockMarkup(count, flight, Math.random() < .45, 13 + Math.random() * 10);
+      nextFlock = now + (flight + 7 + Math.random() * 11) * 1000;
     }
     const label = localTime.format(now) + " · Guayaquil";
     if (clockLabel.textContent !== label) clockLabel.textContent = label;

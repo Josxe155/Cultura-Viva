@@ -758,6 +758,10 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.getByLabel("Enlace de YouTube").fill("https://youtu.be/EiKEpstqGuw?si=example");
     await p.getByRole("button", { name: "Enviar a revisión" }).click();
     await p.getByText("Aporte enviado a revisión.").waitFor();
+    await p.getByText("Tus aportes y su estado",{exact:true}).click();
+    const ownContribution = p.locator(".cv-author-history li").filter({hasText:"Guía de biodiversidad"});
+    await ownContribution.getByText("En revisión",{exact:true}).waitFor();
+
     assert.equal(await p.locator(".cv-aporte-grid article").count(), 0);
     assert.equal(await p.locator("#revision").count(), 0);
     await p.goto("https://localhost/admin#revision");
@@ -800,6 +804,9 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.evaluate(()=>{
       for(const key of ["administrador","creador"]) localStorage.removeItem("aportesEducativos/"+key);
     });
+    const gardenDaylight = new Date();
+    gardenDaylight.setUTCHours(17,0,0,0);
+    await p.clock.setFixedTime(gardenDaylight);
     await p.setViewportSize({width:360,height:800});
     await p.goto("https://localhost/aula");
     await p.locator(".aula-summary").waitFor();
@@ -903,13 +910,12 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-go=".garden-market"]');
     await p.selectOption(".garden-market select","frutas");
     assert.equal(await p.locator("[data-buy]:visible").count(),6);
-    await p.evaluate(()=>localStorage["viva/test/jardin"]=JSON.stringify({0:"brote",cesta:12,vendidas:12}));
+    await p.evaluate(()=>localStorage["viva/test/jardin"]=JSON.stringify({0:"brote",cesta:12,vendidas:12,climaEn:Date.now()-86400000}));
     await p.reload();
     await p.click('[data-view="jardin"]');
     const readGarden = () => p.evaluate(()=>JSON.parse(localStorage["viva/test/jardin"]));
-    const advanceButton = await p.waitForSelector("[data-day]");
-    await p.click("[data-day]");
-    assert.ok(await advanceButton.evaluate(b=>b.isConnected && b.disabled));
+    assert.equal(await p.locator("[data-day]").count(),0);
+    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"]).dia===1);
     assert.equal((await readGarden())[0],"regado");
     const checkRain = name => p.waitForFunction(name=>{
       const playing=window.Howler._howls.filter(h=>h.playing());
@@ -924,24 +930,20 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await checkRain(null);
     await p.click('[data-view="jardin"]');
     await checkRain("suave");
-    assert.ok(await p.isDisabled("[data-day]"));
+    assert.equal((await readGarden()).dia,1);
     await p.reload();
     await p.click('[data-view="jardin"]');
-    assert.ok(await p.isDisabled("[data-day]"));
-    const countdown = await p.waitForSelector("[data-day]");
-    await adelantarReloj(60000);
-    p.once("dialog", d=>d.dismiss());
-    await p.click("[data-day]");
+    await p.locator(".forecast").waitFor();
     assert.equal((await readGarden()).dia,1);
-    p.once("dialog", d=>d.accept());
-    await p.click("[data-day]");
+    await adelantarReloj(86400000);
+    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"]).dia===2);
     assert.equal((await readGarden())[0],"barro");
     await checkRain("fuerte");
     await p.evaluate(()=>{window.aguacero = Howler._howls.find(h=>h.playing())});
     await p.click('[data-tool="surco"]');
     await p.click('[data-cell="0"]');
-    assert.equal((await readGarden())[0],"surco");
-    assert.ok(await countdown.evaluate(b=>b.isConnected && b.disabled && b.textContent.includes(" s")));
+    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"])[0]==="surco");
+    assert.equal((await readGarden()).dia,2);
     assert.equal(await p.locator(".forecast p").count(),0);
     assert.ok(await p.evaluate(()=>window.aguacero.playing()));
     await p.click('[data-go=".garden-market"]');
@@ -954,11 +956,11 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-bag]');
     await p.click('[data-tool="brote"]');
     await p.click('[data-cell="0"]');
-    // La recarga restablece el reloj simulado, pero conserva la marca del día anterior.
-    await adelantarReloj(60000);
-    for(let n=0;n<4;n++) {
-      await adelantarReloj(60000);
-      await p.click("[data-day]");
+    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"])[0]==="brote");
+    await adelantarReloj(86400000);
+    for(let n=3;n<=6;n++) {
+      await adelantarReloj(86400000);
+      await p.waitForFunction(day=>JSON.parse(localStorage["viva/test/jardin"]).dia===day,n);
     }
     assert.equal((await readGarden())[0],"flor");
     // El modo multiuso no requiere cambiar de herramienta entre acciones.
@@ -990,10 +992,11 @@ signOut=()=>window.logout(),doc=(db,...a)=>a.join('/'),getDoc=async k=>(count(k)
     await p.click('[data-bag]');
       await p.click('[data-tool="'+name+'1"]');
       await p.click('[data-cell="'+(i+2)+'"]');
-      assert.equal((await readGarden())[i+2],name+'2');
+      await p.waitForFunction(({i,name})=>JSON.parse(localStorage["viva/test/jardin"])[i+2]===name+"2",{i,name});
     }
-    await p.click("[data-day]");
-    assert.equal((await readGarden())[2],"uva");
+    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"]).climaEn);
+    await adelantarReloj(86400000);
+    await p.waitForFunction(()=>JSON.parse(localStorage["viva/test/jardin"])[2]==="uva");
     await p.reload();
     await p.click('[data-view="jardin"]');
     await p.locator('[data-cell="0"] .chorro').waitFor();

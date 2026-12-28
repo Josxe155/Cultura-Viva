@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500">
 <defs>
- <linearGradient id="hill" x2=".25" y2="1"><stop stop-color="#c6ea75"/><stop offset="1" stop-color="#56ab58"/></linearGradient>
+ <linearGradient id="hill" x2=".25" y2="1"><stop stop-color="#afd27c"/><stop offset="1" stop-color="#579b63"/></linearGradient>
+ <linearGradient id="earthPath" x2=".2" y2="1"><stop stop-color="#d2ae78"/><stop offset="1" stop-color="#b9935d"/></linearGradient>
  <linearGradient id="lawn" x2="0" y2="1"><stop stop-color="#aadf56"/><stop offset="1" stop-color="#60b957"/></linearGradient>
  <linearGradient id="pine" x2=".7" y2="1"><stop stop-color="#68c35d"/><stop offset="1" stop-color="#106555"/></linearGradient>
  <linearGradient id="sierra" x2=".12" y2="1"><stop stop-color="#6297a3"/><stop offset="1" stop-color="#a9d1bd"/></linearGradient>
@@ -9,14 +10,17 @@
  <linearGradient id="tejas" x2=".2" y2="1"><stop stop-color="#bd5d45"/><stop offset="1" stop-color="#8b3d32"/></linearGradient>
  <g id="cloud" fill="#fffef0"><rect width="155" height="21" rx="11"/><ellipse cx="55" cy="5" rx="36" ry="23"/><circle cx="96" cy="2" r="33"/><rect x="110" y="27" width="64" height="5" rx="3"/></g>
  <g id="tree"><ellipse cy="3" rx="37" ry="8" fill="#287645" opacity=".38"/><path stroke="#874126" stroke-width="11" d="M0 0V-68"/><path d="M-41-27Q-17-94 0-138Q23-92 41-27Q2-6-41-27" fill="#155f4e"/><path id="layer" d="M-40-37Q-18-94 0-138Q18-94 40-37Q7-24-9-32L-7-39Q-27-29-40-37" fill="url(#pine)"/><use href="#layer" transform="translate(0 -38) scale(.78)"/><use href="#layer" transform="translate(0 -70) scale(.55)"/><path fill="#a7de59" d="M-20-97L0-146L-5-118L-2-115Z"/></g>
- <g id="fence"><path stroke="#965135" stroke-width="13" d="M0-13H84M0-35H84"/><path stroke="#ffca77" stroke-width="8" d="M0-16H84M0-38H84"/><path d="M-8 0V-49L0-56L8-49V0Z" fill="#ffd490" stroke="#a25c31" stroke-width="3"/><circle cy="-36" r="3" fill="#7b4534"/></g>
- <pattern id="rail" width="84" height="62" patternUnits="userSpaceOnUse"><use href="#fence" x="10" y="60"/></pattern>
+ <g id="fence-post">
+   <path d="M-5 0v-30l5-5 5 5V0z" fill="#c39a66" stroke="#76583c" stroke-width="1.8"/>
+   <path d="M-2-27v24" stroke="#e3c18a" stroke-width="1.5"/><circle cy="-21" r="1.15" fill="#775737"/>
+ </g>
  <g id="bush"><path d="M-60 0Q-78-38-39-38Q-27-89 8-48Q35-71 40-31Q74-36 65-2Z" fill="#237d4b"/><path d="M-60-14Q-70-47-37-41Q-26-89 8-48Q35-71 40-31Q70-36 65-15Q40-28 36-12Q8-42-8-22Q-31-48-60-14" fill="#6dba3e"/><circle cx="-22" cy="-45" r="6" fill="#d4ef68"/></g>
  <g id="daisy"><path d="M0 0v-22" stroke="#347742" stroke-width="4"/><path d="M0-4Q-18-4-14-15Q-5-15 0-4" fill="#338943"/><path d="M-7-22H7M0-29V-15" stroke="#fffbe2" stroke-width="10" stroke-linecap="round"/><circle cy="-22" r="5" fill="#ffb307"/></g>
  <g id="bank"><use href="#tree" transform="translate(128 214) scale(.91)"/><use href="#tree" transform="translate(70 235) scale(1.42)"/><use href="#tree" transform="translate(0 257) scale(1.78)"/><use href="#bush" x="57" y="267"/><use href="#bush" x="0" y="306"/><use href="#daisy" x="42" y="307"/><use href="#daisy" transform="translate(22 329) scale(.72)"/></g>
 </defs>
 <use href="#cloud" transform="translate(20 65) scale(.72)"/><use href="#cloud" transform="translate(380 43) scale(.46)"/><use href="#cloud" transform="translate(714 57) scale(.88)"/>
 <!-- Capas de relieve y laderas. El cielo queda transparente. -->
+<path fill="#9abfb4" d="M0 150Q64 99 124 120L185 88 231 107 282 70 330 100 387 106 443 72 483 91 552 57 615 90 679 91 720 110 762 91 900 136V184H0Z"/>
 <path fill="url(#sierra)" d="M0 154 74 135 126 144 207 108 264 119 325 75 349 71 397 111 435 120 508 88 541 51 558 64 570 86 604 102 662 120 718 112 786 149 846 130 900 143V242H0Z"/>
 <path fill="#4a7d87" opacity=".55" d="m349 71 48 40 38 9-41 13-19-22-31-14Zm192-20 63 51 58 18-38 14-39-14-17-29Z"/>
 <path fill="#d7e5da" d="m295 92 30-17 24-4 21 17-25-3-9 12-10-9Zm217-11 29-30 17 13 16 26-23-12-11 9-8-14Z"/>
@@ -24,7 +28,10 @@
 <path fill="url(#cerros)" d="M0 178Q134 120 268 155T512 141Q574 115 630 141T900 161V260H0Z"/>
 <path fill="#549274" opacity=".55" d="M0 184Q117 141 161 159T327 187Q233 168 196 176T0 204Z"/>
 <path fill="url(#hill)" d="M0 154Q191 133 401 194Q582 122 900 177V272H0Z"/>
-<path fill="#5eab52" d="M0 179Q133 132 466 195Q764 120 900 148V280H0Z"/>
+<path fill="#629b62" d="M0 179Q136 131 401 177Q580 135 900 149V280H0Z"/>
+<path fill="#8fbc73" d="M0 210Q105 174 226 190T403 214Q519 222 600 190T900 169V265H0Z"/>
+<path fill="#70a96b" d="M0 222Q127 191 250 208T421 233Q546 236 669 199T900 193V274H0Z"/>
+<path fill="none" stroke="#92be7c" stroke-width="2" opacity=".5" d="M164 183q67-10 143 11m377-24q71-16 137-10M49 197q47-7 99-7"/>
 <!-- Molino de mampostería -->
 <g stroke-linejoin="round">
   <ellipse fill="#3d714d" opacity=".45" cx="281" cy="211" rx="63" ry="11"/>
@@ -55,8 +62,17 @@
   <path stroke="#e1be8e" stroke-width="2" d="M679 158h15m30 0h35m-81 33h17"/>
 </g>
 <path fill="url(#lawn)" d="M0 217Q172 183 397 220T900 205V500H0Z"/>
-<path d="M697 211Q639 233 614 267H654Q673 242 720 211" fill="#f8d28b"/>
-<path fill="url(#rail)" d="M0 248H398V310H0ZM590 248H900V310H590Z" transform="translate(0 -44)"/>
+<path d="M707 204q-12 14-48 24c-36 10-50 25-29 42l29 22h-58l-13-18c-20-23 4-42 50-53 25-6 45-10 56-17z" fill="url(#earthPath)" stroke="#a38554" stroke-width="2"/>
+<path d="M697 209q-19 10-49 18c-41 12-54 30-30 51" fill="none" stroke="#e4c291" stroke-width="2" opacity=".72"/>
+<path d="m643 234 6-1m-39 19 5 1m31 23 7 3m-45 1 7 5" stroke="#9d7b4a" stroke-width="2" stroke-linecap="round"/>
+<g stroke-linecap="round" fill="none">
+  <path d="M49 236q130-13 333 6m173 2 33-4m83-2q76-8 159-9M49 248q130-13 333 6m173 2 33-4m83-2q76-8 159-9" stroke="#76573c" stroke-width="7"/>
+  <path d="M49 234q130-13 333 6m173 2 33-4m83-2q76-8 159-9M49 246q130-13 333 6m173 2 33-4m83-2q76-8 159-9" stroke="#d4ac75" stroke-width="4"/>
+</g>
+<use href="#fence-post" x="98" y="253"/><use href="#fence-post" x="164" y="249"/>
+<use href="#fence-post" x="234" y="252"/><use href="#fence-post" x="310" y="255"/><use href="#fence-post" x="382" y="260"/>
+<use href="#fence-post" x="556" y="262"/><use href="#fence-post" x="588" y="257"/>
+<use href="#fence-post" x="671" y="255"/><use href="#fence-post" x="728" y="249"/><use href="#fence-post" x="792" y="246"/>
 <use href="#bank"/><use href="#bank" transform="translate(900 0) scale(-1 1)"/>
 <use href="#bush" x="205" y="267"/><use href="#bush" x="783" y="274"/>
 <use href="#daisy" x="184" y="278"/><use href="#daisy" x="218" y="275"/><use href="#daisy" x="758" y="285"/>

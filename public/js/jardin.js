@@ -3,9 +3,9 @@ import { cieloMarkup } from "./jardin-cielo.mjs";
 import { recipes, harvestPlan, craft, earnings, productArt } from "./taller.mjs";
 import { section as sectionMetric } from "./medicion.js";
 import { iniciarAudio, sonar } from "./efectos.js";
-import { precios, moneda } from "./avance.mjs";
+import { dia as fechaCosta, precios, moneda } from "./avance.mjs";
 import { leer, cambiar, horaServidor, serverTimestamp } from "./viva-db.js";
-const pausas = { avanceEn: 60000, riegoEn: 15000, fuenteEn: 60000 };
+const pausas = { riegoEn: 15000, fuenteEn: 60000 };
 const irrigationTimers = new WeakMap();
 function espera(map, key) {
   return Math.max(0, Math.ceil(((map[key] || 0) + pausas[key] - horaServidor()) / 1000));
@@ -280,6 +280,8 @@ export async function garden(panel, state, user, buy) {
     (map.cubierta ? price : 0);
   let dueAt = 0;
   let automaticWater;
+  let automaticWeather;
+  let climateCheck = 0;
   const canWater = (map) => Object.values(map).includes("fuente") &&
     Object.values(map).some((crop) => Object.hasOwn(water, crop));
 
@@ -345,8 +347,8 @@ ${stage ? "" : cieloMarkup()}<div class="meadow" aria-hidden="true"></div>
       <div class="parcelas" data-fields="${space}">${Array.from({ length: 12 + size * 4 }, (_, i) => `<button data-cell="${i}" class="${cells[i] ? "arada" : ""} ${i === changed ? "bloom" : ""}" aria-label="Parcela ${i + 1}, ${cells[i] === "fuente" ? "Fuente · Regar todo" : nombres[cells[i]] || { regado: "brote regado", flor: "flor" }[cells[i]] || "tierra"}">${art(cells[i])}${ready.includes(cells[i]) ? '<span aria-hidden="true">✦</span>' : ""}</button>`).join("")}</div></div>
     <div class="tools-panel">
       <div class="forecast sky-${sky}"><div><strong>${forecast[sky]}</strong><span>Mañana · ${forecast[tomorrow]}</span></div>
-        <button class="btn" data-day>Avanzar día →</button>
-        ${danger && risk ? `<p>La tormenta dañará ${risk} brotes húmedos. Riégalos o instala la cubierta.</p>` : ""}</div>
+
+        ${danger && risk ? `<p>La próxima tormenta puede dañar ${risk} brotes húmedos. Protege el terreno con la cubierta.</p>` : ""}</div>
       <div class="field-goal">
       ${
         tracked
@@ -382,7 +384,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       <div class="farm-heading"><div><small>JARDÍN VIRTUAL</small><h2 id="farm-title"></h2></div><button data-close aria-label="Cerrar y volver al jardín" autofocus>×</button></div>
       <div class="farm-scroll">
         <section class="guide"><p>Con Multiuso, toca varias veces una parcela para arar, sembrar, regar y cosechar. Elige otra semilla en la mochila y vuelve a Multiuso para usarla. Deja plantas maduras en la tierra para los pedidos.</p>
-      <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. En el taller, combina cultivos maduros antes de cosechar. Coloca la fuente y tócala para regar todo desde el principio. Para moverla, usa Retirar.</li><li>La lluvia suave riega una vez. La lluvia fuerte arruina los brotes ya húmedos y encharca el terreno. Recupéralo con la azada. La cubierta evita el daño. Puedes avanzar un día cada 60 segundos. El riego manual de toda la parcela tiene una pausa de 15 segundos. Con la fuente puesta, los brotes crecen un nivel cada minuto mientras juegas.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></section>
+      <ol><li>Compra la azada y prepara un surco.</li><li>Planta una semilla y riégala dos veces. Los árboles y girasoles comprados maduran al plantarlos.</li><li>Usa la cesta en una estrella para cosechar. En el taller, combina cultivos maduros antes de cosechar. Coloca la fuente y tócala para regar todo desde el principio. Para moverla, usa Retirar.</li><li>La lluvia suave riega una vez. La lluvia fuerte arruina los brotes ya húmedos y encharca el terreno. Recupéralo con la azada. La cubierta evita el daño. El clima cambia automáticamente al empezar otro día en Guayaquil. El riego manual de toda la parcela tiene una pausa de 15 segundos. Con la fuente puesta, los brotes crecen un nivel cada minuto mientras juegas.</li><li>Vende cada cosecha por dos fichas del jardín. Amplía tu terreno sin gastar Puntos Viva.</li></ol></section>
         <section class="pack">      <div class="shelf"><button data-shelf="semillas" aria-pressed="${drawer === "semillas"}">Semillas</button><button data-shelf="compras" aria-pressed="${drawer === "compras"}">Mis compras</button></div>
       <div class="utensilios seeds">${list.map(toolButton).join("")}</div><p class="no-items">La tienda tiene árboles, flores y adornos para tu jardín.</p><p>Selecciona un objeto para usarlo en tu terreno. Cada compra es permanente.</p></section>
         <section class="workshop">
@@ -431,7 +433,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       panel.replaceChildren(next);
     } else {
       // Conserva el paisaje, el vuelo y los cultivos que no cambiaron.
-      // El pronóstico permanece montado para no reiniciar el botón ni su cuenta atrás.
+      // Actualiza el pronóstico sin reemplazar el paisaje.
       const weather = panel.querySelector(".forecast");
       const incoming = next.querySelector(".forecast");
       if (weather.className !== incoming.className) {
@@ -725,21 +727,31 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
     async function apply(update, i, fx, success = "", crafted = null) {
       iniciarAudio();
       const focused = document.activeElement;
-      const action = ["sell", "expand", "rain", "day", "cover"].find((k) =>
+      const action = ["sell", "expand", "rain", "cover"].find((k) =>
         focused?.hasAttribute("data-" + k),
       );
       const oldTotal = cells.cesta || 0;
       if (panel.inert) return;
       panel.inert = true;
       modal.inert = true;
+      const stages = fx === "dig" ? [["Preparando la tierra…", 450], ["Formando surcos…", 450]]
+        : fx === "plant" ? [["Sembrando…", 650]] : [];
+      if (stages.length) panel.setAttribute("aria-busy", "true");
+      const working = i >= 0 ? panel.querySelector(`[data-cell="${i}"]`) : panel.querySelector(".parcelas");
       try {
+        for (const [label, duration] of stages) {
+          status.textContent = label;
+          working?.classList.add("garden-working");
+          await new Promise(resolve => setTimeout(resolve, duration));
+          if (!panel.isConnected) return;
+        }
         const result = await cambiar(user, "jardin", (current) => update({ ...(current ?? cells) }));
         cells = result.snapshot.val() || {};
         if (!panel.isConnected) return;
         if (result.committed && crafted === target) target = null;
         if (result.committed) {
           const cue = { rain: "agua", water: "agua", dig: "surco", picked: "cosecha",
-            harvest: "cosecha", sold: "vender", clear: "quitar", plant: "plant" }[fx];
+            harvest: "cosecha", sold: "vender", clear: "quitar", plant: "plant", place: "plant" }[fx];
           if (cue && !(fx === "rain" && cells.dia !== day && cells.dia != null)) sonar(cue);
         }
         const unlocks = milestones.filter(([n]) => n > oldTotal && n <= cells.cesta);
@@ -749,7 +761,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         draw(
           result.committed
             ? [success, news].filter(Boolean).join(" · ")
-            : fx === "fountain" ? "" : "La parcela cambió. Comprueba tu jardín.",
+            : ["fountain", "weather"].includes(fx) ? "" : "La parcela cambió. Comprueba tu jardín.",
           result.committed ? i : -1,
           result.committed ? fx : "",
         );
@@ -757,6 +769,8 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         const notice = modal.open ? modal.querySelector(".farm-notice") : status;
         notice.textContent = "No se guardó el cambio. Revisa tu conexión.";
       } finally {
+        working?.classList.remove("garden-working");
+        if (stages.length) panel.removeAttribute("aria-busy");
         panel.inert = false;
         modal.inert = false;
         if (modal.open) {
@@ -807,7 +821,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
             return map;
           },
           -1,
-          action === "pick" ? "harvest" : "plant",
+          action === "pick" ? "harvest" : action === "till" ? "dig" : "plant",
         );
       };
     }
@@ -853,33 +867,25 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
         -1,
         "cover",
       );
-    const advance = panel.querySelector("[data-day]");
-    cuentaAtras(advance, cells, "avanceEn", "Avanzar");
-    advance.onclick = () => {
-      if (espera(cells, "avanceEn")) return;
-      if (danger && risk && !confirm("Se perderán " + risk + " brotes húmedos. ¿Avanzar de todos modos?"))
-        return;
-      apply(
-        (map) => {
-          if ((map.dia || 0) !== day || espera(map, "avanceEn")) return;
-          if (map.bomba || tomorrow === 1 || tomorrow === 2) {
-            for (let i = 0; i < space; i++) {
-              const crop = map[i];
-              if (!water[crop]) continue;
-              if (tomorrow === 2 && !map.cubierta && wet(crop)) {
-                if (!danger || cells[i] !== crop) return;
-                map[i] = "barro";
-              } else map[i] = water[crop];
-            }
-          }
-          map.dia = day + 1;
-          map.avanceEn = serverTimestamp();
-          return map;
-        },
-        -1,
-        ["sun", "rain", "storm", "sun"][tomorrow],
-      );
-    };
+    automaticWeather = (now) => apply((map) => {
+      if (!map.climaEn) {
+        // Inicializa el reloj de partidas anteriores sin avanzar el clima ni tocar cultivos.
+        map.climaEn = serverTimestamp();
+        return map;
+      }
+      if (fechaCosta(map.climaEn) >= fechaCosta(now) || now - map.climaEn < 60000) return;
+      const nextDay = (map.dia || 0) + 1;
+      const weather = nextDay % forecast.length;
+      for (const key of Object.keys(map)) {
+        const crop = map[key];
+        if (!Object.hasOwn(water, crop)) continue;
+        if (weather === 2 && !map.cubierta && wet(crop)) map[key] = "barro";
+        else if (weather === 1 || weather === 2 || map.bomba) map[key] = water[crop];
+      }
+      map.dia = nextDay;
+      map.avanceEn = map.climaEn = serverTimestamp();
+      return map;
+    }, -1, "weather");
     panel.querySelector("[data-deliver]").onclick = () =>
       apply(
         (map) => {
@@ -975,6 +981,9 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
             return;
           }
           const harvest = action === "cosecha";
+          const effect = harvest ? "picked" : action === "agua" ? "water"
+            : action === "surco" ? "dig" : !next ? "clear"
+              : next === "fuente" || Object.hasOwn(decor, next) ? "place" : "plant";
           await apply(
             (map) => {
               if ((map[i] || null) !== old) return undefined;
@@ -984,7 +993,7 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
               return map;
             },
             Number(i),
-            harvest ? "picked" : action === "agua" ? "water" : action === "surco" ? "dig" : next ? "plant" : "clear",
+            effect,
           );
         }),
     );
@@ -996,7 +1005,14 @@ ${size < costs.length - 1 ? `<button data-expand ${balance(cells) < fee ? "disab
       return;
     }
     const now = horaServidor();
-    if (document.hidden || !dueAt || now < dueAt || panel.inert || panel.querySelector("dialog[open]")) return;
+    if (document.hidden || panel.inert || panel.querySelector("dialog[open]")) return;
+    if (now >= climateCheck && (!cells.climaEn ||
+        (fechaCosta(cells.climaEn) < fechaCosta(now) && now - cells.climaEn >= 60000))) {
+      climateCheck = now + 15000;
+      void automaticWeather(now);
+      return;
+    }
+    if (!dueAt || now < dueAt) return;
     dueAt = now + pausas.fuenteEn;
     void automaticWater();
   }, 1000);

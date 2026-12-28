@@ -66,6 +66,14 @@ function account(uid, verified = true) {
     await assert.rejects(plot.update({dia:2,avanceEn:stamp}),/permission.denied/i);
     await plot.update({dia:1,avanceEn:stamp});
     await plot.update({riegoEn:stamp});
+    await plot.update({climaEn:stamp});
+    await assert.rejects(plot.update({climaEn:stamp}), /permission.denied/i);
+    await getDatabase(legacy).ref("viva/prueba/jardin/climaEn").set(Date.now() - 120000);
+    // Se bloquea otro cambio en la misma fecha de Guayaquil.
+    if (Math.floor((Date.now()-120000-18000000)/86400000) === day)
+      await assert.rejects(plot.update({climaEn:stamp}), /permission.denied/i);
+    await getDatabase(legacy).ref("viva/prueba/jardin/climaEn").set(Date.now() - 86400000);
+    await plot.update({climaEn:stamp});
     await assert.rejects(plot.update({dia:2,avanceEn:stamp}),/permission.denied/i);
     await assert.rejects(plot.update({riegoEn:stamp}),/permission.denied/i);
     await assert.rejects(plot.update({avanceEn:null,riegoEn:null}),/permission.denied/i);

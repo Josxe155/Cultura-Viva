@@ -97,14 +97,14 @@
   mask-image: linear-gradient(transparent 0, transparent 185px, #000 310px);
 }
 .juego-jardin .valley .parcelas {
-  background: #693822;
-  border: 3px solid #ac5e28;
+  background: linear-gradient(145deg,#7b5232,#4e3629);
+  border: 2px solid #b49463;
   border-radius: 20px;
   gap: 6px;
   box-shadow:
-    0 0 0 4px #ffdf93,
-    0 6px 0 4px #c47a40,
-    0 10px 0 4px #774225,
+    0 0 0 3px #d8b77a,
+    0 5px 0 3px #a47e51,
+    0 9px 0 3px #71513a,
     0 20px 14px #225c3980;
 }
 .juego-jardin .valley .parcelas button:not(.arada) {
@@ -112,7 +112,7 @@
     radial-gradient(ellipse at 19% 73%, #ae5931 0 3%, transparent 4%),
     radial-gradient(ellipse at 25% 68%, #ffe4b8 0 2%, transparent 3%),
     radial-gradient(ellipse at 78% 22%, #bc6835 0 3%, transparent 4%),
-    linear-gradient(150deg, #f2ba73, #ce7642);
+    linear-gradient(160deg, #dab17a, #b4784a);
   box-shadow:
     inset 0 3px #ffda9188,
     inset 0 -5px #8c452958;
@@ -122,7 +122,8 @@
   outline-offset: -2px;
 }
 .juego-jardin .valley .parcelas .arada {
-  background: repeating-linear-gradient(163deg, #9a502e, #ad6137 5px, #7a4127 10px, #582d1b 14px);
+  background: repeating-linear-gradient(165deg, #a26d42 0 4px, #905a37 5px 9px, #704832 11px 13px);
+  box-shadow: inset 0 2px 5px #e8bf815c, inset 0 -4px 5px #492e245c;
 }
 .juego-jardin .valley .parcelas button:focus-visible {
   outline: 3px solid #fff;
@@ -346,18 +347,6 @@
 }
 .juego-jardin .forecast p {
   flex-basis: 100%;
-}
-#aulaView.juego-jardin .forecast .btn {
-  width: 9.6em;
-  font-variant-numeric: tabular-nums;
-  min-height: 38px;
-  font-size: 0.8rem;
-  padding: 8px 12px;
-}
-#aulaView.juego-jardin .forecast [data-day]:disabled {
-  pointer-events: none;
-  transform: none;
-  transition: none;
 }
 .juego-jardin .garden-actions {
   display: grid;
@@ -776,13 +765,18 @@ html:has(.farm-dialog[open]) {
 }
 .garden-current path:nth-child(2) { stroke-dasharray: 8 25 3 23; opacity: .51; animation-duration: 5.5s; }
 .garden-current path:nth-child(3) { stroke-dasharray: 7 18 2 32; opacity: .42; animation-duration: 6.8s; }
-.garden-birds { animation: garden-cross 20s linear infinite; }
-.garden-birds svg {
-  position: absolute; width: clamp(10px, 2.2vw, 20px);
-  top: calc(17% + var(--bird) * 2.4%); left: calc(var(--bird) * -3.2%);
-  stroke: #284b60; fill: none; stroke-width: 2; stroke-linecap: round;
-  animation: garden-wings .76s ease-in-out infinite alternate;
-  animation-delay: calc(var(--bird) * -.21s);
+.garden-river-bank { filter: brightness(calc(var(--land-light) * var(--weather-shade))); }
+.garden-flock {
+  position: absolute; inset: var(--flight-top) 0 0;
+  animation: garden-cross var(--flight) linear both;
+}
+.garden-flock.returning { animation-name: garden-cross-back; }
+.garden-flock svg {
+  position: absolute; width: clamp(10px, 2.2vw, 19px);
+  top: var(--bird-y); left: var(--bird-x);
+  stroke: #284b60; fill: none; stroke-width: 1.8; stroke-linecap: round;
+  animation: garden-wings .75s ease-in-out infinite alternate;
+  animation-delay: var(--wing-delay);
 }
 .garden-rain { display: none; position: absolute; inset: 0; overflow: hidden; z-index: 2; pointer-events: none; }
 :is([data-sky="1"], [data-sky="2"]) .garden-rain { display: block; }
@@ -810,7 +804,18 @@ html:has(.farm-dialog[open]) {
 @keyframes garden-splashes { 0%, 100% { opacity: 0; } 55% { opacity: .85; } }
 @keyframes garden-current-flow { to { stroke-dashoffset: -59; } }
 @keyframes garden-cloud-drift { to { translate: 180% 15%; } }
-@keyframes garden-cross { from { translate: -18% 0; } to { translate: 123% -6%; } }
+@keyframes garden-cross {
+  0% { translate: -10% 5%; }
+  34% { translate: 35% -3%; }
+  70% { translate: 86% -7%; }
+  100% { translate: 123% -4%; }
+}
+@keyframes garden-cross-back {
+  0% { translate: 123% 3%; }
+  34% { translate: 77% -5%; }
+  70% { translate: 26% -2%; }
+  100% { translate: -10% -6%; }
+}
 @keyframes garden-wings { from { scale: 1 .36; } to { scale: 1 1.1; } }
 
 .juego-jardin .valley:not([data-light="noche"]) .fireflies,
@@ -855,3 +860,11 @@ html:has(.farm-dialog[open]) {
   .garden-rain, .valley.irrigating::after { display: none !important; }
 }
 html.menos-movimiento :is(.garden-rain, .garden-birds), html.menos-movimiento .valley.irrigating::after { display: none !important; }
+
+.juego-jardin .garden-working { position: relative; }
+.juego-jardin .garden-working::after {
+  content: ""; position: absolute; z-index: 3; inset: auto 15% 7px; height: 4px;
+  border-radius: 9px; background: #fff0ad; box-shadow: 0 1px 4px #4e3829;
+  animation: garden-work .65s ease-in-out alternate infinite;
+}
+@keyframes garden-work { from { scale: .35 1; opacity: .6; } to { scale: 1; opacity: 1; } }
