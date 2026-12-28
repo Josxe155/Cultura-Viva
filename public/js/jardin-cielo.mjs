@@ -66,11 +66,14 @@ export function cieloMarkup() {
         </linearGradient>
         <mask id="cv-river-fade"><path d="${river}" fill="url(#cv-river-distance)"/></mask>
         <linearGradient id="cv-river-water" x2=".28" y2="1">
-          <stop stop-color="#88c5b9"/><stop offset=".52" stop-color="#489faa"/><stop offset="1" stop-color="#8cdec6"/>
+          <stop stop-color="#a7d2c4"/><stop offset=".46" stop-color="#4a9eb1"/><stop offset=".73" stop-color="#438fa4"/><stop offset="1" stop-color="#83cbb9"/>
         </linearGradient>
       </defs>
       <g class="garden-river" mask="url(#cv-river-fade)">
-        <path d="${river}" fill="url(#cv-river-water)" stroke="#376f62" stroke-width="2.5"/>
+        <path d="${river}" fill="none" stroke="#536d4b" stroke-opacity=".56" stroke-width="8"/>
+        <path d="${river}" fill="url(#cv-river-water)" stroke="#387e79" stroke-width="2"/>
+        <path d="M499 148c-8 15 14 22 48 33 25 8 35 16 25 26-15 14-48 17-77 28m-42 27c-9 10 2 20 20 27"
+          fill="none" stroke="#b6ede0" stroke-opacity=".52" stroke-width="2" stroke-linecap="round"/>
         <g class="garden-current" clip-path="url(#cv-river-bank)">
           <path d="M504 132C467 151 475 164 518 179S593 198 552 218S405 250 435 277Q448 293 479 303"/>
           <path d="M499 143C473 157 498 169 529 181S574 203 544 215S439 245 444 269Q444 283 484 299"/>
@@ -81,6 +84,7 @@ export function cieloMarkup() {
       <g class="garden-river-bank">
         <path fill="#82bf52" d="M361 319c46-10 56-34 97-37 41-4 49 20 99 27-33 9-65 6-94 10-49 6-72 10-102 0Z"/>
         <path d="M386 314q24-8 36-18c18-12 45-16 69-5" fill="none" stroke="#add575" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M430 305q16-5 31-4m14 8q17-2 30 1" fill="none" stroke="#659b4b" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
         <path d="M439 299l-4-6m8 5v-8m5 8 4-6m43 10 1-7m5 8 4-5" fill="none" stroke="#508c47" stroke-width="2" stroke-linecap="round"/>
       </g>
       <g class="garden-window-glow" fill="#ffcb75">

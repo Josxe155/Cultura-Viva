@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="900" height="500">
 <defs>
+ <linearGradient id="distance" x2="0" y2="1"><stop stop-color="#a2c3d2"/><stop offset="1" stop-color="#c4dacc"/></linearGradient>
+ <linearGradient id="pasture" x2=".12" y2="1"><stop stop-color="#a5ca7c"/><stop offset="1" stop-color="#78a870"/></linearGradient>
  <linearGradient id="hill" x2=".25" y2="1"><stop stop-color="#afd27c"/><stop offset="1" stop-color="#579b63"/></linearGradient>
  <linearGradient id="earthPath" x2=".2" y2="1"><stop stop-color="#d2ae78"/><stop offset="1" stop-color="#b9935d"/></linearGradient>
  <linearGradient id="lawn" x2="0" y2="1"><stop stop-color="#aadf56"/><stop offset="1" stop-color="#60b957"/></linearGradient>
@@ -20,7 +22,8 @@
 </defs>
 <use href="#cloud" transform="translate(20 65) scale(.72)"/><use href="#cloud" transform="translate(380 43) scale(.46)"/><use href="#cloud" transform="translate(714 57) scale(.88)"/>
 <!-- Capas de relieve y laderas. El cielo queda transparente. -->
-<path fill="#9abfb4" d="M0 150Q64 99 124 120L185 88 231 107 282 70 330 100 387 106 443 72 483 91 552 57 615 90 679 91 720 110 762 91 900 136V184H0Z"/>
+<path fill="url(#distance)" d="M0 131Q45 115 79 116L131 89l35 11 44-34 29 17 34-14 40 19 71-6 59-31 47 29 50-12 51-27 45 24 43 6 33 21 43-12 45 13 50 27V181H0Z"/>
+<path fill="#92b7b2" d="M0 150Q64 99 124 120L185 88 231 107 282 70 330 100 387 106 443 72 483 91 552 57 615 90 679 91 720 110 762 91 900 136V184H0Z"/>
 <path fill="url(#sierra)" d="M0 154 74 135 126 144 207 108 264 119 325 75 349 71 397 111 435 120 508 88 541 51 558 64 570 86 604 102 662 120 718 112 786 149 846 130 900 143V242H0Z"/>
 <path fill="#4a7d87" opacity=".55" d="m349 71 48 40 38 9-41 13-19-22-31-14Zm192-20 63 51 58 18-38 14-39-14-17-29Z"/>
 <path fill="#d7e5da" d="m295 92 30-17 24-4 21 17-25-3-9 12-10-9Zm217-11 29-30 17 13 16 26-23-12-11 9-8-14Z"/>
@@ -29,8 +32,10 @@
 <path fill="#549274" opacity=".55" d="M0 184Q117 141 161 159T327 187Q233 168 196 176T0 204Z"/>
 <path fill="url(#hill)" d="M0 154Q191 133 401 194Q582 122 900 177V272H0Z"/>
 <path fill="#629b62" d="M0 179Q136 131 401 177Q580 135 900 149V280H0Z"/>
-<path fill="#8fbc73" d="M0 210Q105 174 226 190T403 214Q519 222 600 190T900 169V265H0Z"/>
+<path fill="url(#pasture)" d="M0 210Q105 174 226 190T403 214Q519 222 600 190T900 169V265H0Z"/>
 <path fill="#70a96b" d="M0 222Q127 191 250 208T421 233Q546 236 669 199T900 193V274H0Z"/>
+<path fill="#d6e59b" opacity=".46" d="M27 206q92-27 150-21 47 5 78 13-71-7-116 2-65 11-112 6Zm565-25q118-29 206-23-24 8-91 13-51 6-87 15Z"/>
+<path fill="none" stroke="#4e855c" opacity=".36" stroke-width="1.8" stroke-linecap="round" d="M136 194q42-8 79-2m145 12q25 4 54 4m176-25q16-5 38-6m-308 42q43 2 81 10"/>
 <path fill="none" stroke="#92be7c" stroke-width="2" opacity=".5" d="M164 183q67-10 143 11m377-24q71-16 137-10M49 197q47-7 99-7"/>
 <!-- Molino de mampostería -->
 <g stroke-linejoin="round">
